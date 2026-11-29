@@ -35,12 +35,15 @@ module.exports = {
     currency: 'EUR', symbol: '€', timezone: 'Europe/Paris',
     markets: [
       { key: 'de', code: 'DE', flag: 'de', profileId: '3482210927956978', fx: 1 },
-      { key: 'fr', code: 'FR', flag: 'fr', profileId: '3517192262662766', fx: 1 },
+      // FR: the Ads API SP pull misses campaigns (Oct 2026: €67 vs €173 in MerchantSpring, 29 Nov): MerchantSpring ad
+      // figures until the pull is fixed, then remove adsSource.
+      { key: 'fr', code: 'FR', flag: 'fr', profileId: '3517192262662766', fx: 1, adsSource: 'ms' },
       { key: 'es', code: 'ES', flag: 'es', profileId: '455713066943443', fx: 1 },
       { key: 'it', code: 'IT', flag: 'it', profileId: '1996279639090983', fx: 1 },
     ],
     periods: ['mtd', 'may', '3m', '6m', '12m'],
     ytd: true, // the 6m key is "Year to Date", as the dropdown says
+    roasBasis: 'revenue', // AMACX ROAS = revenue ÷ ad spend (README), unlike the other clients
     live: false, // dry runs only until Ryan signs off the comparison
   },
 };
