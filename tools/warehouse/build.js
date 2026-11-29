@@ -152,7 +152,7 @@ function periodFields(key, rows, cfg, existing, win, prevWin, adsStart, exSectio
   const target = ex.tacosS || 'Target —';
   const o = { label: win.label, shortLabel: win.short, dataTo: win.to };
   const isTotal = key === '3m' || key === '12m' || key === '6m';
-  const span = key === '3m' ? '3-month' : key === '12m' ? '12-month' : 'since-launch';
+  const span = key === '3m' ? '3-month' : key === '12m' ? '12-month' : cfg.ytd ? 'year-to-date' : 'since-launch';
   const ymList = months(monthOf(win.from), monthOf(win.to));
 
   o.rev = F.money(s.rev);
@@ -257,7 +257,10 @@ function windows(asOf, cfg) {
     '3m': { from: addMonths(last, -2) + '-01', to: lastDay(last), label: mShort(addMonths(last, -2)) + '–' + mShort(last) + ' ' + last.slice(0, 4), short: mShort(addMonths(last, -2)) + '–' + mShort(last) + ' ' + last.slice(0, 4) },
     '12m': { from: addMonths(last, -11) + '-01', to: lastDay(last), label: mShort(addMonths(last, -11)) + ' ' + addMonths(last, -11).slice(0, 4) + ' – ' + mShort(last) + ' ' + last.slice(0, 4), short: 'Last 12 Months' },
   };
-  if (cfg && cfg.launch) { // "Since Launch" (6m key): launch month to Last Month
+  if (cfg && cfg.ytd) { // "Year to Date" (6m key): January of Last Month's year to Last Month
+    const Y = last.slice(0, 4);
+    W['6m'] = { from: Y + '-01-01', to: lastDay(last), label: 'Year to Date · Jan–' + mShort(last) + ' ' + Y, short: 'YTD ' + Y };
+  } else if (cfg && cfg.launch) { // "Since Launch" (6m key): launch month to Last Month
     const L = cfg.launch;
     W['6m'] = { from: L + '-01', to: lastDay(last), label: 'Since Launch · ' + mShort(L) + '–' + mShort(last) + ' ' + last.slice(0, 4), short: 'Since Launch' };
   }
@@ -292,4 +295,4 @@ function buildOverlay({ cfg, existing, days, ads, adsStart, asinDaily, asinMonth
   return out;
 }
 
-module.exports = { buildOverlay, mergeDays, sum, windows, niceMax, ticks };
+module.exports = { buildOverlay, mergeDays, sum, windows, niceMax, ticks, periodFields, fmt, months, helpers: { addDays, monthOf, addMonths, lastDay, mShort, MON } };

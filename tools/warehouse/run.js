@@ -11,6 +11,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { buildOverlay } = require('./build');
+const { buildMultiOverlay } = require('./multi');
 const { fetchFacts } = require('./fetch');
 const CLIENTS = require('./clients');
 
@@ -50,13 +51,16 @@ function compare(oldD, overlay) {
   for (const [k, v] of Object.entries(overlay.dateRanges)) {
     const o = (oldD.dateRanges || {})[k];
     lines.push(`\n${k} · ${v.label} (data to ${v.dataTo})`);
-    for (const f of ['rev', 'spend', 'adSales', 'tacos', 'roas', 'aov']) {
-      const a = o ? o[f] : undefined, b = v[f];
+    const row = (tag, oo, vv) => { for (const f of ['rev', 'spend', 'adSales', 'tacos', 'roas', 'aov']) {
+      const a = oo ? oo[f] : undefined, b = vv[f];
       const diff = a !== undefined && n(a) ? ((n(b) - n(a)) / n(a)) * 100 : null;
-      lines.push(`  ${f.padEnd(8)} hand-baked ${String(a ?? '—').padEnd(10)} warehouse ${String(b).padEnd(10)} ${diff === null ? '' : (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%'}${diff !== null && Math.abs(diff) > 1 ? '  ⚠ over 1%' : ''}`);
-    }
+      lines.push(`  ${tag}${f.padEnd(8)} hand-baked ${String(a ?? '—').padEnd(10)} warehouse ${String(b).padEnd(10)} ${diff === null ? '' : (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%'}${diff !== null && Math.abs(diff) > 1 ? '  ⚠ over 1%' : ''}`);
+    } };
+    row(v.marketKpis ? 'all ' : '', o, v);
+    if (v.marketKpis) for (const [m, mk] of Object.entries(v.marketKpis)) row(m.padEnd(4), o && o.marketKpis && o.marketKpis[m], mk);
+    if (v.yoy) lines.push(`  yoy      ${v.yoy.revD} (${v.yoy.revS}) · markets: ${Object.keys(v.yoy.marketKpis || {}).join(', ') || 'none'}`);
   }
-  if (overlay.sections) { // sanity check: product rows should add up to the headline revenue (products lag a day)
+  if (overlay.sections && overlay.sections.products && overlay.sections.products.groupsByPeriod) { // sanity check: product rows should add up to the headline revenue (products lag a day)
     const P = overlay.sections.products, A = overlay.sections.advertising;
     lines.push(`\nProducts (data to ${overlay.productsTo || '—'}) and campaigns per period:`);
     for (const k of Object.keys(P.groupsByPeriod)) {
@@ -89,10 +93,19 @@ async function buildClient(client, dry) {
   const { BigQuery } = require('@google-cloud/bigquery');
   const today = new Date().toISOString().slice(0, 10);
   const from = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 15, 1)).toISOString().slice(0, 10);
-  const facts = await fetchFacts(cfg, from, today, new BigQuery({ projectId: 'tds-amazon-ads' }));
-  const overlay = buildOverlay({ cfg, existing: base, ...facts });
-
-  console.log(`${client}: ${facts.days.length} days (${facts.days[0]?.date}..${overlay.asOf}), Ads API from ${facts.adsStart || 'n/a'}`);
+  const bq = new BigQuery({ projectId: 'tds-amazon-ads' });
+  let overlay;
+  if (cfg.markets.length > 1) { // multi-market (NKV): one read per market, converted and combined in multi.js
+    const facts = {};
+    for (const m of cfg.markets) facts[m.key] = await fetchFacts({ ...cfg, markets: [m] }, from, today, bq);
+    overlay = buildMultiOverlay({ cfg, existing: base, facts });
+    for (const m of cfg.markets) console.log(`${client} ${m.key}: ${facts[m.key].days.length} days (${facts[m.key].days[0]?.date}..${facts[m.key].days.slice(-1)[0]?.date}), Ads API from ${facts[m.key].adsStart || 'n/a'}, fx ${m.fx || 1}`);
+    console.log(`${client}: built to ${overlay.asOf} (last day every market holds)`);
+  } else {
+    const facts = await fetchFacts(cfg, from, today, bq);
+    overlay = buildOverlay({ cfg, existing: base, ...facts });
+    console.log(`${client}: ${facts.days.length} days (${facts.days[0]?.date}..${overlay.asOf}), Ads API from ${facts.adsStart || 'n/a'}`);
+  }
   console.log(compare(base, overlay));
   if (dry) { console.log('\n--dry-run: nothing written'); return; }
 
