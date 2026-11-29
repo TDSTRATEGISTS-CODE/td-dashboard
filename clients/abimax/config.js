@@ -12,7 +12,7 @@ window.DASHBOARD_CONFIG = {
     name: 'Abimax',                           // sidebar client name
     title: 'Abimax — TD Strategists',         // browser tab <title>
     portalLabel: 'CLIENT PORTAL',             // small label under the logo
-    reportPeriodLabel: 'October 2026 · Monthly Report',
+    reportPeriodLabel: 'Monthly Report · numbers updated daily',
     scopeLabel: 'US',                         // replaces the template's '.cfg-scope' default ('All EU')
     currencyIcon: '&#36;',                    // $ — used for the P&L nav icon (currency:true pages)
     logo: 'td-logo.png',                      // per-client fallback (unused while logoSrc is set)
@@ -21,7 +21,7 @@ window.DASHBOARD_CONFIG = {
     logoBlend: '',                            // TD SVG is light-on-dark — no blend trick needed
     logoWidth: '110px',                       // square TD emblem — keep compact in the sidebar
     footer: {
-      cadence: 'Updated Monthly',
+      cadence: 'Sales & ads updated daily · full report monthly',
       autoNext: true,            // always the 5th of next month (computed at load)
       managedBy: 'Managed by TD Strategists'
     }
@@ -57,7 +57,9 @@ window.DASHBOARD_CONFIG = {
   // ---- Date-range selector (drives the topbar dropdown) ----
   // Abimax launched on Amazon US in March 2026, so "Since Launch" (Mar–Jun) is the widest honest
   // window — a 12-month option would just repeat it (no pre-March sales).
+  // Numbers for these periods are built daily from the TDS Data Warehouse (tools/warehouse, 29 Nov 2026).
   dateRangeOptions: [
+    { value: 'mtd', label: 'Month to Date' },
     { value: 'may', label: 'Last Month' },
     { value: '3m',  label: 'Last 3 Months' },
     { value: '6m',  label: 'Since Launch' }
