@@ -1126,7 +1126,9 @@ function renderProgress(id, arr, note) {
 }
 
 // Buy Box: official featured-offer % (period + market) headline + delta + per-market bars. AMACX uses
-// sections.overview.buyBoxByPeriod[period][market]; other clients fall back to the static buyBox bars.
+// sections.overview.buyBoxByPeriod[period][market] for a per-COUNTRY breakdown; a single-market client
+// (Balance 8, Abimax) instead bakes named per-brand/product bars directly on the period cell itself
+// (cell.bars, same shape as the static o.buyBox fallback) since it has no countries to break out.
 function renderBuyBox(o) {
   var bbp = o.buyBoxByPeriod && o.buyBoxByPeriod[currentPeriod];
   if (bbp) {
@@ -1141,8 +1143,10 @@ function renderBuyBox(o) {
       return { flag: m, label: (MKT[m] && MKT[m].t) || m.toUpperCase(), pct: c.pct, valText: c.pctTxt,
                color: c.pct >= 90 ? 'green' : (c.pct >= 70 ? 'amber' : 'red') };
     }).filter(Boolean);
+    if (!bars.length && cell && cell.bars) bars = cell.bars;
     renderProgress('sec-buybox', bars);
-    var sc = el('bb-scope'); if (sc) sc.textContent = (scope === 'all') ? 'All EU' : ((MKT[scope] && MKT[scope].t) || scope);
+    var sc = el('bb-scope');
+    if (sc) sc.textContent = (scope === 'all') ? ((CONFIG.client && CONFIG.client.scopeLabel) || 'All EU') : ((MKT[scope] && MKT[scope].t) || scope);
   } else if (o.buyBox) {
     if (o.buyBoxHeadline) {
       set('bb-pct', o.buyBoxHeadline.pctTxt || 'n/a');

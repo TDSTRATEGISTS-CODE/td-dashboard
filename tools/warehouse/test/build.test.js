@@ -99,6 +99,31 @@ test('data.js block: replaces only the warehouse block, keeps the hand-baked fil
   assert.equal(D.warehouse.asOf, '2026-11-20');
 });
 
+test('dateRanges[k].sec is merged, not replaced: a hand-baked key (e.g. pnl) the warehouse never supplies survives', () => {
+  // The real bug (found live on Balance 8): build.js's periodFields() only ever sets sec.advertising/
+  // sec.overview; a plain Object.assign of that onto an existing dateRanges[k] replaced .sec wholesale,
+  // silently deleting a hand rebake's sec.pnl for every period the warehouse touches — not just Month to
+  // Date — so the P&L page froze on whatever the static fallback showed regardless of the period selected.
+  const existingWithPnl = {
+    dateRanges: {
+      may: { tacosS: 'Target <15%', mktRows: [] },
+      '3m': { tacosS: 'Target <15%', mktRows: [], sec: { pnl: { statement: { fixedLabel: '3m P&L' } } } },
+      '12m': { tacosS: 'Target <15%', mktRows: [], sec: { pnl: { statement: { fixedLabel: '12m P&L' } } } },
+    },
+    sections: {},
+  };
+  const o = buildOverlay({ cfg, existing: existingWithPnl, days, ads, adsStart: '2026-10-01' });
+  const built = blockFor(o);
+  const f = path.join(os.tmpdir(), 'wh-test-sec-merge.js');
+  fs.writeFileSync(f, 'window.DASHBOARD_DATA = ' + JSON.stringify(existingWithPnl) + ';\n' + built);
+  global.window = {}; require(f);
+  const D = global.window.DASHBOARD_DATA;
+  assert.equal(D.dateRanges['3m'].sec.pnl.statement.fixedLabel, '3m P&L', 'hand-baked 3m P&L survives the warehouse merge');
+  assert.equal(D.dateRanges['12m'].sec.pnl.statement.fixedLabel, '12m P&L', 'hand-baked 12m P&L survives the warehouse merge');
+  assert.ok(D.dateRanges['3m'].sec.advertising, '3m still gets the warehouse ad metrics too');
+  assert.ok(D.dateRanges.may.sec.advertising, 'may gets the warehouse ad metrics (no prior .sec to preserve)');
+});
+
 test('loadData leaves no global window behind (Google auth treats one as a browser)', () => {
   const D = loadData(path.join(__dirname, '..', '..', '..', 'clients', 'balance8', 'data.js'));
   assert.ok(D && D.dateRanges);

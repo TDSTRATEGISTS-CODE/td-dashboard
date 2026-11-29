@@ -39,7 +39,15 @@ function blockFor(overlay) {
   return '\n' + START + ' — numbers from the TDS Data Warehouse, data to ' + overlay.asOf + '; see tools/warehouse/run.js */\n' +
     '(function () { var D = window.DASHBOARD_DATA; if (!D || !D.dateRanges) return;\n' +
     '  var O = ' + JSON.stringify(overlay.dateRanges) + ';\n' +
-    '  Object.keys(O).forEach(function (k) { D.dateRanges[k] = Object.assign(D.dateRanges[k] || {}, O[k]); });\n' +
+    // A hand rebake's dateRanges[k].sec can carry its own keys (e.g. pnl, *ByMarket) that this build
+    // never supplies; O[k].sec only ever has advertising/overview. A plain Object.assign of O[k] onto
+    // dateRanges[k] would replace .sec wholesale and silently delete those hand-baked keys, so .sec is
+    // merged one level deeper instead of replaced.
+    '  Object.keys(O).forEach(function (k) {\n' +
+    '    var cur = D.dateRanges[k] || {}, incomingSec = O[k].sec, oldSec = cur.sec;\n' +
+    '    D.dateRanges[k] = Object.assign(cur, O[k]);\n' +
+    '    if (incomingSec) D.dateRanges[k].sec = Object.assign({}, oldSec || {}, incomingSec);\n' +
+    '  });\n' +
     '  var S = ' + JSON.stringify(overlay.sections || {}) + '; D.sections = D.sections || {};\n' +
     '  Object.keys(S).forEach(function (sec) { var T = D.sections[sec] = D.sections[sec] || {};\n' +
     '    Object.keys(S[sec]).forEach(function (k) { T[k] = /ByPeriod$/.test(k) ? Object.assign(T[k] || {}, S[sec][k]) : S[sec][k]; }); });\n' +
