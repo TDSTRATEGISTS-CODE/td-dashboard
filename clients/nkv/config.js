@@ -9,7 +9,7 @@ window.DASHBOARD_CONFIG = {
     name: 'NKV Beauty',                       // sidebar client name
     title: 'NKV Beauty — TD Strategists',     // browser tab <title>
     portalLabel: 'CLIENT PORTAL',             // small label under the logo
-    reportPeriodLabel: 'October 2026 · Monthly Report',
+    reportPeriodLabel: 'Monthly Report · numbers updated daily',
     scopeLabel: 'UK',                         // replaces the template's '.cfg-scope' default ('All EU')
     currencyIcon: '£',                        // NKV trades in GBP — was missing, so the P&L icon and the
                                                // Revenue Trend / Ad Spend vs TACOS charts (app.js moneyK)
@@ -20,7 +20,7 @@ window.DASHBOARD_CONFIG = {
     logoBlend: '',                            // TD SVG is light-on-dark — no blend trick needed
     logoWidth: '110px',                       // square TD emblem — keep compact in the sidebar
     footer: {
-      cadence: 'Updated Monthly',
+      cadence: 'Sales & ads updated daily · full report monthly',
       autoNext: true,            // always the 5th of next month (computed at load)
       managedBy: 'Managed by TD Strategists'
     }
@@ -58,6 +58,7 @@ window.DASHBOARD_CONFIG = {
 
   // ---- Date-range selector (drives the topbar dropdown) ----
   dateRangeOptions: [
+    { value: 'mtd', label: 'Month to Date' },  // daily from the TDS Data Warehouse (29 Nov 2026)
     { value: 'may', label: 'Last Month' },
     { value: '3m',  label: 'Last 3 Months' },
     { value: '6m',  label: 'Year to Date' },
