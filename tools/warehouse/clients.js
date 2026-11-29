@@ -30,4 +30,17 @@ module.exports = {
     ytd: true, // the 6m key is "Year to Date" (Jan to Last Month), as the dropdown says
     live: true, // built and committed daily (Ryan, 29 Nov 2026)
   },
+  // Four EU markets, all EUR (no conversion). Netherlands is not live (CLAUDE.md): not built, its mktRows row stays as baked.
+  amacx: {
+    currency: 'EUR', symbol: '€', timezone: 'Europe/Paris',
+    markets: [
+      { key: 'de', code: 'DE', flag: 'de', profileId: '3482210927956978', fx: 1 },
+      { key: 'fr', code: 'FR', flag: 'fr', profileId: '3517192262662766', fx: 1 },
+      { key: 'es', code: 'ES', flag: 'es', profileId: '455713066943443', fx: 1 },
+      { key: 'it', code: 'IT', flag: 'it', profileId: '1996279639090983', fx: 1 },
+    ],
+    periods: ['mtd', 'may', '3m', '6m', '12m'],
+    ytd: true, // the 6m key is "Year to Date", as the dropdown says
+    live: false, // dry runs only until Ryan signs off the comparison
+  },
 };

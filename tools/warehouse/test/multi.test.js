@@ -26,9 +26,9 @@ const usa = { days: makeDays('2025-10-01', '2026-11-20', (d) => (d >= '2026-06-0
   campaigns: makeDays('2026-09-01', '2026-11-20', () => ({ ad_type: 'SP', campaign_id: 1, name: 'Hair Growth', status: 'ENABLED', spend: 10, sales: 0, clicks: 1 })) };
 const existing = { dateRanges: { may: {
   tacosS: 'Target <20%',
-  mktRows: [['UK', 'gb', '—', '£0', 'bb', 'x', '£0', 'ba', '0%'], ['IRL', 'ie', '—', '£0', 'bb', 'Early stage · no ads', '£0', 'bb', '—'], ['USA', 'us', '—', '£0', 'bb', 'x', '£0', 'ba', '0%'], ['Total', null, '—', '£0', 'bb', 'All', '£0', 'ba', '0%']],
-  marketKpis: { irl: { tacosS: 'No ads yet' } },
-} }, sections: { products: { tableByPeriod: { may: [{ name: 'United Kingdom', flag: 'gb' }, { name: 'Ireland', flag: 'ie' }, { name: 'United States', flag: 'us' }] }, prevMonth: { groups: { all: [] } } } } };
+  mktRows: [['UK', 'gb', '—', '£0', 'bb', 'x', '£0', 'ba', '0%'], ['IRL', 'ie', '—', '£0', 'bb', 'Early stage · no ads', '£0', 'bb', '—'], ['USA', 'us', '—', '£0', 'bb', 'x', '£0', 'ba', '0%'], ['NLD', 'nl', '€0', '€0', 'bb', 'Early launch', '€0', 'bb', '—'], ['Total', null, '—', '£0', 'bb', 'All', '£0', 'ba', '0%']],
+  marketKpis: { irl: { tacosS: 'No ads yet' }, uk: { adBudget: '£1,000', imprS: 'vs 127k Sep' } },
+} }, sections: { products: { tableByPeriod: { may: [{ name: 'United Kingdom', flag: 'gb' }, { name: 'Ireland', flag: 'ie' }, { name: 'United States', flag: 'us' }] }, prevMonth: { groups: { all: [] } } }, charts: { months: ['Sep', 'Oct'], revTarget: [300, 620] } } };
 
 const o = buildMultiOverlay({ cfg, existing, facts: { uk, irl, usa } });
 
@@ -45,7 +45,7 @@ test('multi: a market with no ad spend shows no TACoS/ROAS and keeps the baked w
   const k = o.dateRanges.may.marketKpis.irl;
   assert.deepEqual([k.tacos, k.roas, k.tacosS, k.spendS], ['—', '—', 'No ads yet', 'No ad spend']);
   const rows = o.dateRanges.may.mktRows;
-  assert.deepEqual(rows.map((r) => [r[0], r[3], r[6], r[8]]), [['UK', '£620', '£3,100', '20.0%'], ['IRL', '£0', '£155', '—'], ['USA', '£248', '£1,240', '20.0%'], ['Total', '£868', '£4,495', '19.3%']]);
+  assert.deepEqual(rows.map((r) => [r[0], r[3], r[6], r[8]]), [['UK', '£620', '£3,100', '20.0%'], ['IRL', '£0', '£155', '—'], ['USA', '£248', '£1,240', '20.0%'], ['NLD', '€0', '€0', '—'], ['Total', '£868', '£4,495', '19.3%']]);
 });
 
 test('multi: Year to Date window, Month to Date falls back to Last Month for monthly-only cards', () => {
@@ -81,4 +81,23 @@ test('multi: charts per period and market (daily / weekly / monthly), products t
 test('buckets: 7-day weeks with a short remainder joined to the last week; months cut at the window end', () => {
   assert.deepEqual(buckets('2026-08-01', '2026-08-31', 'week').map((b) => b.from + '..' + b.to), ['2026-08-01..2026-08-07', '2026-08-08..2026-08-14', '2026-08-15..2026-08-21', '2026-08-22..2026-08-31']);
   assert.deepEqual(buckets('2026-01-01', '2026-02-10', 'month').map((b) => b.to), ['2026-01-31', '2026-02-10']);
+});
+
+test('multi: market cards keep baked extras, recompute orders/CVR/impressions/CPC/CTR and budget use; no stale MoM text', () => {
+  const k = o.dateRanges.may.marketKpis.uk; // Oct: 93 orders, 124 units, 310 sessions, 3,100 impressions, 124 clicks, £620 spend
+  assert.deepEqual([k.orders, k.ordersS, k.cvr, k.impr, k.cpc, k.ctr, k.adBudget, k.util, k.imprS], ['93', '124 units', '40.0%', '3k', '£5.00', '4.00%', '£1,000', '62%', '']);
+});
+
+test('multi: ad-type pie per market for windows inside the Ads API history', () => {
+  const cm = o.sections.advertising.campaignMixByPeriod;
+  assert.deepEqual(Object.keys(cm).sort(), ['may', 'mtd']);
+  assert.deepEqual(Object.keys(cm.may).sort(), ['all', 'uk', 'usa']);
+  assert.equal(cm.may.uk.slices[0].name, 'Sponsored Products');
+});
+
+test('multi: revenue target spread over the chart buckets where every month has a baked target', () => {
+  const C = o.sections.chartsByPeriod;
+  assert.equal(C.may.revTarget.length, 31); assert.equal(C.may.revTarget[0], 20); // £620 / 31 days
+  assert.equal(C.mtd.revTarget, undefined); // November has no baked target
+  assert.equal(C['3m'].revTarget, undefined); // August has no baked target
 });
