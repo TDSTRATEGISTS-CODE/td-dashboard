@@ -295,4 +295,4 @@ function buildOverlay({ cfg, existing, days, ads, adsStart, asinDaily, asinMonth
   return out;
 }
 
-module.exports = { buildOverlay, mergeDays, sum, windows, niceMax, ticks, periodFields, fmt, months, helpers: { addDays, monthOf, addMonths, lastDay, mShort, MON } };
+module.exports = { buildOverlay, mergeDays, sum, windows, niceMax, ticks, periodFields, fmt, months, campaignMix, helpers: { addDays, monthOf, addMonths, lastDay, mShort, MON } };
