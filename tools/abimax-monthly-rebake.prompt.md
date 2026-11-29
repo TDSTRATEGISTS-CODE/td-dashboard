@@ -7,6 +7,27 @@ straight to `main` (it's live) and log the run; only fall back to a human review
 Abimax is the simplest client: **Amazon-only, single US marketplace, USD**. There is no Shopify, no founder
 forecast, and no multi-market currency handling — so this is a lean re-bake of one channel.
 
+## ⚠️ Scope from 29 Nov 2026 — the TDS Data Warehouse builds most of this file DAILY. Read first; it overrides the rest.
+
+Abimax's numbers are rebuilt every day by the td-dashboard "Warehouse build" GitHub Action (`tools/warehouse/run.js`,
+08:41 UTC) and written as one block between `WAREHOUSE-START/END` markers at the end of `clients/abimax/data.js`. That
+block wins over anything above it. So this monthly rebake must NOT pull or rebuild (it would be overwritten — wasted tokens):
+- `dateRanges.*` headline KPIs, `mktRows`, `revChart`/`adChart`/`revBreakChart`, `campaignMix`, `dateRanges.mtd`;
+- `sections.products.kpisByPeriod` / `tableByPeriod` / `groupsByPeriod` sales, units, ad spend, TACoS, and `prevMonth`;
+- `sections.advertising.campaignsByPeriod` for `may` (Last Month) and `mtd`;
+- per-period Ad Metrics tiles and the Overview conversion card (`dateRanges[p].sec.advertising.metrics`, `sec.overview.cvr`);
+- skip the `getSalesByPeriod` / `getSalesByProduct` revenue pulls and the revenue cross-check below — they only fed those.
+
+This rebake still owns (pull and bake as before): the **Amazon P&L** (`getStoreProfitAndLoss`), **inventory/stock**
+(`sections.inventory`), **per-product session CVR and OOS rate** in `groupsByPeriod[p].all[].cvr/cvrCls/oosRate/oosCls`
+(the warehouse keeps these where the product name matches), the **campaign lists for `3m`/`6m`** (windows that start
+before the Ads API history, 26 Aug 2026; once `3m` starts on or after it the warehouse builds that list too), the
+Overview Buy Box bars, and the top-of-file comment.
+
+Rules: **keep the WAREHOUSE block exactly as it is at the end of the file** (rebuild only the hand-baked part above it);
+**do not change `reportPeriodLabel`** (it now reads "Monthly Report · numbers updated daily"); still bump `APP_VER`.
+Self-check gates and reconciliation checks apply only to the sections this rebake still owns.
+
 ## What to do
 
 Re-bake `clients/abimax/data.js` from MerchantSpring for the latest fully-closed month. The detailed MerchantSpring
