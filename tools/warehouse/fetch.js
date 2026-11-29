@@ -30,7 +30,12 @@ const SQL = {
       FROM ${t('sb_campaign_daily')} WHERE profile_id IN UNNEST(@profiles) AND date BETWEEN @from AND @to GROUP BY 1, 2, 3`,
   names: `SELECT asin, ARRAY_AGG(COALESCE(short_title, title, asin) ORDER BY date DESC LIMIT 1)[OFFSET(0)] AS name
     FROM ${t('product_catalog_daily')} WHERE profile_id IN UNNEST(@profiles) GROUP BY asin`,
-  adsStart: `SELECT FORMAT_DATE('%F', MIN(date)) AS first FROM ${t('sp_campaign_daily')} WHERE profile_id IN UNNEST(@profiles)`,
+  // Ads API figures are used from the day BOTH the SP and SB pulls hold history (SB pulls started later than SP for some
+  // profiles, e.g. NKV UK: SP 22 Jul, SB 11 Sep 2026); before it, MerchantSpring's all-type ad columns. MAX ignores a
+  // profile with no SB rows at all. Sponsored Display is not in the build yet (tiny so far; schema not confirmed).
+  adsStart: `SELECT FORMAT_DATE('%F', MAX(first)) AS first FROM (
+      SELECT MIN(date) AS first FROM ${t('sp_campaign_daily')} WHERE profile_id IN UNNEST(@profiles)
+      UNION ALL SELECT MIN(date) FROM ${t('sb_campaign_daily')} WHERE profile_id IN UNNEST(@profiles))`,
 };
 
 async function fetchFacts(cfg, from, to, bq) {
