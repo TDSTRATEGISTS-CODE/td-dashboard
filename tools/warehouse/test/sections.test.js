@@ -53,6 +53,22 @@ test('campaigns: only for windows inside the Ads API history; latest status; XCT
   assert.deepEqual(o.sections.products.prevMonth.groups.all.map((r) => r.name), ['Calm', 'Cognitive']);
 });
 
+test('groups: cvr/oosRate carried forward by ASIN even when the baked name differs from the warehouse title', () => {
+  const existingNamed = {
+    dateRanges: { may: { tacosS: 'Target <15%', mktRows: [] } },
+    sections: {
+      products: {
+        tableByPeriod: { may: [{ name: 'United Kingdom', flag: 'gb' }] },
+        // Baked under the old hand-rebake name; the warehouse's own title for B0TESTAAA1 is 'Calm' (see `names` above).
+        groupsByPeriod: { may: { all: [{ name: 'BM — Calm (old title)', asin: 'B0TESTAAA1', cvr: '12.3%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' }] } },
+      },
+    },
+  };
+  const o = buildOverlay({ cfg, existing: existingNamed, days, ads, adsStart: '2026-08-15', asinDaily, asinMonthly, asinAds, campaigns, names });
+  const row = o.sections.products.groupsByPeriod.may.all.find((r) => r.name === 'Calm');
+  assert.deepEqual([row.asin, row.cvr, row.cvrCls, row.oosRate], ['B0TESTAAA1', '12.3%', 'bg', '0%'], 'matched by asin despite the name mismatch');
+});
+
 test('since launch: 6m window from the launch month', () => {
   const o = buildOverlay({ cfg: { ...cfg, periods: ['mtd', 'may', '3m', '6m'], launch: '2026-03' }, existing, days, ads, adsStart: '2026-08-15', asinDaily, asinMonthly, asinAds, campaigns, names });
   assert.equal(o.dateRanges['6m'].label, 'Since Launch · Mar–Oct 2026');

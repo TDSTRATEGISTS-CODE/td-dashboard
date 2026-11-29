@@ -39,14 +39,21 @@ function groupRows(win, ctx, covered, bakedRows) {
   const total = rows.reduce((t, r) => t + r.sales, 0);
   const spendBy = new Map();
   if (covered) for (const r of ctx.asinAds) if (r.date >= win.from && r.date <= win.to) spendBy.set(r.asin, (spendBy.get(r.asin) || 0) + num(r.spend));
-  // Per-product conversion and stock-out rate are not in the warehouse: keep the monthly rebake's values (same product name).
-  const baked = Object.fromEntries((bakedRows || []).map((b) => [String(b.name).toLowerCase(), b]));
+  // Per-product conversion and stock-out rate are not in the warehouse: keep the monthly rebake's values,
+  // matched by ASIN. A product's display name can change between a hand rebake and the warehouse's own
+  // BigQuery title (e.g. "WIRED Pure Creatine Monohydrate" vs "WIRED Creatine Sachets", or an em-dash
+  // dropped) — matching on name alone silently drops the carried-forward value whenever the two disagree,
+  // and it never recovers since each day's build reads the previous day's (already-blanked) output as its
+  // baked source. ASIN is stable across a title change; name-match is kept only as a fallback for legacy
+  // baked rows from before this field existed.
+  const bakedByAsin = Object.fromEntries((bakedRows || []).filter((b) => b.asin).map((b) => [b.asin, b]));
+  const bakedByName = Object.fromEntries((bakedRows || []).map((b) => [String(b.name).toLowerCase(), b]));
   return rows.map((r) => {
     const sp = covered ? spendBy.get(r.asin) || 0 : null;
-    const b = baked[String(ctx.names[r.asin] || r.asin).toLowerCase()] || {};
+    const b = bakedByAsin[r.asin] || bakedByName[String(ctx.names[r.asin] || r.asin).toLowerCase()] || {};
     const t = sp !== null && r.sales > 0 ? sp / r.sales : NaN;
     return {
-      name: ctx.names[r.asin] || r.asin, sales: money(r.sales), units: r.units,
+      name: ctx.names[r.asin] || r.asin, asin: r.asin, sales: money(r.sales), units: r.units,
       pct: total > 0 ? Math.round((r.sales / total) * 100) + '%' : '—',
       adSpend: sp === null ? '—' : money(sp), tacos: sp === null ? '—' : pct(t), tacosCls: sp === null ? 'bb' : tacosCls(t),
       cvr: b.cvr || '—', cvrCls: b.cvr ? b.cvrCls : 'bb', oosRate: b.oosRate || '—', oosCls: b.oosRate ? b.oosCls : 'bb',
