@@ -1619,7 +1619,10 @@ function arrMax(a) { return Math.max.apply(null, (a && a.length ? a : [1])); }
 // Render the two trend cards (Revenue Trend, Spend vs TACOS) for the current market, or EU for
 // 'All EU'. Data: DATA.sections.charts (trailing-6-month series, EU + per market, from the generator).
 function renderMarketCharts() {
-  var C = DATA.sections && DATA.sections.charts;
+  // chartsByPeriod[period] (warehouse-built: daily / weekly / monthly points for the selected period) wins over the
+  // fixed trailing-6-month sections.charts; clients without it are unchanged.
+  var CP = DATA.sections && DATA.sections.chartsByPeriod;
+  var C = (CP && CP[currentPeriod]) || (DATA.sections && DATA.sections.charts);
   if (!C || !C.rev) return;                                  // only AMACX/NKV ship sections.charts
   var m = (currentMarket && currentMarket !== 'all' && C.rev[currentMarket]) ? currentMarket : 'all';
   var months = C.months;
@@ -1640,7 +1643,7 @@ function renderMarketCharts() {
   }
   renderChart('chart-rev', 'chart-rev-leg', {
     max: rMax, yTicks: axisTicks(rMax, mk), xLabels: months, xHighlight: '#404935',
-    series: revSeries, legend: revLegend
+    series: revSeries, legend: revLegend, subtitle: C.subtitle
   });
 
   var sp = C.adSpend[m] || [], sl = (C.adSales && C.adSales[m]) || [], ta = C.adTacos[m] || [];
@@ -1663,7 +1666,7 @@ function renderMarketCharts() {
     maxRight: taMax, yTicksRight: axisTicks(taMax, function (v) { return Math.round(v) + '%'; }),
     xLabels: months,
     series: adSeries,
-    legend: adLegend
+    legend: adLegend, subtitle: C.subtitle
   });
 }
 
@@ -2109,10 +2112,12 @@ function renderPeriodSections(d) {
     if (prodMain) prodMain.style.display = '';
     if (prodNld) prodNld.style.display = 'none';
     // KPIs + Performance-by-Market table follow the date-range selector too (period → market).
-    var kp = pr.kpisByPeriod && pr.kpisByPeriod[currentPeriod];
+    // A period without its own products data (warehouse Month to Date) shows its sectionFallback period (Last Month).
+    var fbK = d.sectionFallback, byP = function (o) { return o && (o[currentPeriod] || (fbK && o[fbK])); };
+    var kp = byP(pr.kpisByPeriod);
     var prk = (kp && (pmKey ? kp[pmKey] : kp.all)) || pick(spr.kpis, pr.kpis);
     if (prk) renderKpis('sec-prod-kpis', prk);
-    var tp = pr.tableByPeriod && pr.tableByPeriod[currentPeriod];
+    var tp = byP(pr.tableByPeriod);
     var prtAll = tp || pick(spr.table, pr.table);
     // Render all market rows; applyMarketFilter (sec-prod-table is in MKT_FILTER_IDS) row-filters to the
     // selected chip by matcher (flag/code/chip), which is correct even when the market key (e.g. 'uk')
@@ -2120,12 +2125,13 @@ function renderPeriodSections(d) {
     if (prtAll) renderProdTable(prtAll);
     // Product groups: AMACX uses groupsByPeriod[period][market]; clients with only a static `groups`
     // array (demo/nkv) fall back to it (renderProdGroups tolerates the missing adSpend/tacos fields).
-    var gp = pr.groupsByPeriod && pr.groupsByPeriod[currentPeriod];
+    var gp = byP(pr.groupsByPeriod);
     renderProdGroups((gp && (pmKey ? gp[pmKey] : gp.all)) || pick(spr.groups, pr.groups), pmKey);
     var gscope = document.querySelector('#sec-prod-groups-card .cfg-scope');
     if (gscope) gscope.textContent = pmKey ? ((MKT[pmKey] && MKT[pmKey].t) || pmKey) : ((CONFIG.client && CONFIG.client.scopeLabel) || 'All EU');
     var gper = document.querySelector('#sec-prod-groups-card .dr-period');
-    if (gper) gper.textContent = d.shortLabel || d.label || '';
+    var gpD = (pr.groupsByPeriod && !pr.groupsByPeriod[currentPeriod] && fbK && dateRanges[fbK]) || d;
+    if (gper) gper.textContent = gpD.shortLabel || gpD.label || '';
   }
 
   var kwk = pick(skw.kpis, kw.kpis); if (kwk) renderKpis('sec-kw-kpis', kwk);
@@ -2138,7 +2144,7 @@ function renderPeriodSections(d) {
   // client bakes it, else the static `campaigns` array shown regardless of period (existing behaviour
   // for clients that only have one month's worth of per-campaign detail). Same idiom as
   // kpisByPeriod/tableByPeriod/groupsByPeriod above and campaignMixByPeriod below.
-  var acp = ad.campaignsByPeriod && ad.campaignsByPeriod[currentPeriod];
+  var acp = ad.campaignsByPeriod && (ad.campaignsByPeriod[currentPeriod] || (d.sectionFallback && ad.campaignsByPeriod[d.sectionFallback]));
   var ac = pick(sad.campaigns, acp || ad.campaigns); if (ac) renderCampaigns(ac);
 
   // Inventory follows the market chip — KPIs, Stock-by-ASIN, Restock Priority, Supplier POs and the

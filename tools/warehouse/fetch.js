@@ -34,7 +34,7 @@ const SQL = {
 };
 
 async function fetchFacts(cfg, from, to, bq) {
-  if (cfg.markets.length !== 1) throw new Error('v1 builds single-market clients only (Balance 8 pilot)');
+  if (cfg.markets.length !== 1) throw new Error('fetchFacts reads one market at a time (run.js loops over multi-market clients)');
   const profiles = cfg.markets.map((m) => m.profileId);
   const run = async (query) => (await bq.query({ query, params: { profiles, from, to }, location: LOCATION }))[0];
   const [days, ads, start, asinDaily, asinMonthly, asinAds, campaigns, names] = await Promise.all(
