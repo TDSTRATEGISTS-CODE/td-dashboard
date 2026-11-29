@@ -55,11 +55,12 @@ test('multi: Year to Date window, Month to Date falls back to Last Month for mon
   assert.equal(o.dateRanges.mtd.marketKpis.uk.rev, '£2,000');
 });
 
-test('multi: YoY only where a prior-year month exists (UK and IRL, not USA)', () => {
+test('multi: YoY only where a prior-year base exists and is not too thin (UK; not IRL at £155, not USA at £0)', () => {
   const y = o.dateRanges.may.yoy; // Oct 2025: UK 3,100 + IRL 155 + USA 0 → Oct 2026 4,495
   assert.equal(y.revS, 'vs £3,255 Oct 2025');
   assert.equal(y.revD, '▲ 38.1% YoY');
-  assert.deepEqual(Object.keys(y.marketKpis).sort(), ['irl', 'uk']);
+  assert.deepEqual(Object.keys(y.marketKpis).sort(), ['uk']);
+  assert.equal(y.adSalesD, undefined); // Oct 2025 MerchantSpring vs Oct 2026 Ads API: not compared
   assert.equal(y.marketKpis.uk.revD, '▲ 0.0% YoY');
 });
 
@@ -100,4 +101,12 @@ test('multi: revenue target spread over the chart buckets where every month has 
   assert.equal(C.may.revTarget.length, 31); assert.equal(C.may.revTarget[0], 20); // £620 / 31 days
   assert.equal(C.mtd.revTarget, undefined); // November has no baked target
   assert.equal(C['3m'].revTarget, undefined); // August has no baked target
+});
+
+test('multi: ROAS basis revenue (AMACX) and a market forced to MerchantSpring ad figures', () => {
+  const cfg2 = { ...cfg, roasBasis: 'revenue', markets: cfg.markets.map((m) => (m.key === 'usa' ? { ...m, adsSource: 'ms' } : m)) };
+  const o2 = buildMultiOverlay({ cfg: cfg2, existing, facts: { uk, irl, usa } });
+  assert.equal(o2.dateRanges.may.marketKpis.uk.roas, '5.00×'); // £3,100 revenue ÷ £620 spend
+  assert.equal(o2.dateRanges.may.marketKpis.usa.spend, '£248'); // MerchantSpring $10/day × 31 × 0.78 (same as the Ads API here)
+  assert.deepEqual(Object.keys(o2.sections.advertising.campaignMixByPeriod.may).sort(), ['all', 'uk']); // usa no longer counted as Ads API
 });

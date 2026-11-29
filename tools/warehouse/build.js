@@ -145,7 +145,9 @@ function periodFields(key, rows, cfg, existing, win, prevWin, adsStart, exSectio
   const s = sum(rows, win.from, win.to);
   const p = prevWin ? sum(rows, prevWin.from, prevWin.to) : null;
   const tacos = s.rev > 0 ? s.adSpend / s.rev : NaN;
-  const roas = s.adSpend > 0 ? s.adSales / s.adSpend : NaN;
+  // ROAS basis differs by client (README): ad sales ÷ ad spend by default; AMACX uses revenue ÷ ad spend (cfg.roasBasis).
+  const roasOf = (x) => (x.adSpend > 0 ? (cfg.roasBasis === 'revenue' ? x.rev : x.adSales) / x.adSpend : NaN);
+  const roas = roasOf(s);
   const acos = s.adSales > 0 ? s.adSpend / s.adSales : NaN;
   const asp = s.units > 0 ? s.rev / s.units : NaN;
   const ex = existing || {};
@@ -194,7 +196,7 @@ function periodFields(key, rows, cfg, existing, win, prevWin, adsStart, exSectio
   o.roas = F.x(roas);
   if (isTotal) Object.assign(o, { roasD: span + ' avg', roasC: 'df' });
   else {
-    const pr = p.adSpend > 0 ? p.adSales / p.adSpend : NaN;
+    const pr = roasOf(p);
     Object.assign(o, { roasD: Number.isFinite(pr) ? arrow(roas - pr) + ' from ' + F.x(pr) + ' ' + prevWin.short : 'no comparison', roasC: Number.isFinite(pr) && Number.isFinite(roas) ? (roas >= pr ? 'du' : 'dd') : 'df' });
   }
   o.roasS = s.units + ' units' + (Number.isFinite(asp) ? ' · ASP ' + F.money2(asp) : '');

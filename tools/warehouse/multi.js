@@ -95,13 +95,13 @@ function targetSeries(key, win, charts) {
 }
 
 // Last Month vs the same calendar month a year earlier (only for scopes with a prior-year base).
-function yoyFields(rows, win, F, adsStart) {
+function yoyFields(rows, win, F, adsStart, cfg, minBase) {
   const y = (iso) => String(+iso.slice(0, 4) - 1) + iso.slice(4);
   const pm = H.monthOf(y(win.from)), pw = { from: pm + '-01', to: H.lastDay(pm) };
   if (!rows.length || rows[0].date > pw.from) return null; // no full prior-year month in the warehouse
   const s = sum(rows, win.from, win.to), p = sum(rows, pw.from, pw.to);
   const sameSource = !adsStart || pw.from >= adsStart || win.to < adsStart;
-  if (!(p.rev > 0)) return null;
+  if (!(p.rev > (minBase || 0))) return null; // README: skip a prior-year base that is missing or too thin to trust
   const lab = H.mShort(pm) + ' ' + pm.slice(0, 4);
   const pctD = (a, b) => (b > 0 ? (a >= b ? '▲ ' : '▼ ') + Math.abs(((a - b) / b) * 100).toFixed(1) + '% YoY' : '');
   const o = {
@@ -109,7 +109,8 @@ function yoyFields(rows, win, F, adsStart) {
   };
   if (p.adSpend > 0) {
     const t = s.rev > 0 ? s.adSpend / s.rev : NaN, pt = p.adSpend / p.rev;
-    const r = s.adSpend > 0 ? s.adSales / s.adSpend : NaN, pr = p.adSales / p.adSpend;
+    const rb = (x) => (cfg && cfg.roasBasis === 'revenue' ? x.rev : x.adSales) / x.adSpend;
+    const r = s.adSpend > 0 ? rb(s) : NaN, pr = rb(p);
     Object.assign(o, {
       spendD: pctD(s.adSpend, p.adSpend), spendC: s.adSpend > p.adSpend ? 'dd' : 'du', spendS: 'vs ' + F.money(p.adSpend) + ' ' + lab,
     });
@@ -127,18 +128,20 @@ function buildMultiOverlay({ cfg, existing, facts }) {
   const F = fmt(cfg.symbol);
   const ex = existing || {}, exDR = ex.dateRanges || {}, exS = ex.sections || {};
   const conv = {}, rowsBy = {};
+  // adsSource 'ms' on a market: use MerchantSpring's ad columns for every day (its Ads API pull is incomplete).
+  const mStart = (m) => (m.adsSource === 'ms' ? null : facts[m.key] && facts[m.key].adsStart);
   for (const m of cfg.markets) {
     const f = facts[m.key];
     if (!f || !f.days || !f.days.length) throw new Error(`No account_sales_daily rows for ${m.key}`);
     conv[m.key] = convert(f, m.fx || 1);
-    rowsBy[m.key] = mergeDays(conv[m.key].days, conv[m.key].ads, f.adsStart);
+    rowsBy[m.key] = mergeDays(conv[m.key].days, conv[m.key].ads, mStart(m));
   }
   // Data date = the last day every market holds, so the markets add up to the same days.
   const asOf = cfg.markets.map((m) => rowsBy[m.key][rowsBy[m.key].length - 1].date).sort()[0];
   for (const k of Object.keys(rowsBy)) rowsBy[k] = rowsBy[k].filter((r) => r.date <= asOf);
   const all = combine(Object.values(rowsBy));
-  const adMarkets = cfg.markets.filter((m) => facts[m.key].adsStart);
-  const adsStart = adMarkets.length ? adMarkets.map((m) => facts[m.key].adsStart).sort().slice(-1)[0] : null; // covered in every advertised market
+  const adMarkets = cfg.markets.filter((m) => mStart(m));
+  const adsStart = adMarkets.length ? adMarkets.map((m) => mStart(m)).sort().slice(-1)[0] : null; // covered in every advertised market
   const { W, P } = windows(asOf, cfg);
 
   const out = { asOf, adsStart, dateRanges: {}, sections: { products: { tableByPeriod: {} }, advertising: { campaignsByPeriod: {} }, chartsByPeriod: {} } };
@@ -155,7 +158,7 @@ function buildMultiOverlay({ cfg, existing, facts }) {
     o.marketKpis = {};
     const perMkt = {};
     for (const m of cfg.markets) {
-      const om = periodFields(key, rowsBy[m.key], cfg, exMK[m.key] || exP, win, P[key] || null, facts[m.key].adsStart, null);
+      const om = periodFields(key, rowsBy[m.key], cfg, exMK[m.key] || exP, win, P[key] || null, mStart(m), null);
       const s = sum(rowsBy[m.key], win.from, win.to);
       perMkt[m.key] = s;
       const k = s.adSpend > 0 ? pickKpis(om) : noAds(pickKpis(om), exMK[m.key]);
@@ -182,10 +185,10 @@ function buildMultiOverlay({ cfg, existing, facts }) {
       });
     }
     if (key === 'may') {
-      const y = yoyFields(all, win, F, adsStart);
+      const y = yoyFields(all, win, F, adsStart, cfg);
       if (y) {
         y.marketKpis = {};
-        for (const m of cfg.markets) { const ym = yoyFields(rowsBy[m.key], win, F, facts[m.key].adsStart); if (ym && sum(rowsBy[m.key], win.from, win.to).rev > 0) y.marketKpis[m.key] = ym; }
+        for (const m of cfg.markets) { const ym = yoyFields(rowsBy[m.key], win, F, mStart(m), cfg, cfg.yoyMinBase || 250); if (ym && sum(rowsBy[m.key], win.from, win.to).rev > 0) y.marketKpis[m.key] = ym; }
         o.yoy = y;
       }
     }
