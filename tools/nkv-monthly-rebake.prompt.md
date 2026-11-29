@@ -4,6 +4,25 @@ You are running the **NKV Beauty monthly data re-bake** as an autonomous Claude 
 without asking for confirmation. This is an **auto-publish + notify** setup: when every self-check passes, publish
 straight to `main` (it's live) and log the run; only fall back to a human review gate if something fails.
 
+## ⚠️ Scope from 29 Nov 2026 — the TDS Data Warehouse builds most of this file DAILY. Read first; it overrides the rest.
+
+NKV's Amazon numbers (UK + Ireland + USA, converted to £ at €1 ≈ £0.855 and $1 ≈ £0.78) are rebuilt every day by the
+td-dashboard "Warehouse build" GitHub Action (`tools/warehouse/run.js` + `multi.js`, 08:41 UTC) and written as one block
+between `WAREHOUSE-START/END` markers at the end of `clients/nkv/data.js`. That block wins over anything above it. So this
+monthly rebake must NOT pull or rebuild (it would be overwritten — wasted tokens):
+- Amazon `dateRanges.*` headline KPIs, `marketKpis`, `mktRows`, `yoy` (Last Month), `dateRanges.mtd`, revenue/ad charts;
+- `sections.chartsByPeriod` (the market trend charts per period) — `sections.charts` can stay as it is;
+- `sections.products.tableByPeriod` (Performance by Market) and `prevMonth.table`;
+- `sections.advertising.campaignsByPeriod` for windows inside the Ads API history, and the per-period Ad Metrics tiles;
+- skip the Amazon `getSalesByPeriod` revenue/ads pulls and the Amazon revenue cross-checks below — they only fed those.
+
+This rebake still owns (pull and bake as before): the **Amazon P&L**, **inventory/stock** (except `stockWarn`, owned by the
+weekly Overview routine), the **brand-level product cards and groups** (`kpisByPeriod`, `groupsByPeriod`, `prevMonth.groups`),
+campaign lists for windows before the Ads API history, the **whole Shopify page**, and the top-of-file comment.
+**`6m` is now "Year to Date" (January to Last Month)**, matching the dropdown: bake the 6m brand cards/groups for that window
+(not the trailing 6 months). Rules: **keep the WAREHOUSE block exactly as it is at the end of the file**; **do not change
+`reportPeriodLabel`** (it now reads "Monthly Report · numbers updated daily"); still bump `APP_VER`.
+
 ## What to do
 
 Follow the ordered runbook in **`README.md` → "Refreshing NKV" → "Monthly re-bake routine (agent runbook)"**.
