@@ -8,6 +8,25 @@ human review gate if something fails.
 AMACX is Amazon-only, four live EU marketplaces (DE/FR/ES/IT), EUR. NLD is listed on the seller
 account but is **not live** — see the NLD note below, it is not optional context.
 
+## ⚠️ Scope from 30 Nov 2026 — the TDS Data Warehouse builds most of this file DAILY. Read first; it overrides the rest.
+
+AMACX's Amazon numbers (DE/FR/ES/IT, EUR; NLD not built) are rebuilt every day by the td-dashboard "Warehouse build" GitHub
+Action (`tools/warehouse/run.js` + `multi.js`, 08:41 UTC) and written as one block between `WAREHOUSE-START/END` markers at
+the end of `clients/amacx/data.js`. That block wins over anything above it. So this monthly rebake must NOT pull or rebuild
+(it would be overwritten — wasted tokens):
+- `dateRanges.*` headline KPIs, `marketKpis`, `mktRows`, `yoy` (Last Month), `dateRanges.mtd`, revenue/ad charts;
+- `sections.chartsByPeriod` (market trend charts per period; `sections.charts` stays — its `revTarget` row from the sheet
+  still feeds the target line, so keep advancing `months`/`revTarget` there);
+- `sections.products.tableByPeriod` and `prevMonth.table`; `sections.advertising.campaignMixByPeriod` and
+  `campaignsByPeriod` for windows inside the Ads API history; the per-period Ad Metrics tiles;
+- skip the Amazon `getSalesByPeriod` revenue/ads pulls, the `yoy` pull and the Amazon revenue cross-checks below.
+
+This rebake still owns (pull and bake as before): the **Amazon P&L**, **inventory/stock** (except `stockWarn`, owned by the weekly
+Overview routine), **`sections.products.kpisByPeriod` and `groupsByPeriod`** (15 product groups from the sheet's SKU map),
+campaign lists/pie for windows before the Ads API history, the **revenue targets** (`sections.charts.revTarget`), Buy Box, and
+the top-of-file comment. Rules: **keep the WAREHOUSE block exactly as it is at the end of the file**; **do not change
+`reportPeriodLabel`** (it now reads "Monthly Report · numbers updated daily"); still bump `APP_VER`; NLD stays excluded.
+
 ## What to do
 
 Re-bake `clients/amacx/data.js` from MerchantSpring for the latest fully-closed month. The detailed

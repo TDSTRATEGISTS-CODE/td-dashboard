@@ -7,14 +7,14 @@ window.DASHBOARD_CONFIG = {
     name: 'AMACX EU',                       // sidebar client name
     title: 'AMACX EU — TD Strategists',     // browser tab <title>
     portalLabel: 'CLIENT PORTAL',           // small label under the logo
-    reportPeriodLabel: 'October 2026 · Monthly Report',
+    reportPeriodLabel: 'Monthly Report · numbers updated daily',
     logo: 'logo.jpg',                       // per-client fallback (unused while logoSrc is set)
     logoSrc: 'td-logo.png',                 // shared TD logo for now (all clients) — dashboard/td-logo.png
     logoAlt: 'TD Strategists',
     logoBlend: '',                          // TD SVG is light-on-dark — no blend trick needed
     logoWidth: '110px',                     // square TD emblem — keep compact in the sidebar
     footer: {
-      cadence: 'Updated Monthly',
+      cadence: 'Sales & ads updated daily · full report monthly',
       autoNext: true,            // always the 5th of next month (computed at load)
       managedBy: 'Managed by TD Strategists'
     }
@@ -32,6 +32,7 @@ window.DASHBOARD_CONFIG = {
   // ---- Date-range selector (drives the topbar dropdown) ----
   // Matches the demo's generic 4-option set. ('2025' still exists in data.js but is not selectable.)
   dateRangeOptions: [
+    { value: 'mtd', label: 'Month to Date' },  // daily from the TDS Data Warehouse (30 Nov 2026)
     { value: 'may', label: 'Last Month' },
     { value: '3m',  label: 'Last 3 Months' },
     { value: '6m',  label: 'Year to Date' },

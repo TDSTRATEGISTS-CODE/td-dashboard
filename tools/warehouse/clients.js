@@ -44,6 +44,6 @@ module.exports = {
     periods: ['mtd', 'may', '3m', '6m', '12m'],
     ytd: true, // the 6m key is "Year to Date", as the dropdown says
     roasBasis: 'revenue', // AMACX ROAS = revenue ÷ ad spend (README), unlike the other clients
-    live: false, // dry runs only until Ryan signs off the comparison
+    live: true, // built and committed daily (Ryan, 30 Nov 2026)
   },
 };
