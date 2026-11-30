@@ -12,6 +12,7 @@
 const fs = require('fs'), path = require('path');
 const { buildOverlay } = require('./build');
 const { buildMultiOverlay } = require('./multi');
+const { buildFounderOverlay } = require('./founder');
 const { fetchFacts } = require('./fetch');
 const CLIENTS = require('./clients');
 
@@ -106,7 +107,7 @@ async function buildClient(client, dry) {
   if (cfg.markets.length > 1) { // multi-market (NKV): one read per market, converted and combined in multi.js
     const facts = {};
     for (const m of cfg.markets) facts[m.key] = await fetchFacts({ ...cfg, markets: [m] }, from, today, bq);
-    overlay = buildMultiOverlay({ cfg, existing: base, facts });
+    overlay = cfg.founder ? buildFounderOverlay({ cfg, existing: base, facts }) : buildMultiOverlay({ cfg, existing: base, facts });
     for (const m of cfg.markets) console.log(`${client} ${m.key}: ${facts[m.key].days.length} days (${facts[m.key].days[0]?.date}..${facts[m.key].days.slice(-1)[0]?.date}), Ads API from ${facts[m.key].adsStart || 'n/a'}, fx ${m.fx || 1}`);
     console.log(`${client}: built to ${overlay.asOf} (last day every market holds)`);
   } else {
