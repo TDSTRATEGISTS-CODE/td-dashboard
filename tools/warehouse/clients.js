@@ -46,4 +46,16 @@ module.exports = {
     roasBasis: 'revenue', // AMACX ROAS = revenue ÷ ad spend (README), unlike the other clients
     live: true, // built and committed daily (Ryan, 30 Nov 2026)
   },
+  // Founder dashboard: Amazon UK is the headline (£); Amazon US is shown beside it in $ (never converted or summed).
+  // US is a sales-only account (no Ads profile; xecutive-ads PR #68).
+  harvaza: {
+    currency: 'GBP', symbol: '£', timezone: 'Europe/London', founder: true,
+    markets: [
+      { key: 'uk', code: 'UK', flag: 'gb', label: 'Amazon UK', profileId: '2067592198905075' },
+      { key: 'us', code: 'US', flag: 'us', label: 'Amazon US', profileId: 'MS-106482207', symbol: '$' },
+    ],
+    periods: ['mtd', 'may', '3m', '6m'],
+    ytd: true, // the 6m key is "Year to Date", as the dropdown says
+    live: false, // dry runs only until Ryan signs off the comparison
+  },
 };
