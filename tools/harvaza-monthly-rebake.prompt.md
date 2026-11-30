@@ -4,6 +4,23 @@ You are running the **Harvaza monthly Amazon re-bake** as an autonomous Claude C
 without asking for confirmation. This is an **auto-publish + notify** setup: when every self-check passes, publish
 straight to `main` (it's live) and log the run; only fall back to a human review gate if something fails.
 
+## ⚠️ Scope from 30 Nov 2026 — the TDS Data Warehouse builds the Amazon actuals DAILY. Read first; it overrides the rest.
+
+Harvaza's Amazon actuals (UK headline in £, Amazon US beside it in $, never converted) are rebuilt every day by the
+td-dashboard "Warehouse build" GitHub Action (`tools/warehouse/run.js` + `founder.js`) and written as one block between
+`WAREHOUSE-START/END` markers at the end of `clients/harvaza/data.js`. That block wins over anything above it. So this monthly
+rebake must NOT pull or rebuild (it would be overwritten — wasted tokens):
+- `dateRanges.*` headline fields (rev, spend, TACoS, ROAS, AOV), `mktRows`, ad/revenue charts, `dateRanges.mtd`;
+- `dateRanges[p].sec.overviewActuals` (UK/US sales, orders, units, CVR), `.sec.products` (cards + UK/US table) and
+  `.sec.advertising` (ad tiles);
+- skip the Amazon `getSalesByPeriod` revenue/ads pulls and the Amazon revenue cross-checks — they only fed those.
+
+This rebake still owns (pull and bake as before): the **founder pages** (Year-1 forecast, P&L detail, stock & COGS, loan),
+the **Amazon P&L** (`sec.pnl` and `sections.pnl`), **inventory/stock**, the top-level `sections.overviewActuals.revTrend` and
+**Buy Box**, `reportPeriodLabel` (the forecast pages' label), and the top-of-file comment. Rules: **keep the WAREHOUSE block
+exactly as it is at the end of the file**; **do not change `reportPeriodLabelShort`** (it now reads "Numbers updated daily");
+still bump `APP_VER`.
+
 ## What to do
 
 Follow the ordered runbook in **`README.md` → "Re-baking Harvaza's Amazon data" → "Monthly re-bake routine (agent

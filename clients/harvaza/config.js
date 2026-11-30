@@ -15,7 +15,7 @@ window.DASHBOARD_CONFIG = {
     // P&L, Inventory, Advertising — all real actuals) shows reportPeriodLabelShort instead. See
     // updateReportPeriodLabel in app.js. Director's Loan dropped from this list — see hiddenPages below.
     reportPeriodLabel: 'Oct 2026 · Year 1 Forecast',
-    reportPeriodLabelShort: 'Oct 2026',
+    reportPeriodLabelShort: 'Numbers updated daily',   // actuals pages: built daily from the TDS Data Warehouse (30 Nov 2026)
     forecastPages: ['founder-pnl', 'founder-stock'],
     logo: 'logo.svg',                             // per-client fallback (unused while logoSrc is set)
     logoSrc: 'td-logo.png',                       // shared TD logo for now (dashboard/td-logo.png)
@@ -26,7 +26,7 @@ window.DASHBOARD_CONFIG = {
     currencyIcon: '£',                            // P&L nav icon (GBP)
     statusBadge: 'Forecast',                      // topbar badge (static forecast, not a live feed)
     footer: {
-      cadence: 'Updated Monthly',
+      cadence: 'Sales & ads updated daily · full report monthly',
       autoNext: true,             // always the 5th of next month (computed at load)
       managedBy: 'Managed by TD Strategists'
     }
@@ -59,6 +59,7 @@ window.DASHBOARD_CONFIG = {
   // ---- Date-range selector ----
   // Single Year-1 forecast window for now. Add periods here once actuals start flowing.
   dateRangeOptions: [
+    { value: 'mtd', label: 'Month to Date' },  // daily from the TDS Data Warehouse (30 Nov 2026)
     { value: 'may', label: 'Last Month' },
     { value: '3m',  label: 'Last 3 Months' },
     { value: '6m',  label: 'Year to Date' }
