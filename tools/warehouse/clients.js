@@ -35,9 +35,9 @@ module.exports = {
     currency: 'EUR', symbol: '€', timezone: 'Europe/Paris',
     markets: [
       { key: 'de', code: 'DE', flag: 'de', profileId: '3482210927956978', fx: 1 },
-      // FR: the Ads API SP pull misses campaigns (Oct 2026: €67 vs €173 in MerchantSpring, 29 Nov): MerchantSpring ad
-      // figures until the pull is fixed, then remove adsSource.
-      { key: 'fr', code: 'FR', flag: 'fr', profileId: '3517192262662766', fx: 1, adsSource: 'ms' },
+      // FR: the daily pull had lost rows (Oct 2026 €67 vs €173 at Amazon). Re-pulled 30 Nov for the days Amazon still keeps
+      // (~95 days); earlier days stay short, so Ads API figures only from 1 Sep, MerchantSpring before.
+      { key: 'fr', code: 'FR', flag: 'fr', profileId: '3517192262662766', fx: 1, adsFrom: '2026-09-01' },
       { key: 'es', code: 'ES', flag: 'es', profileId: '455713066943443', fx: 1 },
       { key: 'it', code: 'IT', flag: 'it', profileId: '1996279639090983', fx: 1 },
     ],

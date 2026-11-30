@@ -110,3 +110,11 @@ test('multi: ROAS basis revenue (AMACX) and a market forced to MerchantSpring ad
   assert.equal(o2.dateRanges.may.marketKpis.usa.spend, '£248'); // MerchantSpring $10/day × 31 × 0.78 (same as the Ads API here)
   assert.deepEqual(Object.keys(o2.sections.advertising.campaignMixByPeriod.may).sort(), ['all', 'uk']); // usa no longer counted as Ads API
 });
+
+test('multi: adsFrom moves a market to Ads API figures only from that day', () => {
+  const cfg3 = { ...cfg, markets: cfg.markets.map((m) => (m.key === 'uk' ? { ...m, adsFrom: '2026-10-15' } : m)) };
+  const o3 = buildMultiOverlay({ cfg: cfg3, existing, facts: { uk, irl, usa } });
+  // Oct: 14 days MerchantSpring (£20/day spend, £50 sales) + 17 days Ads API (same £20 spend) -> spend unchanged, ads start moves
+  assert.equal(o3.dateRanges.may.marketKpis.uk.spend, '£620');
+  assert.equal(o3.adsStart, '2026-10-15');
+});

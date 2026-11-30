@@ -129,7 +129,12 @@ function buildMultiOverlay({ cfg, existing, facts }) {
   const ex = existing || {}, exDR = ex.dateRanges || {}, exS = ex.sections || {};
   const conv = {}, rowsBy = {};
   // adsSource 'ms' on a market: use MerchantSpring's ad columns for every day (its Ads API pull is incomplete).
-  const mStart = (m) => (m.adsSource === 'ms' ? null : facts[m.key] && facts[m.key].adsStart);
+  // adsFrom on a market: Ads API figures only from that day (earlier rows were incomplete and are past Amazon's retention).
+  const mStart = (m) => {
+    if (m.adsSource === 'ms') return null;
+    const s = facts[m.key] && facts[m.key].adsStart;
+    return s && m.adsFrom && m.adsFrom > s ? m.adsFrom : s;
+  };
   for (const m of cfg.markets) {
     const f = facts[m.key];
     if (!f || !f.days || !f.days.length) throw new Error(`No account_sales_daily rows for ${m.key}`);
