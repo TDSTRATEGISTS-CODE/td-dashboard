@@ -891,5 +891,5 @@ window.DASHBOARD_DATA = {
   var S = {}; D.sections = D.sections || {};
   Object.keys(S).forEach(function (sec) { var T = D.sections[sec] = D.sections[sec] || {};
     Object.keys(S[sec]).forEach(function (k) { T[k] = /ByPeriod$/.test(k) ? Object.assign(T[k] || {}, S[sec][k]) : S[sec][k]; }); });
-  D.warehouse = {"asOf":"2026-11-28","productsTo":null,"adsApiFrom":"2026-07-25","builtAt":"2026-11-30T23:25:50.246Z","source":"TDS Data Warehouse (BigQuery amazon_ads)"}; })();
+  D.warehouse = {"asOf":"2026-11-28","productsTo":null,"adsApiFrom":"2026-07-25","builtAt":"2026-12-01T04:05:33.320Z","source":"TDS Data Warehouse (BigQuery amazon_ads)"}; })();
 /* WAREHOUSE-END */
