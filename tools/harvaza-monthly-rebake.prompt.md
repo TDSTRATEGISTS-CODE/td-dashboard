@@ -13,10 +13,12 @@ rebake must NOT pull or rebuild (it would be overwritten — wasted tokens):
 - `dateRanges.*` headline fields (rev, spend, TACoS, ROAS, AOV), `mktRows`, ad/revenue charts, `dateRanges.mtd`;
 - `dateRanges[p].sec.overviewActuals` (UK/US sales, orders, units, CVR), `.sec.products` (cards + UK/US table) and
   `.sec.advertising` (ad tiles);
+- `sections.inventory` `kpis` / `stock` / `restock` (and their `*ByMarket` versions): built daily from the warehouse stock
+  snapshot since 2 Dec 2026 (`tools/warehouse/inventory.js`, Ryan) — don't pull or rebuild inventory;
 - skip the Amazon `getSalesByPeriod` revenue/ads pulls and the Amazon revenue cross-checks — they only fed those.
 
 This rebake still owns (pull and bake as before): the **founder pages** (Year-1 forecast, P&L detail, stock & COGS, loan),
-the **Amazon P&L** (`sec.pnl` and `sections.pnl`), **inventory/stock**, the top-level `sections.overviewActuals.revTrend` and
+the **Amazon P&L** (`sec.pnl` and `sections.pnl`), the top-level `sections.overviewActuals.revTrend` and
 **Buy Box**, `reportPeriodLabel` (the forecast pages' label), and the top-of-file comment. Rules: **keep the WAREHOUSE block
 exactly as it is at the end of the file**; **do not change `reportPeriodLabelShort`** (it now reads "Numbers updated daily");
 still bump `APP_VER`.

@@ -166,3 +166,14 @@ block between `WAREHOUSE-START/END` markers at the end of `data.js` (`tools/ware
 Dashboard Live Data — Data Warehouse — Project Plan*). A monthly rebake of these clients still owns everything else
 (products, P&L, campaigns, commentary) but **must keep that block at the end of the file** (or the numbers fall back to the
 hand-baked ones until the next daily build). Don't hand-edit numbers inside the block: the next build overwrites them.
+
+## Inventory page is warehouse-built too (all five clients, from 2 Dec 2026)
+
+`sections.inventory` `kpis` / `stock` / `restock` (and `*ByMarket`) come from the same daily WAREHOUSE block
+(`tools/warehouse/inventory.js`): stock from the latest `product_catalog_daily` snapshot (Commerce Load), cover from the last
+30 days of units sold, shared stock pools counted once (AMACX EU, NKV UK + Ireland), products delisted in every market of
+their pool (AMACX SKU List via its sheet proxy) or superseded left out. Monthly rebakes don't touch inventory. When a SKU is
+replaced, keep the old SKU as a **hidden row with De-Listed statuses** next to the new one in the SKU List (Ryan, 2 Dec 2026):
+per ASIN, any live row wins, so the old row never hides the product. Not affected: the Overview Logistics card (weekly
+routine), NKV supplier POs and Harvaza Stock & COGS (sheet proxies).
+

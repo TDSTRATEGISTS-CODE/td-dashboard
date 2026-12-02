@@ -74,3 +74,8 @@ test('inventory: products delisted in every market of their pool (SKU List) or s
   assert.deepEqual(r.inventory.stock.map((x) => x.name).sort(), ['Item A', 'Item H']); // still Active in FR: kept
   assert.equal(r.inventory.kpis[1].val, '60');
 });
+
+test('isGoneStatus: De-Listed / Don\'t List / Inactive count as gone; Active, OOS and blank do not', () => {
+  const { isGoneStatus } = require('../inventory');
+  assert.deepEqual(['De-Listed', 'Don’t List', 'INACTIVE', 'Active', 'OOS', '', 'To List'].map(isGoneStatus), [true, true, true, false, false, false, false]);
+});
