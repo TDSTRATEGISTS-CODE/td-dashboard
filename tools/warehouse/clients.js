@@ -18,6 +18,7 @@ module.exports = {
     markets: [{ key: 'all', profileId: '4302554244642336', stockLabel: 'US' }],
     periods: ['mtd', 'may', '3m', '6m'],
     launch: '2026-03', // "Since Launch" (6m key) starts with the first sale, March 2026
+    stockUpDays: [30, 60], // US FBA from overseas: stock-up this week under 30 days cover, soon under 60 (rebake practice)
     live: true, // built and committed daily (Ryan, 29 Nov 2026)
   },
   // Multi-market: each market converted to £ at the hand-baked file's fixed rates; Ireland is sales-only (no Ads profile).

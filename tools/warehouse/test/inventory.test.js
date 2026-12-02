@@ -21,7 +21,7 @@ test('inventory: cover from 30 days of sales; OOS sellers and low cover flagged;
   const { inventory: I } = buildInventory({ cfg: one, facts: ukFacts, existing: {}, asOf, today });
   assert.deepEqual(I.stock.map((s) => [s.name, s.units, s.days]), [['Item C', '0 units', 'OOS'], ['Item B', '10 units', '~10 days'], ['Item E', '50 units', '~25 days'], ['Item A', '300 units', '~150 days']]);
   assert.deepEqual(I.restock.map((r) => [r.level, r.title]), [['red', 'Item C — stock-up now'], ['red', 'Item B — stock-up this week'], ['amber', 'Item E — stock-up soon']]);
-  assert.equal(I.restock[0].sub, 'A00000000C · out of stock since 20 Nov · sold 50 in the last 90 days');
+  assert.equal(I.restock[0].sub, 'A00000000C · out of stock since 20 Nov · sold 50 in the 90 days before');
   assert.deepEqual(I.kpis.map((k) => [k.lbl, k.val]), [['In Stock', '3'], ['Units on Hand', '360'], ['Stock-up Watch', '3'], ['Out of Stock', '1']]);
   assert.equal(I.kpis[0].s, 'stock as of 2 Dec');
   assert.ok(!JSON.stringify(I).match(/reorder|order this week|order soon/i));
@@ -55,4 +55,10 @@ test('inventory: a pooled stock is counted once, its markets\' sales add up; per
   assert.deepEqual(I.restockByMarket.de.map((r) => r.level), ['green']); // 30 days of cover: not under 30
   assert.equal(I.kpisByMarket.us[1].val, '5');
   assert.equal(I.kpis[0].s, 'stock as of 1 Dec'); // the older of the pools' snapshots
+});
+
+test('inventory: per-client stock-up days; an OOS product that sold before it ran out stays, a dormant one is listed as dropped', () => {
+  const r = buildInventory({ cfg: { ...one, stockUpDays: [30, 60] }, facts: ukFacts, existing: {}, asOf, today });
+  assert.deepEqual(r.inventory.restock.map((x) => x.level), ['red', 'red', 'red']); // C OOS; B ~10 and E ~25 days now under 30; A ~150 days fine
+  assert.deepEqual(r.dropped, ['A00000000D']);
 });

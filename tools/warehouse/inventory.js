@@ -14,8 +14,9 @@ const dShort = (iso) => +iso.slice(8, 10) + ' ' + MON[+iso.slice(5, 7) - 1];
 const num = (v) => (v === null || v === undefined || v === '' ? 0 : Number(v));
 const int = (n) => Math.round(n).toLocaleString('en-GB');
 
-const RED_DAYS = 14, AMBER_DAYS = 30; // cover under 14 days: stock-up this week; under 30: stock-up soon
-const RELEVANT_DAYS = 180; // an out-of-stock product counts only if it sold in this many days (else dormant/delisted)
+const RED_DAYS = 14, AMBER_DAYS = 30; // default: cover under 14 days = stock-up this week; under 30 = stock-up soon
+// (cfg.stockUpDays = [red, amber] per client, e.g. a longer supplier lead time)
+const RELEVANT_DAYS = 90; // an out-of-stock product counts only if it sold in the 90 days before it ran out (else dormant)
 const MAX_STOCK_ROWS = 12;
 
 // facts: { [marketKey]: { catalog: [{date, asin, short_title, title, fulfillment, quantity, out_of_stock_since}], asinDaily } }
@@ -30,7 +31,7 @@ function poolSummary(pool, cfg, facts, asOf, today) {
   const items = new Map();
   for (const c of cats) for (const r of c) {
     if (r.quantity === null || r.quantity === undefined) continue; // parent listings carry no stock
-    const it = items.get(r.asin) || { asin: r.asin, name: r.short_title || r.title || r.asin, qty: 0, ful: new Set(), oosSince: null, u30: 0, u90: 0, u180: 0 };
+    const it = items.get(r.asin) || { asin: r.asin, name: r.short_title || r.title || r.asin, qty: 0, ful: new Set(), oosSince: null, u30: 0, u90: 0, uRel: 0 };
     it.qty = Math.max(it.qty, num(r.quantity)); // pooled: the same stock seen from each market, counted once
     String(r.fulfillment || '').split(',').filter(Boolean).forEach((f) => it.ful.add(f));
     if (r.out_of_stock_since && (!it.oosSince || r.out_of_stock_since < it.oosSince)) it.oosSince = String(r.out_of_stock_since).slice(0, 10);
@@ -45,22 +46,26 @@ function poolSummary(pool, cfg, facts, asOf, today) {
       const u = num(r.units);
       if (r.date > addDays(to, -30)) it.u30 += u;
       if (r.date > addDays(to, -90)) it.u90 += u;
-      if (r.date > addDays(to, -RELEVANT_DAYS)) it.u180 += u;
+      // Relevance window: the 90 days before it ran out (an OOS product sells nothing after), else the last 90 days.
+      const end = it.qty === 0 && it.oosSince ? it.oosSince : to;
+      if (r.date <= end && r.date > addDays(end, -RELEVANT_DAYS)) it.uRel += u;
     }
   }
-  const list = [...items.values()].filter((it) => it.qty > 0 || it.u180 > 0).map((it) => {
+  const [redD, amberD] = cfg.stockUpDays || [RED_DAYS, AMBER_DAYS];
+  const all = [...items.values()];
+  const list = all.filter((it) => it.qty > 0 || it.uRel > 0).map((it) => {
     const cover = it.u30 > 0 ? it.qty / (it.u30 / 30) : null;
-    const level = it.qty === 0 ? 'oos' : cover !== null && cover < RED_DAYS ? 'red' : cover !== null && cover < AMBER_DAYS ? 'amber' : 'green';
+    const level = it.qty === 0 ? 'oos' : cover !== null && cover < redD ? 'red' : cover !== null && cover < amberD ? 'amber' : 'green';
     return { ...it, ful: [...it.ful].sort(), cover, level, pool: label };
   });
-  return { date, label, list };
+  return { date, label, list, dropped: all.filter((it) => !(it.qty > 0 || it.uRel > 0)).map((it) => it.asin), amberD };
 }
 
 const RANK = { oos: 0, red: 1, amber: 2, green: 3 };
 const order = (a, b) => RANK[a.level] - RANK[b.level] || (a.level === 'green' ? b.u30 - a.u30 : (a.cover ?? -1) - (b.cover ?? -1)) || a.name.localeCompare(b.name);
 const coverText = (c) => (c === null ? '—' : '~' + int(c) + ' days');
 
-function pageFor(list, date, { tag, buyBox }) {
+function pageFor(list, date, { tag, buyBox, amberD = AMBER_DAYS }) {
   const sorted = list.slice().sort(order);
   const where = (it) => (tag ? ' — ' + it.pool : '');
   const inStock = list.filter((x) => x.qty > 0), oos = list.filter((x) => x.level === 'oos');
@@ -73,7 +78,7 @@ function pageFor(list, date, { tag, buyBox }) {
     { bar: '#404935', lbl: 'Units on Hand', val: int(inStock.reduce((t, x) => t + x.qty, 0)), dCls: 'df', d: (ful.join(' + ') || 'stock') + ' total', s: 'across ' + inStock.length + ' products' },
     { bar: watch.some((x) => x.level !== 'amber') ? 'red' : watch.length ? 'amber' : 'green', lbl: 'Stock-up Watch', val: String(watch.length),
       dCls: watch.length ? 'df' : 'du', ...(watch.length ? { dColor: watch.some((x) => x.level !== 'amber') ? 'red' : 'amber' } : {}),
-      d: watch.length ? 'OOS or under ' + AMBER_DAYS + ' days cover' : 'none flagged', s: lowest ? 'lowest cover ' + coverText(lowest.cover) + ' (' + lowest.name + ')' : '—' },
+      d: watch.length ? 'OOS or under ' + amberD + ' days cover' : 'none flagged', s: lowest ? 'lowest cover ' + coverText(lowest.cover) + ' (' + lowest.name + ')' : '—' },
     buyBox || { bar: oos.length ? 'red' : 'green', lbl: 'Out of Stock', val: String(oos.length), dCls: oos.length ? 'dd' : 'du', d: 'selling products', s: 'sold in the last 6 months' },
   ];
   const stock = sorted.slice(0, MAX_STOCK_ROWS).map((it) => {
@@ -85,11 +90,11 @@ function pageFor(list, date, { tag, buyBox }) {
     return row;
   });
   const restock = sorted.filter((it) => it.level !== 'green').map((it) => {
-    if (it.level === 'oos') return { level: 'red', title: it.name + where(it) + ' — stock-up now', sub: it.asin + ' · out of stock' + (it.oosSince ? ' since ' + dShort(it.oosSince) : '') + ' · sold ' + it.u90 + ' in the last 90 days' };
+    if (it.level === 'oos') return { level: 'red', title: it.name + where(it) + ' — stock-up now', sub: it.asin + ' · out of stock' + (it.oosSince ? ' since ' + dShort(it.oosSince) : '') + ' · sold ' + it.uRel + ' in the 90 days before' };
     const when = it.level === 'red' ? 'stock-up this week' : 'stock-up soon';
     return { level: it.level, title: it.name + where(it) + ' — ' + when, sub: it.asin + ' · ' + coverText(it.cover) + ' cover · ' + int(it.qty) + ' units · selling ' + it.u30 + '/30 days' };
   });
-  if (!restock.length) restock.push({ level: 'green', title: 'No stock-up needed', sub: 'every selling product has ' + AMBER_DAYS + '+ days of cover · ' + asOf });
+  if (!restock.length) restock.push({ level: 'green', title: 'No stock-up needed', sub: 'every selling product has ' + amberD + '+ days of cover · ' + asOf });
   return { kpis, stock, restock };
 }
 
@@ -103,16 +108,19 @@ function buildInventory({ cfg, facts, existing, asOf, today }) {
   const buyBox = (exInv.kpis || []).find((k) => /^Buy Box/i.test(k.lbl || '')) || null;
   const date = sums.map((s) => s.date).sort()[0];
   const multi = cfg.markets.length > 1;
-  const inv = pageFor(sums.flatMap((s) => s.list), date, { tag: multi, buyBox });
+  const amberD = sums[0].amberD;
+  const inv = pageFor(sums.flatMap((s) => s.list), date, { tag: multi, buyBox, amberD });
   if (multi) {
     for (const k of ['kpisByMarket', 'stockByMarket', 'restockByMarket']) inv[k] = {};
     pools.forEach((p, i) => {
-      const pg = pageFor(sums[i].list, sums[i].date, { tag: false, buyBox });
+      const pg = pageFor(sums[i].list, sums[i].date, { tag: false, buyBox, amberD });
       for (const m of p) { inv.kpisByMarket[m] = pg.kpis; inv.stockByMarket[m] = pg.stock; inv.restockByMarket[m] = pg.restock; }
     });
   }
   const n = sums.reduce((t, s) => t + s.list.length, 0);
-  return { inventory: inv, note: n + ' products, stock as of ' + date + ' · ' + inv.restock.filter((r) => r.level !== 'green').length + ' to stock-up' };
+  // items/dropped: for the dry-run printout only (not written to data.js).
+  const items = sums.flatMap((s) => s.list).sort(order).map((it) => [it.asin, it.pool, it.level, it.qty, it.u30, it.cover === null ? '—' : Math.round(it.cover), it.oosSince || '', it.name].join(' | '));
+  return { inventory: inv, items, dropped: sums.flatMap((s) => s.dropped), note: n + ' products, stock as of ' + date + ' · ' + inv.restock.filter((r) => r.level !== 'green').length + ' to stock-up' };
 }
 
 module.exports = { buildInventory, RED_DAYS, AMBER_DAYS };
