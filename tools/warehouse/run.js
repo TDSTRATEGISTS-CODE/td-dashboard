@@ -120,6 +120,10 @@ async function buildClient(client, dry) {
   const inv = buildInventory({ cfg, facts: cfg.markets.length > 1 ? factsAll : { [cfg.markets[0].key]: factsOne }, existing: base, asOf: overlay.asOf, today });
   console.log(`${client} inventory: ${inv.note}${cfg.inventory ? '' : ' (not written: inventory is off for this client)'}`);
   if (inv.inventory) for (const r of inv.inventory.restock) console.log(`  ${r.level.padEnd(5)} ${r.title} · ${r.sub}`);
+  if (inv.inventory && dry) { // full product list (asin | pool | level | stock | units 30d | cover | OOS since | name) and dormant ASINs left out
+    for (const l of inv.items) console.log('  item ' + l);
+    console.log('  dormant (zero stock, no sales in the 90 days before): ' + (inv.dropped.join(', ') || 'none'));
+  }
   if (inv.inventory && cfg.inventory) (overlay.sections = overlay.sections || {}).inventory = inv.inventory;
   console.log(compare(base, overlay));
   if (dry) { console.log('\n--dry-run: nothing written'); return; }
