@@ -48,6 +48,10 @@ module.exports = {
     periods: ['mtd', 'may', '3m', '6m', '12m'],
     ytd: true, // the 6m key is "Year to Date", as the dropdown says
     stockPools: [['de', 'fr', 'es', 'it']], // one pooled EU FBM stock (CLAUDE.md: an OOS SKU is OOS in all markets)
+    // SKU List statuses (sheet proxy ?rebake=1 → skuList[].de/fr/es/it): products De-Listed / Don't List / Inactive in all
+    // four markets are left off the Inventory page, as in the weekly Overview routine. Superseded: Hydro Tabs 3-pack.
+    skuListUrl: 'https://script.google.com/macros/s/AKfycbzKVf_ujq00IHmfVbbqGKfE-Gl4niA6w7yG8QyGou6xkNAl2nSdKMDcxlJBAa_ZTYLeWQ/exec?rebake=1',
+    superseded: ['B0CCJWBX6W', 'B0CCJWLKTM', 'B0CCJW62HZ'],
     roasBasis: 'revenue', // AMACX ROAS = revenue ÷ ad spend (README), unlike the other clients
     live: true, // built and committed daily (Ryan, 30 Nov 2026)
   },

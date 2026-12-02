@@ -83,6 +83,20 @@ function compare(oldD, overlay) {
   return lines.join('\n');
 }
 
+// Per-market listing statuses from the client's SKU List tab, via its sheet proxy (public read-only Apps Script web app,
+// the same one the weekly Overview routine reads). Optional: on any error the page is built without them.
+async function readSkuStatus(cfg) {
+  if (!cfg.skuListUrl) return { map: null, note: 'none configured' };
+  try {
+    const res = await fetch(cfg.skuListUrl, { redirect: 'follow', signal: AbortSignal.timeout(60000) });
+    const j = await res.json();
+    if (!Array.isArray(j.skuList) || !j.skuList.length) return { map: null, note: 'no rows (' + (j.error || 'empty') + '); built without statuses' };
+    const map = {};
+    for (const r of j.skuList) if (/^[A-Z0-9]{10}$/.test(r.asin || '')) map[r.asin] = Object.fromEntries(cfg.markets.map((m) => [m.key, r[m.key]]));
+    return { map, note: Object.keys(map).length + ' ASINs with statuses' };
+  } catch (e) { return { map: null, note: 'not read (' + e.message + '); built without statuses' }; }
+}
+
 async function main() {
   const dry = process.argv.includes('--dry-run');
   const arg = process.argv[2];
@@ -117,12 +131,15 @@ async function buildClient(client, dry) {
     console.log(`${client}: ${facts.days.length} days (${facts.days[0]?.date}..${overlay.asOf}), Ads API from ${facts.adsStart || 'n/a'}`);
   }
   // Inventory page (inventory.js): built and printed for every client; written only where clients.js sets inventory:true.
-  const inv = buildInventory({ cfg, facts: cfg.markets.length > 1 ? factsAll : { [cfg.markets[0].key]: factsOne }, existing: base, asOf: overlay.asOf, today });
+  const skuStatus = await readSkuStatus(cfg);
+  const inv = buildInventory({ cfg, facts: cfg.markets.length > 1 ? factsAll : { [cfg.markets[0].key]: factsOne }, existing: base, asOf: overlay.asOf, today, skuStatus: skuStatus.map });
+  console.log(`${client} SKU List: ${skuStatus.note}`);
   console.log(`${client} inventory: ${inv.note}${cfg.inventory ? '' : ' (not written: inventory is off for this client)'}`);
   if (inv.inventory) for (const r of inv.inventory.restock) console.log(`  ${r.level.padEnd(5)} ${r.title} · ${r.sub}`);
   if (inv.inventory && dry) { // full product list (asin | pool | level | stock | units 30d | cover | OOS since | name) and dormant ASINs left out
     for (const l of inv.items) console.log('  item ' + l);
     console.log('  dormant (zero stock, no sales in the 90 days before): ' + (inv.dropped.join(', ') || 'none'));
+    console.log('  left out as delisted / superseded: ' + (inv.delisted.join(', ') || 'none'));
   }
   if (inv.inventory && cfg.inventory) (overlay.sections = overlay.sections || {}).inventory = inv.inventory;
   console.log(compare(base, overlay));

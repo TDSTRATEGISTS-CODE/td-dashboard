@@ -21,16 +21,28 @@ const MAX_STOCK_ROWS = 12;
 
 // facts: { [marketKey]: { catalog: [{date, asin, short_title, title, fulfillment, quantity, out_of_stock_since}], asinDaily } }
 // asOf: the build's data date. today: the run date (a catalog older than 3 days is stale: the baked page is kept).
-function poolSummary(pool, cfg, facts, asOf, today) {
+// Statuses that mean a product is no longer sold in a market (SKU List tab; same rule as the weekly Overview routine,
+// tools/weekly-overview.routine.md): left out of the page when EVERY market in its pool says so.
+const GONE = new Set(['DE-LISTED', 'DELISTED', "DON'T LIST", 'DONT LIST', 'INACTIVE']);
+function isGone(asin, pool, cfg, skuStatus) {
+  if ((cfg.superseded || []).includes(asin)) return true;
+  const st = skuStatus && skuStatus[asin];
+  if (!st) return false;
+  const vals = pool.map((k) => String(st[k] || '').trim().toUpperCase().replace(/’/g, "'"));
+  return vals.length > 0 && vals.every((v) => GONE.has(v));
+}
+
+function poolSummary(pool, cfg, facts, asOf, today, skuStatus) {
   const ms = pool.map((k) => cfg.markets.find((m) => m.key === k)).filter(Boolean);
   const cats = ms.map((m) => (facts[m.key] && facts[m.key].catalog) || []);
   if (cats.some((c) => !c.length)) return { stale: 'no stock snapshot for ' + ms.map((m) => m.stockLabel || m.code || m.key).join('/') };
   const date = cats.map((c) => c.reduce((x, r) => (r.date > x ? r.date : x), '')).sort()[0];
   if (date < addDays(today, -3)) return { stale: 'stock snapshot from ' + date };
   const label = ms.map((m) => m.stockLabel || m.code || '').join(' ').trim();
-  const items = new Map();
+  const items = new Map(), delisted = new Set();
   for (const c of cats) for (const r of c) {
     if (r.quantity === null || r.quantity === undefined) continue; // parent listings carry no stock
+    if (isGone(r.asin, pool, cfg, skuStatus)) { delisted.add(r.asin); continue; }
     const it = items.get(r.asin) || { asin: r.asin, name: r.short_title || r.title || r.asin, qty: 0, ful: new Set(), oosSince: null, u30: 0, u90: 0, uRel: 0 };
     it.qty = Math.max(it.qty, num(r.quantity)); // pooled: the same stock seen from each market, counted once
     String(r.fulfillment || '').split(',').filter(Boolean).forEach((f) => it.ful.add(f));
@@ -58,7 +70,7 @@ function poolSummary(pool, cfg, facts, asOf, today) {
     const level = it.qty === 0 ? 'oos' : cover !== null && cover < redD ? 'red' : cover !== null && cover < amberD ? 'amber' : 'green';
     return { ...it, ful: [...it.ful].sort(), cover, level, pool: label };
   });
-  return { date, label, list, dropped: all.filter((it) => !(it.qty > 0 || it.uRel > 0)).map((it) => it.asin), amberD };
+  return { date, label, list, dropped: all.filter((it) => !(it.qty > 0 || it.uRel > 0)).map((it) => it.asin), delisted: [...delisted], amberD };
 }
 
 const RANK = { oos: 0, red: 1, amber: 2, green: 3 };
@@ -99,9 +111,10 @@ function pageFor(list, date, { tag, buyBox, amberD = AMBER_DAYS }) {
 }
 
 // Returns { inventory, note } — inventory null (baked page kept) when any pool's stock snapshot is missing or stale.
-function buildInventory({ cfg, facts, existing, asOf, today }) {
+// skuStatus (optional): { [asin]: { [marketKey]: 'Active' | 'De-Listed' | "Don't List" | ... } } from the client's SKU List.
+function buildInventory({ cfg, facts, existing, asOf, today, skuStatus }) {
   const pools = cfg.stockPools || cfg.markets.map((m) => [m.key]);
-  const sums = pools.map((p) => poolSummary(p, cfg, facts, asOf, today));
+  const sums = pools.map((p) => poolSummary(p, cfg, facts, asOf, today, skuStatus));
   const stale = sums.find((s) => s.stale);
   if (stale) return { inventory: null, note: 'kept baked: ' + stale.stale };
   const exInv = (existing && existing.sections && existing.sections.inventory) || {};
@@ -120,7 +133,7 @@ function buildInventory({ cfg, facts, existing, asOf, today }) {
   const n = sums.reduce((t, s) => t + s.list.length, 0);
   // items/dropped: for the dry-run printout only (not written to data.js).
   const items = sums.flatMap((s) => s.list).sort(order).map((it) => [it.asin, it.pool, it.level, it.qty, it.u30, it.cover === null ? '—' : Math.round(it.cover), it.oosSince || '', it.name].join(' | '));
-  return { inventory: inv, items, dropped: sums.flatMap((s) => s.dropped), note: n + ' products, stock as of ' + date + ' · ' + inv.restock.filter((r) => r.level !== 'green').length + ' to stock-up' };
+  return { inventory: inv, items, dropped: sums.flatMap((s) => s.dropped), delisted: [...new Set(sums.flatMap((s) => s.delisted))], note: n + ' products, stock as of ' + date + ' · ' + inv.restock.filter((r) => r.level !== 'green').length + ' to stock-up' };
 }
 
 module.exports = { buildInventory, RED_DAYS, AMBER_DAYS };
