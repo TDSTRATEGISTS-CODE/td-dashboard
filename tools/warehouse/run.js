@@ -14,7 +14,7 @@ const { buildOverlay } = require('./build');
 const { buildMultiOverlay } = require('./multi');
 const { buildFounderOverlay } = require('./founder');
 const { fetchFacts } = require('./fetch');
-const { buildInventory, isGoneStatus } = require('./inventory');
+const { buildInventory, isGoneStatus, isInactiveStatus } = require('./inventory');
 const CLIENTS = require('./clients');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -85,6 +85,7 @@ function compare(oldD, overlay) {
 
 // Per-market listing statuses from the client's SKU List tab, via its sheet proxy (public read-only Apps Script web app,
 // the same one the weekly Overview routine reads). Optional: on any error the page is built without them.
+const rank = (v) => (isGoneStatus(v) ? 0 : isInactiveStatus(v) ? 1 : 2);
 async function readSkuStatus(cfg) {
   if (!cfg.skuListUrl) return { map: null, note: 'none configured' };
   try {
@@ -92,12 +93,12 @@ async function readSkuStatus(cfg) {
     const j = await res.json();
     if (!Array.isArray(j.skuList) || !j.skuList.length) return { map: null, note: 'no rows (' + (j.error || 'empty') + '); built without statuses' };
     const map = {};
-    // Several rows per ASIN (an old SKU kept as a hidden De-Listed row next to its replacement): per market, a live status on
-    // any row wins, so the old row never hides the product.
+    // Several rows per ASIN (an old SKU kept as a hidden De-Listed row next to its replacement; FBA and FBM SKUs): per
+    // market the strongest status wins: live (Active, OOS, ...) over Inactive over gone, so an old row never hides the product.
     for (const r of j.skuList) {
       if (!/^[A-Z0-9]{10}$/.test(r.asin || '')) continue;
       const cur = map[r.asin] || (map[r.asin] = {});
-      for (const m of cfg.markets) { const v = r[m.key]; if (cur[m.key] === undefined || (isGoneStatus(cur[m.key]) && !isGoneStatus(v))) cur[m.key] = v; }
+      for (const m of cfg.markets) { const v = r[m.key]; if (cur[m.key] === undefined || rank(v) > rank(cur[m.key])) cur[m.key] = v; }
     }
     return { map, note: Object.keys(map).length + ' ASINs with statuses' };
   } catch (e) { return { map: null, note: 'not read (' + e.message + '); built without statuses' }; }

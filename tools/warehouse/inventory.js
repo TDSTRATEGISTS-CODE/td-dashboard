@@ -21,16 +21,25 @@ const MAX_STOCK_ROWS = 12;
 
 // facts: { [marketKey]: { catalog: [{date, asin, short_title, title, fulfillment, quantity, out_of_stock_since}], asinDaily } }
 // asOf: the build's data date. today: the run date (a catalog older than 3 days is stale: the baked page is kept).
-// Statuses that mean a product is no longer sold in a market (SKU List tab; same rule as the weekly Overview routine,
-// tools/weekly-overview.routine.md): left out of the page when EVERY market in its pool says so.
-const GONE = new Set(['DE-LISTED', 'DELISTED', "DON'T LIST", 'DONT LIST', 'INACTIVE']);
-const isGoneStatus = (v) => GONE.has(String(v || '').trim().toUpperCase().replace(/’/g, "'"));
+// SKU List statuses (Ryan, 2 Dec 2026; same rule as the weekly Overview routine, tools/weekly-overview.routine.md):
+// - De-Listed / Don't List = gone: left out of the page (stock no longer measured) when EVERY market in its pool says so.
+// - Inactive = an issue (usually a compliance hold): stock still measured, and the listing is flagged on the page.
+const GONE = new Set(['DE-LISTED', 'DELISTED', "DON'T LIST", 'DONT LIST']);
+const normStatus = (v) => String(v || '').trim().toUpperCase().replace(/’/g, "'");
+const isGoneStatus = (v) => GONE.has(normStatus(v));
+const isInactiveStatus = (v) => normStatus(v) === 'INACTIVE';
 function isGone(asin, pool, cfg, skuStatus) {
   if ((cfg.superseded || []).includes(asin)) return true;
   const st = skuStatus && skuStatus[asin];
   if (!st) return false;
-  const vals = pool.map((k) => String(st[k] || '').trim().toUpperCase().replace(/’/g, "'"));
+  const vals = pool.map((k) => normStatus(st[k]));
   return vals.length > 0 && vals.every((v) => GONE.has(v));
+}
+// Pool markets whose SKU List status is Inactive (e.g. ['UK']), or [] when none.
+function inactiveIn(asin, pool, cfg, skuStatus) {
+  const st = skuStatus && skuStatus[asin];
+  if (!st) return [];
+  return pool.filter((k) => isInactiveStatus(st[k])).map((k) => { const m = cfg.markets.find((x) => x.key === k) || {}; return m.code || m.stockLabel || k.toUpperCase(); });
 }
 
 function poolSummary(pool, cfg, facts, asOf, today, skuStatus) {
@@ -84,7 +93,7 @@ function poolSummary(pool, cfg, facts, asOf, today, skuStatus) {
   const list = all.filter((it) => it.qty > 0 || it.uRel > 0).map((it) => {
     const cover = it.u30 > 0 ? it.qty / (it.u30 / 30) : null;
     const level = it.qty === 0 ? 'oos' : cover !== null && cover < redD ? 'red' : cover !== null && cover < amberD ? 'amber' : 'green';
-    return { ...it, ful: [...it.ful].sort(), cover, level, pool: label };
+    return { ...it, ful: [...it.ful].sort(), cover, level, pool: label, inactive: inactiveIn(it.asin, pool, cfg, skuStatus) };
   });
   return { date, label, list, dropped: all.filter((it) => !(it.qty > 0 || it.uRel > 0)).map((it) => it.asin), delisted: [...delisted], amberD };
 }
@@ -113,7 +122,7 @@ function pageFor(list, date, { tag, buyBox, amberD = AMBER_DAYS }) {
   const stock = sorted.slice(0, MAX_STOCK_ROWS).map((it) => {
     const dot = it.level === 'oos' || it.level === 'red' ? 'dr' : it.level === 'amber' ? 'da' : 'dg';
     const note = it.asin + ' · ' + it.pool + ' · ' + (it.level === 'oos' ? oosText(it) : 'sold ' + it.u30 + ' in 30 days');
-    const row = { dot, name: it.name, note, units: int(it.qty) + ' units', days: it.level === 'oos' ? 'OOS' : coverText(it.cover) };
+    const row = { dot, name: it.name, note: note + (it.inactive.length ? ' · listing inactive' + (tag ? ' in ' + it.inactive.join('/') : '') : ''), units: int(it.qty) + ' units', days: it.level === 'oos' ? 'OOS' : coverText(it.cover) };
     if (it.level === 'oos') Object.assign(row, { unitsColor: 'red', daysColor: 'red' });
     else if (it.level !== 'green') row.unitsColor = it.level;
     return row;
@@ -123,6 +132,10 @@ function pageFor(list, date, { tag, buyBox, amberD = AMBER_DAYS }) {
     const when = it.level === 'red' ? 'stock-up this week' : 'stock-up soon';
     return { level: it.level, title: it.name + where(it) + ' — ' + when, sub: it.asin + ' · ' + coverText(it.cover) + ' cover · ' + int(it.qty) + ' units · selling ' + it.u30 + '/30 days' };
   });
+  // Inactive listings (SKU List) first: the product can't sell until the listing is fixed.
+  const flags = sorted.filter((it) => it.inactive.length).map((it) => ({ level: 'red', title: it.name + where(it) + ' — listing inactive',
+    sub: it.asin + ' · Inactive on the SKU List' + (tag ? ' (' + it.inactive.join('/') + ')' : '') + ', usually a compliance hold · ' + int(it.qty) + ' units in stock' }));
+  restock.unshift(...flags);
   if (!restock.length) restock.push({ level: 'green', title: 'No stock-up needed', sub: 'every selling product has ' + amberD + '+ days of cover · ' + asOf });
   return { kpis, stock, restock };
 }
@@ -149,8 +162,8 @@ function buildInventory({ cfg, facts, existing, asOf, today, skuStatus }) {
   }
   const n = sums.reduce((t, s) => t + s.list.length, 0);
   // items/dropped: for the dry-run printout only (not written to data.js).
-  const items = sums.flatMap((s) => s.list).sort(order).map((it) => [it.asin, it.pool, it.level, it.qty, it.u30, it.cover === null ? '—' : Math.round(it.cover), it.oosSince || '', it.name].join(' | '));
+  const items = sums.flatMap((s) => s.list).sort(order).map((it) => [it.asin, it.pool, it.level + (it.inactive.length ? ' +inactive ' + it.inactive.join('/') : ''), it.qty, it.u30, it.cover === null ? '—' : Math.round(it.cover), it.oosSince || '', it.name].join(' | '));
   return { inventory: inv, items, dropped: sums.flatMap((s) => s.dropped), delisted: [...new Set(sums.flatMap((s) => s.delisted))], note: n + ' products, stock as of ' + date + ' · ' + inv.restock.filter((r) => r.level !== 'green').length + ' to stock-up' };
 }
 
-module.exports = { buildInventory, isGoneStatus, RED_DAYS, AMBER_DAYS };
+module.exports = { buildInventory, isGoneStatus, isInactiveStatus, RED_DAYS, AMBER_DAYS };

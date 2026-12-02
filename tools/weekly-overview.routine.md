@@ -106,7 +106,8 @@ Item shape: `{level, title, sub}`.
   cover first). Badge becomes `'<n> stock-up · <m> OOS'`.
 - **Leave out discontinued / superseded SKUs:** `PARENT-*` rows; SKUs the client config lists as
   superseded; where a SKU List is available, rows whose live-market statuses are all `De-Listed` /
-  `Don't List` / `Inactive`; otherwise SKUs with no sale in the last 120 days (`lastSold` empty or older).
+  `Don't List` (`Inactive` is NOT gone: it is an issue, usually a compliance hold — keep the SKU and flag
+  it, Ryan 2 Dec 2026); otherwise SKUs with no sale in the last 120 days (`lastSold` empty or older).
   List what you left out in the report.
 - **Inventory notes from the health review** (moved out of `healthMgmtSpec`): if the note is about an
   OOS SKU already listed, fold its ask into that item's `sub` (e.g. `· please confirm a stock-up date`);
