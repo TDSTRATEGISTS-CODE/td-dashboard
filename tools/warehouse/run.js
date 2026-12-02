@@ -14,6 +14,7 @@ const { buildOverlay } = require('./build');
 const { buildMultiOverlay } = require('./multi');
 const { buildFounderOverlay } = require('./founder');
 const { fetchFacts } = require('./fetch');
+const { buildInventory } = require('./inventory');
 const CLIENTS = require('./clients');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -103,18 +104,23 @@ async function buildClient(client, dry) {
   const today = new Date().toISOString().slice(0, 10);
   const from = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 15, 1)).toISOString().slice(0, 10);
   const bq = new BigQuery({ projectId: 'tds-amazon-ads' });
-  let overlay;
+  let overlay, factsAll = null, factsOne = null;
   if (cfg.markets.length > 1) { // multi-market (NKV): one read per market, converted and combined in multi.js
-    const facts = {};
+    const facts = factsAll = {};
     for (const m of cfg.markets) facts[m.key] = await fetchFacts({ ...cfg, markets: [m] }, from, today, bq);
     overlay = cfg.founder ? buildFounderOverlay({ cfg, existing: base, facts }) : buildMultiOverlay({ cfg, existing: base, facts });
     for (const m of cfg.markets) console.log(`${client} ${m.key}: ${facts[m.key].days.length} days (${facts[m.key].days[0]?.date}..${facts[m.key].days.slice(-1)[0]?.date}), Ads API from ${facts[m.key].adsStart || 'n/a'}, fx ${m.fx || 1}`);
     console.log(`${client}: built to ${overlay.asOf} (last day every market holds)`);
   } else {
-    const facts = await fetchFacts(cfg, from, today, bq);
+    const facts = factsOne = await fetchFacts(cfg, from, today, bq);
     overlay = buildOverlay({ cfg, existing: base, ...facts });
     console.log(`${client}: ${facts.days.length} days (${facts.days[0]?.date}..${overlay.asOf}), Ads API from ${facts.adsStart || 'n/a'}`);
   }
+  // Inventory page (inventory.js): built and printed for every client; written only where clients.js sets inventory:true.
+  const inv = buildInventory({ cfg, facts: cfg.markets.length > 1 ? factsAll : { [cfg.markets[0].key]: factsOne }, existing: base, asOf: overlay.asOf, today });
+  console.log(`${client} inventory: ${inv.note}${cfg.inventory ? '' : ' (not written: inventory is off for this client)'}`);
+  if (inv.inventory) for (const r of inv.inventory.restock) console.log(`  ${r.level.padEnd(5)} ${r.title} · ${r.sub}`);
+  if (inv.inventory && cfg.inventory) (overlay.sections = overlay.sections || {}).inventory = inv.inventory;
   console.log(compare(base, overlay));
   if (dry) { console.log('\n--dry-run: nothing written'); return; }
 

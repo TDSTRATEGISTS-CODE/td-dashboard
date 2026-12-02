@@ -1,0 +1,58 @@
+// Inventory page from the warehouse stock snapshot. Made-up data only.
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { buildInventory } = require('../inventory');
+
+const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const sales = (asin, perDay, from, to) => { const out = []; for (let d = from; d <= to; d = addDays(d, 1)) out.push({ date: d, asin, units: perDay }); return out; };
+const cat = (date, asin, quantity, extra = {}) => ({ date, asin, short_title: 'Item ' + asin.slice(-1), title: null, fulfillment: 'FBA', quantity, out_of_stock_since: null, ...extra });
+const today = '2026-12-02', asOf = '2026-12-01';
+
+const one = { markets: [{ key: 'uk', stockLabel: 'UK' }] };
+const ukFacts = { uk: {
+  catalog: [cat('2026-12-02', 'A00000000A', 300), cat('2026-12-02', 'A00000000B', 10), cat('2026-12-02', 'A00000000C', 0, { out_of_stock_since: '2026-11-20' }),
+    cat('2026-12-02', 'A00000000D', 0), cat('2026-12-02', 'A00000000E', 50), cat('2026-12-02', 'A00000000P', null)],
+  asinDaily: [...sales('A00000000A', 2, '2026-10-01', '2026-11-30'), ...sales('A00000000B', 1, '2026-10-01', '2026-11-30'),
+    ...sales('A00000000C', 1, '2026-10-01', '2026-11-19'), ...sales('A00000000E', 2, '2026-11-01', '2026-11-30')],
+} };
+
+test('inventory: cover from 30 days of sales; OOS sellers and low cover flagged; dormant and parent listings left out', () => {
+  const { inventory: I } = buildInventory({ cfg: one, facts: ukFacts, existing: {}, asOf, today });
+  assert.deepEqual(I.stock.map((s) => [s.name, s.units, s.days]), [['Item C', '0 units', 'OOS'], ['Item B', '10 units', '~10 days'], ['Item E', '50 units', '~25 days'], ['Item A', '300 units', '~150 days']]);
+  assert.deepEqual(I.restock.map((r) => [r.level, r.title]), [['red', 'Item C — stock-up now'], ['red', 'Item B — stock-up this week'], ['amber', 'Item E — stock-up soon']]);
+  assert.equal(I.restock[0].sub, 'A00000000C · out of stock since 20 Nov · sold 50 in the last 90 days');
+  assert.deepEqual(I.kpis.map((k) => [k.lbl, k.val]), [['In Stock', '3'], ['Units on Hand', '360'], ['Stock-up Watch', '3'], ['Out of Stock', '1']]);
+  assert.equal(I.kpis[0].s, 'stock as of 2 Dec');
+  assert.ok(!JSON.stringify(I).match(/reorder|order this week|order soon/i));
+});
+
+test('inventory: a baked Buy Box tile is kept; nothing to stock-up shows a green line', () => {
+  const f = { uk: { catalog: [cat('2026-12-02', 'A00000000A', 300)], asinDaily: sales('A00000000A', 2, '2026-10-01', '2026-11-30') } };
+  const bb = { bar: 'green', lbl: 'Buy Box (Oct)', val: '95%' };
+  const { inventory: I } = buildInventory({ cfg: one, facts: f, existing: { sections: { inventory: { kpis: [{ lbl: 'In Stock' }, bb] } } }, asOf, today });
+  assert.deepEqual(I.kpis[3], bb);
+  assert.deepEqual(I.restock.map((r) => r.level), ['green']);
+});
+
+test('inventory: a missing or stale stock snapshot keeps the baked page', () => {
+  assert.equal(buildInventory({ cfg: one, facts: { uk: { catalog: [], asinDaily: [] } }, existing: {}, asOf, today }).inventory, null);
+  const old = { uk: { catalog: [cat('2026-11-25', 'A00000000A', 5)], asinDaily: [] } };
+  assert.match(buildInventory({ cfg: one, facts: old, existing: {}, asOf, today }).note, /kept baked: stock snapshot from 2026-11-25/);
+});
+
+test('inventory: a pooled stock is counted once, its markets\' sales add up; per-market pages per pool', () => {
+  const cfg = { markets: [{ key: 'de', code: 'DE' }, { key: 'fr', code: 'FR' }, { key: 'us', code: 'US' }], stockPools: [['de', 'fr'], ['us']] };
+  const facts = {
+    de: { catalog: [cat('2026-12-02', 'A00000000A', 60, { fulfillment: 'FBM' })], asinDaily: sales('A00000000A', 1, '2026-11-01', '2026-11-30') },
+    fr: { catalog: [cat('2026-12-02', 'A00000000A', 60, { fulfillment: 'FBM' })], asinDaily: sales('A00000000A', 1, '2026-11-01', '2026-11-30') },
+    us: { catalog: [cat('2026-12-01', 'A00000000Z', 5)], asinDaily: sales('A00000000Z', 1, '2026-11-01', '2026-11-30') },
+  };
+  const { inventory: I } = buildInventory({ cfg, facts, existing: {}, asOf, today });
+  assert.deepEqual(I.stock.map((s) => [s.name, s.units, s.days, s.note]), [['Item Z', '5 units', '~5 days', 'A00000000Z · US · sold 30 in 30 days'], ['Item A', '60 units', '~30 days', 'A00000000A · DE FR · sold 60 in 30 days']]);
+  assert.equal(I.restock[0].title, 'Item Z — US — stock-up this week');
+  assert.equal(I.kpisByMarket.fr, I.kpisByMarket.de);
+  assert.deepEqual(I.restockByMarket.de.map((r) => r.level), ['green']); // 30 days of cover: not under 30
+  assert.equal(I.kpisByMarket.us[1].val, '5');
+  assert.equal(I.kpis[0].s, 'stock as of 1 Dec'); // the older of the pools' snapshots
+});
