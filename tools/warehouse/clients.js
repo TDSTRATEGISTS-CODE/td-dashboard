@@ -11,6 +11,7 @@ module.exports = {
     // One market: the market row label and flag are taken from the existing data.js, only the numbers change.
     markets: [{ key: 'uk', profileId: '783989167267519', stockLabel: 'UK' }],
     periods: ['mtd', 'may', '3m', '12m'],
+    inventory: true, // Inventory page from the warehouse (Ryan, 2 Dec 2026)
     live: true, // built and committed daily (Ryan, 22 Nov 2026)
   },
   abimax: {
@@ -19,6 +20,7 @@ module.exports = {
     periods: ['mtd', 'may', '3m', '6m'],
     launch: '2026-03', // "Since Launch" (6m key) starts with the first sale, March 2026
     stockUpDays: [30, 60], // US FBA from overseas: stock-up this week under 30 days cover, soon under 60 (rebake practice)
+    inventory: true, // Inventory page from the warehouse (Ryan, 2 Dec 2026)
     live: true, // built and committed daily (Ryan, 29 Nov 2026)
   },
   // Multi-market: each market converted to £ at the hand-baked file's fixed rates; Ireland is sales-only (no Ads profile).
@@ -32,6 +34,7 @@ module.exports = {
     periods: ['mtd', 'may', '3m', '6m', '12m'],
     ytd: true, // the 6m key is "Year to Date" (Jan to Last Month), as the dropdown says
     stockPools: [['uk', 'irl'], ['usa']], // Ireland sells from the UK FBA stock; the US has its own
+    inventory: true, // Inventory page from the warehouse (Ryan, 2 Dec 2026)
     live: true, // built and committed daily (Ryan, 29 Nov 2026)
   },
   // Four EU markets, all EUR (no conversion). Netherlands is not live (CLAUDE.md): not built, its mktRows row stays as baked.
@@ -53,6 +56,7 @@ module.exports = {
     skuListUrl: 'https://script.google.com/macros/s/AKfycbzKVf_ujq00IHmfVbbqGKfE-Gl4niA6w7yG8QyGou6xkNAl2nSdKMDcxlJBAa_ZTYLeWQ/exec?rebake=1',
     superseded: ['B0CCJWBX6W', 'B0CCJWLKTM', 'B0CCJW62HZ'],
     roasBasis: 'revenue', // AMACX ROAS = revenue ÷ ad spend (README), unlike the other clients
+    inventory: true, // Inventory page from the warehouse (Ryan, 2 Dec 2026)
     live: true, // built and committed daily (Ryan, 30 Nov 2026)
   },
   // Founder dashboard: Amazon UK is the headline (£); Amazon US is shown beside it in $ (never converted or summed).
@@ -65,6 +69,7 @@ module.exports = {
     ],
     periods: ['mtd', 'may', '3m', '6m'],
     ytd: true, // the 6m key is "Year to Date", as the dropdown says
+    inventory: true, // Inventory page from the warehouse (Ryan, 2 Dec 2026)
     live: true, // built and committed daily (Ryan, 30 Nov 2026)
   },
 };

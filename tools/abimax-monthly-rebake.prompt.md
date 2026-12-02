@@ -16,10 +16,11 @@ block wins over anything above it. So this monthly rebake must NOT pull or rebui
 - `sections.products.kpisByPeriod` / `tableByPeriod` / `groupsByPeriod` sales, units, ad spend, TACoS, and `prevMonth`;
 - `sections.advertising.campaignsByPeriod` for `may` (Last Month) and `mtd`;
 - per-period Ad Metrics tiles and the Overview conversion card (`dateRanges[p].sec.advertising.metrics`, `sec.overview.cvr`);
+- `sections.inventory` `kpis` / `stock` / `restock` (and their `*ByMarket` versions): built daily from the warehouse stock
+  snapshot since 2 Dec 2026 (`tools/warehouse/inventory.js`, Ryan) — don't pull or rebuild inventory;
 - skip the `getSalesByPeriod` / `getSalesByProduct` revenue pulls and the revenue cross-check below — they only fed those.
 
-This rebake still owns (pull and bake as before): the **Amazon P&L** (`getStoreProfitAndLoss`), **inventory/stock**
-(`sections.inventory`), **per-product session CVR and OOS rate** in `groupsByPeriod[p].all[].cvr/cvrCls/oosRate/oosCls`
+This rebake still owns (pull and bake as before): the **Amazon P&L** (`getStoreProfitAndLoss`), **per-product session CVR and OOS rate** in `groupsByPeriod[p].all[].cvr/cvrCls/oosRate/oosCls`
 (the warehouse keeps these where the product name matches), the **campaign lists for `3m`/`6m`** (windows that start
 before the Ads API history, 26 Aug 2026; once `3m` starts on or after it the warehouse builds that list too), the
 Overview Buy Box bars, and the top-of-file comment.

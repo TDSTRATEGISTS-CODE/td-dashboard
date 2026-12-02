@@ -19,10 +19,11 @@ the end of `clients/amacx/data.js`. That block wins over anything above it. So t
   still feeds the target line, so keep advancing `months`/`revTarget` there);
 - `sections.products.tableByPeriod` and `prevMonth.table`; `sections.advertising.campaignMixByPeriod` and
   `campaignsByPeriod` for windows inside the Ads API history; the per-period Ad Metrics tiles;
+- `sections.inventory` `kpis` / `stock` / `restock` (and their `*ByMarket` versions): built daily from the warehouse stock
+  snapshot since 2 Dec 2026 (`tools/warehouse/inventory.js`, Ryan) — don't pull or rebuild inventory;
 - skip the Amazon `getSalesByPeriod` revenue/ads pulls, the `yoy` pull and the Amazon revenue cross-checks below.
 
-This rebake still owns (pull and bake as before): the **Amazon P&L**, **inventory/stock** (except `stockWarn`, owned by the weekly
-Overview routine), **`sections.products.kpisByPeriod` and `groupsByPeriod`** (15 product groups from the sheet's SKU map),
+This rebake still owns (pull and bake as before): the **Amazon P&L**, **`sections.products.kpisByPeriod` and `groupsByPeriod`** (15 product groups from the sheet's SKU map),
 campaign lists/pie for windows before the Ads API history, the **revenue targets** (`sections.charts.revTarget`), Buy Box, and
 the top-of-file comment. Rules: **keep the WAREHOUSE block exactly as it is at the end of the file**; **do not change
 `reportPeriodLabel`** (it now reads "Monthly Report · numbers updated daily"); still bump `APP_VER`; NLD stays excluded.
@@ -151,7 +152,8 @@ hits — aside from genuine historical "OOS since" / "as of" dates — is the ac
   `clients/amacx/config.js` has `overviewSource: 'notion'` (source: SKU List tab, pooled EU Stock —
   see `tools/weekly-overview.routine.md`). Don't overwrite it here; only `inventory.stock` /
   `inventory.restock` below.
-- **Discontinued-SKU check, every run:** before writing `stockWarn` / `inventory.stock` /
+- **Discontinued-SKU check** (now applied daily by the warehouse Inventory build and the weekly routine; kept for
+  reference — this rebake no longer writes `inventory`): before writing `stockWarn` / `inventory.stock` /
   `inventory.restock`, check each currently-tracked SKU's status in the Google Sheet's SKU List tab
   (columns P–T, per-market Active/Inactive). A SKU Inactive across every market has been delisted,
   not just temporarily out of stock — drop it from all three lists and the KPI counts rather than

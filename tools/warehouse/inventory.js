@@ -24,6 +24,7 @@ const MAX_STOCK_ROWS = 12;
 // Statuses that mean a product is no longer sold in a market (SKU List tab; same rule as the weekly Overview routine,
 // tools/weekly-overview.routine.md): left out of the page when EVERY market in its pool says so.
 const GONE = new Set(['DE-LISTED', 'DELISTED', "DON'T LIST", 'DONT LIST', 'INACTIVE']);
+const isGoneStatus = (v) => GONE.has(String(v || '').trim().toUpperCase().replace(/’/g, "'"));
 function isGone(asin, pool, cfg, skuStatus) {
   if ((cfg.superseded || []).includes(asin)) return true;
   const st = skuStatus && skuStatus[asin];
@@ -136,4 +137,4 @@ function buildInventory({ cfg, facts, existing, asOf, today, skuStatus }) {
   return { inventory: inv, items, dropped: sums.flatMap((s) => s.dropped), delisted: [...new Set(sums.flatMap((s) => s.delisted))], note: n + ' products, stock as of ' + date + ' · ' + inv.restock.filter((r) => r.level !== 'green').length + ' to stock-up' };
 }
 
-module.exports = { buildInventory, RED_DAYS, AMBER_DAYS };
+module.exports = { buildInventory, isGoneStatus, RED_DAYS, AMBER_DAYS };

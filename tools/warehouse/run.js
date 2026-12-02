@@ -14,7 +14,7 @@ const { buildOverlay } = require('./build');
 const { buildMultiOverlay } = require('./multi');
 const { buildFounderOverlay } = require('./founder');
 const { fetchFacts } = require('./fetch');
-const { buildInventory } = require('./inventory');
+const { buildInventory, isGoneStatus } = require('./inventory');
 const CLIENTS = require('./clients');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -92,7 +92,13 @@ async function readSkuStatus(cfg) {
     const j = await res.json();
     if (!Array.isArray(j.skuList) || !j.skuList.length) return { map: null, note: 'no rows (' + (j.error || 'empty') + '); built without statuses' };
     const map = {};
-    for (const r of j.skuList) if (/^[A-Z0-9]{10}$/.test(r.asin || '')) map[r.asin] = Object.fromEntries(cfg.markets.map((m) => [m.key, r[m.key]]));
+    // Several rows per ASIN (an old SKU kept as a hidden De-Listed row next to its replacement): per market, a live status on
+    // any row wins, so the old row never hides the product.
+    for (const r of j.skuList) {
+      if (!/^[A-Z0-9]{10}$/.test(r.asin || '')) continue;
+      const cur = map[r.asin] || (map[r.asin] = {});
+      for (const m of cfg.markets) { const v = r[m.key]; if (cur[m.key] === undefined || (isGoneStatus(cur[m.key]) && !isGoneStatus(v))) cur[m.key] = v; }
+    }
     return { map, note: Object.keys(map).length + ' ASINs with statuses' };
   } catch (e) { return { map: null, note: 'not read (' + e.message + '); built without statuses' }; }
 }
