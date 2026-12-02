@@ -118,3 +118,10 @@ test('multi: adsFrom moves a market to Ads API figures only from that day', () =
   assert.equal(o3.dateRanges.may.marketKpis.uk.spend, '£620');
   assert.equal(o3.adsStart, '2026-10-15');
 });
+
+test('multi: Sponsored Display rows count in spend and show as their own pie slice', () => {
+  const sd = makeDays('2026-10-01', '2026-10-31', () => ({ ad_type: 'SD', spend: 1, sales: 0, impressions: 10, clicks: 0 }));
+  const o4 = buildMultiOverlay({ cfg, existing, facts: { uk: { ...uk, ads: [...uk.ads, ...sd] }, irl, usa } });
+  assert.equal(o4.dateRanges.may.marketKpis.uk.spend, '£651'); // £620 SP + £31 SD
+  assert.deepEqual(o4.sections.advertising.campaignMixByPeriod.may.uk.slices.map((s) => s.name), ['Sponsored Products', 'Sponsored Display']);
+});
