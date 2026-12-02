@@ -3,17 +3,19 @@
 // A client is only built when it is listed here; everything else in td-dashboard is untouched.
 'use strict';
 
+// inventory: true = the Inventory page (stock, cover, stock-up list) is built from the warehouse's daily stock snapshot
+// (inventory.js) instead of the monthly rebake. Off by default: every build prints it, only switched-on clients write it.
 module.exports = {
   balance8: {
     currency: 'GBP', symbol: '£', timezone: 'Europe/London',
     // One market: the market row label and flag are taken from the existing data.js, only the numbers change.
-    markets: [{ key: 'uk', profileId: '783989167267519' }],
+    markets: [{ key: 'uk', profileId: '783989167267519', stockLabel: 'UK' }],
     periods: ['mtd', 'may', '3m', '12m'],
     live: true, // built and committed daily (Ryan, 22 Nov 2026)
   },
   abimax: {
     currency: 'USD', symbol: '$', timezone: 'America/Los_Angeles',
-    markets: [{ key: 'all', profileId: '4302554244642336' }],
+    markets: [{ key: 'all', profileId: '4302554244642336', stockLabel: 'US' }],
     periods: ['mtd', 'may', '3m', '6m'],
     launch: '2026-03', // "Since Launch" (6m key) starts with the first sale, March 2026
     live: true, // built and committed daily (Ryan, 29 Nov 2026)
@@ -28,6 +30,7 @@ module.exports = {
     ],
     periods: ['mtd', 'may', '3m', '6m', '12m'],
     ytd: true, // the 6m key is "Year to Date" (Jan to Last Month), as the dropdown says
+    stockPools: [['uk', 'irl'], ['usa']], // Ireland sells from the UK FBA stock; the US has its own
     live: true, // built and committed daily (Ryan, 29 Nov 2026)
   },
   // Four EU markets, all EUR (no conversion). Netherlands is not live (CLAUDE.md): not built, its mktRows row stays as baked.
@@ -43,6 +46,7 @@ module.exports = {
     ],
     periods: ['mtd', 'may', '3m', '6m', '12m'],
     ytd: true, // the 6m key is "Year to Date", as the dropdown says
+    stockPools: [['de', 'fr', 'es', 'it']], // one pooled EU FBM stock (CLAUDE.md: an OOS SKU is OOS in all markets)
     roasBasis: 'revenue', // AMACX ROAS = revenue ÷ ad spend (README), unlike the other clients
     live: true, // built and committed daily (Ryan, 30 Nov 2026)
   },
