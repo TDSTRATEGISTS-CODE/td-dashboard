@@ -174,6 +174,11 @@ hand-baked ones until the next daily build). Don't hand-edit numbers inside the 
 30 days of units sold, shared stock pools counted once (AMACX EU, NKV UK + Ireland), products delisted in every market of
 their pool (AMACX SKU List via its sheet proxy) or superseded left out. Monthly rebakes don't touch inventory. When a SKU is
 replaced, keep the old SKU as a **hidden row with De-Listed statuses** next to the new one in the SKU List (Ryan, 2 Dec 2026):
-per ASIN, any live row wins, so the old row never hides the product. Not affected: the Overview Logistics card (weekly
+per ASIN, any live row wins, so the old row never hides the product.
+SKU List statuses (Ryan, 2 Dec 2026), read for AMACX and NKV (`skuListUrl` in `clients.js`): **De-Listed / Don't List** =
+gone, left off the page and its stock no longer measured (when every market of its stock pool says so); **Inactive** = an
+issue (usually compliance): stock still measured and the listing flagged at the top of the stock-up list. A product that
+sold in the last 90 days but is missing from MerchantSpring's stock list counts as out of stock (MerchantSpring leaves
+some out-of-stock SKUs off its one-day list). Not affected: the Overview Logistics card (weekly
 routine), NKV supplier POs and Harvaza Stock & COGS (sheet proxies).
 

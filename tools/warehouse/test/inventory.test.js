@@ -75,9 +75,24 @@ test('inventory: products delisted in every market of their pool (SKU List) or s
   assert.equal(r.inventory.kpis[1].val, '60');
 });
 
-test('isGoneStatus: De-Listed / Don\'t List / Inactive count as gone; Active, OOS and blank do not', () => {
-  const { isGoneStatus } = require('../inventory');
-  assert.deepEqual(['De-Listed', 'Don’t List', 'INACTIVE', 'Active', 'OOS', '', 'To List'].map(isGoneStatus), [true, true, true, false, false, false, false]);
+test('isGoneStatus: De-Listed / Don\'t List count as gone; Inactive is an issue, not gone; Active, OOS and blank are live', () => {
+  const { isGoneStatus, isInactiveStatus } = require('../inventory');
+  assert.deepEqual(['De-Listed', 'Don’t List', 'INACTIVE', 'Active', 'OOS', '', 'To List'].map(isGoneStatus), [true, true, false, false, false, false, false]);
+  assert.deepEqual(['Inactive', ' INACTIVE ', 'De-Listed', 'Active'].map(isInactiveStatus), [true, true, false, false]);
+});
+
+test('inventory: an Inactive listing keeps its stock measured and is flagged first on the page', () => {
+  const cfg = { markets: [{ key: 'uk', code: 'UK' }, { key: 'irl', code: 'IRL' }, { key: 'usa', code: 'USA' }], stockPools: [['uk', 'irl'], ['usa']] };
+  const c = (asin, q) => cat('2026-12-02', asin, q);
+  const facts = { uk: { catalog: [c('A00000000A', 300), c('A00000000I', 40)], asinDaily: [...sales('A00000000A', 2, '2026-10-01', '2026-11-30'), ...sales('A00000000I', 1, '2026-10-01', '2026-11-30')] },
+    irl: { catalog: [c('A00000000A', 300), c('A00000000I', 40)], asinDaily: [] }, usa: { catalog: [c('A00000000U', 20)], asinDaily: sales('A00000000U', 1, '2026-11-01', '2026-11-30') } };
+  const skuStatus = { A00000000I: { uk: 'Inactive', irl: 'Inactive', usa: "Don't List" }, A00000000A: { uk: 'Active', irl: 'Active' } };
+  const r = buildInventory({ cfg, facts, existing: {}, asOf, today, skuStatus });
+  assert.deepEqual(r.inventory.restock[0], { level: 'red', title: 'Item I — UK IRL — listing inactive', sub: 'A00000000I · Inactive on the SKU List (UK/IRL), usually a compliance hold · 40 units in stock' });
+  assert.equal(r.inventory.kpis[1].val, '360'); // still counted in Units on Hand
+  assert.match(r.inventory.stock.find((x) => x.name === 'Item I').note, /listing inactive in UK\/IRL$/);
+  assert.equal(r.inventory.restockByMarket.uk[0].title, 'Item I — listing inactive');
+  assert.equal(r.inventory.restockByMarket.usa[0].title, 'Item U — stock-up soon'); // the US pool has no flag
 });
 
 test('inventory: a recent seller missing from the stock snapshot counts as out of stock (MerchantSpring leaves some out)', () => {

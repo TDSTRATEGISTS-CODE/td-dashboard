@@ -34,6 +34,9 @@ module.exports = {
     periods: ['mtd', 'may', '3m', '6m', '12m'],
     ytd: true, // the 6m key is "Year to Date" (Jan to Last Month), as the dropdown says
     stockPools: [['uk', 'irl'], ['usa']], // Ireland sells from the UK FBA stock; the US has its own
+    // SKU List statuses (UK Status → UK and IRL, US Status → USA) via the NKV sheet proxy's ?skulist=1 (tools/nkv-proxy-skulist.gs).
+    // Until that file is deployed the proxy returns no skuList and the build carries on without statuses.
+    skuListUrl: 'https://script.google.com/macros/s/AKfycbxI6OBbwmEARX7-LzF_XzyOTKAL2AbIIDl8xeUWl0-be7rL10JXi2GbgPxnEagN4o7Cww/exec?skulist=1',
     inventory: true, // Inventory page from the warehouse (Ryan, 2 Dec 2026)
     live: true, // built and committed daily (Ryan, 29 Nov 2026)
   },
