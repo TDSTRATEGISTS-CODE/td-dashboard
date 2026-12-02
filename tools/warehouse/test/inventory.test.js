@@ -62,3 +62,15 @@ test('inventory: per-client stock-up days; an OOS product that sold before it ra
   assert.deepEqual(r.inventory.restock.map((x) => x.level), ['red', 'red', 'red']); // C OOS; B ~10 and E ~25 days now under 30; A ~150 days fine
   assert.deepEqual(r.dropped, ['A00000000D']);
 });
+
+test('inventory: products delisted in every market of their pool (SKU List) or superseded are left off the page', () => {
+  const cfg = { markets: [{ key: 'de', code: 'DE' }, { key: 'fr', code: 'FR' }], stockPools: [['de', 'fr']], superseded: ['A00000000S'] };
+  const c = (asin, q) => cat('2026-12-02', asin, q);
+  const facts = { de: { catalog: [c('A00000000A', 50), c('A00000000L', 29), c('A00000000H', 10), c('A00000000S', 0)], asinDaily: sales('A00000000S', 1, '2026-11-01', '2026-11-30') },
+    fr: { catalog: [c('A00000000A', 50), c('A00000000L', 29), c('A00000000H', 10)], asinDaily: [] } };
+  const skuStatus = { A00000000L: { de: 'De-Listed', fr: "Don't List" }, A00000000H: { de: 'De-Listed', fr: 'Active' } };
+  const r = buildInventory({ cfg, facts, existing: {}, asOf, today, skuStatus });
+  assert.deepEqual(r.delisted.sort(), ['A00000000L', 'A00000000S']);
+  assert.deepEqual(r.inventory.stock.map((x) => x.name).sort(), ['Item A', 'Item H']); // still Active in FR: kept
+  assert.equal(r.inventory.kpis[1].val, '60');
+});
