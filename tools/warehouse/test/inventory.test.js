@@ -79,3 +79,17 @@ test('isGoneStatus: De-Listed / Don\'t List / Inactive count as gone; Active, OO
   const { isGoneStatus } = require('../inventory');
   assert.deepEqual(['De-Listed', 'Don’t List', 'INACTIVE', 'Active', 'OOS', '', 'To List'].map(isGoneStatus), [true, true, true, false, false, false, false]);
 });
+
+test('inventory: a recent seller missing from the stock snapshot counts as out of stock (MerchantSpring leaves some out)', () => {
+  const f = { uk: {
+    catalog: [cat('2026-12-02', 'A00000000A', 300)],
+    asinDaily: [...sales('A00000000A', 2, '2026-10-01', '2026-11-30'), { date: '2026-11-08', asin: 'A00000000M', units: 1 }, { date: '2026-06-01', asin: 'A00000000O', units: 3 }],
+    names: { A00000000M: 'Item M' },
+  } };
+  const { inventory: I } = buildInventory({ cfg: one, facts: f, existing: {}, asOf, today });
+  assert.deepEqual(I.restock.map((r) => [r.level, r.title]), [['red', 'Item M — stock-up now']]);
+  assert.equal(I.restock[0].sub, 'A00000000M · out of stock (not in the stock list) · last sold 8 Nov · sold 1 in the 90 days before');
+  assert.deepEqual(I.kpis.map((k) => [k.lbl, k.val]), [['In Stock', '1'], ['Units on Hand', '300'], ['Stock-up Watch', '1'], ['Out of Stock', '1']]);
+  const gone = buildInventory({ cfg: one, facts: f, existing: {}, asOf, today, skuStatus: { A00000000M: { uk: 'De-Listed' } } });
+  assert.deepEqual(gone.delisted, ['A00000000M']);
+});
