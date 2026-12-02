@@ -50,6 +50,21 @@ function poolSummary(pool, cfg, facts, asOf, today, skuStatus) {
     if (r.out_of_stock_since && (!it.oosSince || r.out_of_stock_since < it.oosSince)) it.oosSince = String(r.out_of_stock_since).slice(0, 10);
     items.set(r.asin, it);
   }
+  // MerchantSpring's one-day product list (what the Commerce Load reads) leaves out some out-of-stock SKUs even with
+  // includeNoInventory (NKV UK, 2 Dec 2026: two Lilibeth 2-packs, OOS since Oct/Nov, only show in a wider window). So a
+  // product that sold in the last 90 days but is missing from the snapshot counts as out of stock (since unknown).
+  for (const m of ms) {
+    const ad = (facts[m.key] && facts[m.key].asinDaily) || [];
+    const to = ad.reduce((x, r) => (r.date > x ? r.date : x), '') || asOf;
+    const names = (facts[m.key] && facts[m.key].names) || {};
+    for (const r of ad) {
+      if (!(num(r.units) > 0) || r.date <= addDays(to, -RELEVANT_DAYS) || items.has(r.asin) && !items.get(r.asin).missing) continue;
+      if (isGone(r.asin, pool, cfg, skuStatus)) { delisted.add(r.asin); continue; }
+      const it = items.get(r.asin) || { asin: r.asin, name: names[r.asin] || r.asin, qty: 0, ful: new Set(), oosSince: null, u30: 0, u90: 0, uRel: 0, missing: true, lastSold: '' };
+      if (r.date > it.lastSold) it.lastSold = r.date;
+      items.set(r.asin, it);
+    }
+  }
   // Sales up to the last day the product sales hold (they lag the account totals by a day).
   for (const m of ms) {
     const ad = (facts[m.key] && facts[m.key].asinDaily) || [];
@@ -77,6 +92,7 @@ function poolSummary(pool, cfg, facts, asOf, today, skuStatus) {
 const RANK = { oos: 0, red: 1, amber: 2, green: 3 };
 const order = (a, b) => RANK[a.level] - RANK[b.level] || (a.level === 'green' ? b.u30 - a.u30 : (a.cover ?? -1) - (b.cover ?? -1)) || a.name.localeCompare(b.name);
 const coverText = (c) => (c === null ? '—' : '~' + int(c) + ' days');
+const oosText = (it) => 'out of stock' + (it.oosSince ? ' since ' + dShort(it.oosSince) : it.missing && it.lastSold ? ' (not in the stock list) · last sold ' + dShort(it.lastSold) : '');
 
 function pageFor(list, date, { tag, buyBox, amberD = AMBER_DAYS }) {
   const sorted = list.slice().sort(order);
@@ -96,14 +112,14 @@ function pageFor(list, date, { tag, buyBox, amberD = AMBER_DAYS }) {
   ];
   const stock = sorted.slice(0, MAX_STOCK_ROWS).map((it) => {
     const dot = it.level === 'oos' || it.level === 'red' ? 'dr' : it.level === 'amber' ? 'da' : 'dg';
-    const note = it.asin + ' · ' + it.pool + ' · ' + (it.level === 'oos' ? 'out of stock' + (it.oosSince ? ' since ' + dShort(it.oosSince) : '') : 'sold ' + it.u30 + ' in 30 days');
+    const note = it.asin + ' · ' + it.pool + ' · ' + (it.level === 'oos' ? oosText(it) : 'sold ' + it.u30 + ' in 30 days');
     const row = { dot, name: it.name, note, units: int(it.qty) + ' units', days: it.level === 'oos' ? 'OOS' : coverText(it.cover) };
     if (it.level === 'oos') Object.assign(row, { unitsColor: 'red', daysColor: 'red' });
     else if (it.level !== 'green') row.unitsColor = it.level;
     return row;
   });
   const restock = sorted.filter((it) => it.level !== 'green').map((it) => {
-    if (it.level === 'oos') return { level: 'red', title: it.name + where(it) + ' — stock-up now', sub: it.asin + ' · out of stock' + (it.oosSince ? ' since ' + dShort(it.oosSince) : '') + ' · sold ' + it.uRel + ' in the 90 days before' };
+    if (it.level === 'oos') return { level: 'red', title: it.name + where(it) + ' — stock-up now', sub: it.asin + ' · ' + oosText(it) + ' · sold ' + it.uRel + ' in the 90 days before' };
     const when = it.level === 'red' ? 'stock-up this week' : 'stock-up soon';
     return { level: it.level, title: it.name + where(it) + ' — ' + when, sub: it.asin + ' · ' + coverText(it.cover) + ' cover · ' + int(it.qty) + ' units · selling ' + it.u30 + '/30 days' };
   });
