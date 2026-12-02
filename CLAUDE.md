@@ -175,7 +175,8 @@ hand-baked ones until the next daily build). Don't hand-edit numbers inside the 
 their pool (AMACX SKU List via its sheet proxy) or superseded left out. Monthly rebakes don't touch inventory. When a SKU is
 replaced, keep the old SKU as a **hidden row with De-Listed statuses** next to the new one in the SKU List (Ryan, 2 Dec 2026):
 per ASIN, any live row wins, so the old row never hides the product.
-SKU List statuses (Ryan, 2 Dec 2026), read for AMACX and NKV (`skuListUrl` in `clients.js`): **De-Listed / Don't List** =
+SKU List statuses (Ryan, 2 Dec 2026) come with the daily catalog (`listing_status`, loaded by the Commerce Load from each client's
+SKU List; AMACX's sheet proxy only fills gaps): **De-Listed / Don't List** =
 gone, left off the page and its stock no longer measured (when every market of its stock pool says so); **Inactive** = an
 issue (usually compliance): stock still measured and the listing flagged at the top of the stock-up list. A product that
 sold in the last 90 days but is missing from MerchantSpring's stock list counts as out of stock (MerchantSpring leaves

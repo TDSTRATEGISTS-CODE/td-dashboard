@@ -42,6 +42,24 @@ function inactiveIn(asin, pool, cfg, skuStatus) {
   return pool.filter((k) => isInactiveStatus(st[k])).map((k) => { const m = cfg.markets.find((x) => x.key === k) || {}; return m.code || m.stockLabel || k.toUpperCase(); });
 }
 
+// SKU List statuses per ASIN per market: from the catalog rows (listing_status, loaded daily by the Commerce Load from
+// each client's SKU List; stock-less rows carry the status of products MerchantSpring left out), else from the
+// client's sheet proxy (cfg.skuListUrl). Several rows per ASIN: live > Inactive > gone.
+const statusRank = (v) => (!normStatus(v) ? -1 : isGoneStatus(v) ? 0 : isInactiveStatus(v) ? 1 : 2);
+function mergeStatuses(cfg, facts, fallback) {
+  const out = {};
+  for (const m of cfg.markets) for (const r of (facts[m.key] && facts[m.key].catalog) || []) {
+    if (!normStatus(r.listing_status)) continue;
+    const cur = out[r.asin] || (out[r.asin] = {});
+    if (statusRank(r.listing_status) > statusRank(cur[m.key])) cur[m.key] = r.listing_status;
+  }
+  for (const [asin, st] of Object.entries(fallback || {})) {
+    const cur = out[asin] || (out[asin] = {});
+    for (const [k, v] of Object.entries(st)) if (cur[k] === undefined) cur[k] = v;
+  }
+  return out;
+}
+
 function poolSummary(pool, cfg, facts, asOf, today, skuStatus) {
   const ms = pool.map((k) => cfg.markets.find((m) => m.key === k)).filter(Boolean);
   const cats = ms.map((m) => (facts[m.key] && facts[m.key].catalog) || []);
@@ -51,7 +69,7 @@ function poolSummary(pool, cfg, facts, asOf, today, skuStatus) {
   const label = ms.map((m) => m.stockLabel || m.code || '').join(' ').trim();
   const items = new Map(), delisted = new Set();
   for (const c of cats) for (const r of c) {
-    if (r.quantity === null || r.quantity === undefined) continue; // parent listings carry no stock
+    if (r.quantity === null || r.quantity === undefined) continue; // no stock figure (parent listing, or a SKU List row MerchantSpring left out)
     if (isGone(r.asin, pool, cfg, skuStatus)) { delisted.add(r.asin); continue; }
     const it = items.get(r.asin) || { asin: r.asin, name: r.short_title || r.title || r.asin, qty: 0, ful: new Set(), oosSince: null, u30: 0, u90: 0, uRel: 0 };
     it.qty = Math.max(it.qty, num(r.quantity)); // pooled: the same stock seen from each market, counted once
@@ -144,6 +162,7 @@ function pageFor(list, date, { tag, buyBox, amberD = AMBER_DAYS }) {
 // skuStatus (optional): { [asin]: { [marketKey]: 'Active' | 'De-Listed' | "Don't List" | ... } } from the client's SKU List.
 function buildInventory({ cfg, facts, existing, asOf, today, skuStatus }) {
   const pools = cfg.stockPools || cfg.markets.map((m) => [m.key]);
+  skuStatus = mergeStatuses(cfg, facts, skuStatus);
   const sums = pools.map((p) => poolSummary(p, cfg, facts, asOf, today, skuStatus));
   const stale = sums.find((s) => s.stale);
   if (stale) return { inventory: null, note: 'kept baked: ' + stale.stale };
