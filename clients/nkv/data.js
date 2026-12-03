@@ -239,9 +239,9 @@ campaigns: [
       // ---- Overview cards — baked WEEKLY (config.overviewSource:'notion'; runbook tools/weekly-overview.routine.md) ----
       // First baked 12 Oct 2026 (review used as approved for this run by Ryan's instruction). The sheet-era
       // tasksSpec / flagsSpec / completedSpec above are ignored while overviewSource is 'notion'.
-      // healthMgmtSpec ← "NKV — Client Notes (dashboard & reports)" task › Account Health (1 Dec 2026 draft, based on the 30 Nov 2026 Account Health Review; NOT approved by Solei — used as approved for this run by Ryan's instruction, 3 Dec 2026);
-      //                  includes the ✅ Healthy line for UK (SOP rule). ⚠️ UK Nero Black inventory line folded into stockWarn;
-      //                  UK GrowPod back-in-stock Done line moved to stockWarn. Ads Flags: unconfirmed Newnique organic-sales clause dropped.
+      // healthMgmtSpec ← "NKV — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 3 Dec 2026; based on the 30 Nov 2026 Account Health Review);
+      //                  includes the ✅ Healthy line for UK (SOP rule). ⚠️ UK Nero Black inventory line (now OOS: warehouse stock 0 since 2 Dec) folded into stockWarn;
+      //                  UK GrowPod back-in-stock Done line moved to stockWarn. Ads Flags: internal "[TO CONFIRM: marketplace]" tag removed from the approved text.
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
       // stockWarn      ← NKV_UK + NKV_US_sku-sync_2026-11-30 (MerchantSpring, 31 Oct–29 Nov 2026, FBA). Thresholds ≤14d / soon ≤30d.
       //                  3 Dec run: Serum Bundle (37 units) and GrowPod Device (5 units) back in stock. Brow & Lash Serum (0 since 17 Nov)
@@ -255,7 +255,7 @@ campaigns: [
         {level:'green',title:'US — Scalp Renewal Exfoliant listing reinstated',sub:'Done 26 Nov · selling again'}
       ] },
       adsStrategySpec: { badge:'UK TACoS on goal', subLabel:'Weekly review · 1 Dec 2026', items:[
-        {level:'amber',title:'UK and US — Flags',sub:'In progress · UK: Whitening Kit and Newnique serum ads cost more than they return during the planned December pushes; HYDRTE bottle ads more efficient since 22 Nov (55p per £1 of sales, 24–30 Nov, from 77p). US: Newnique serum ads brought 3 orders (24–30 Nov); each sale still costs more in advertising than it earns'},
+        {level:'amber',title:'UK and US — Flags',sub:'In progress · UK: Whitening Kit and Newnique serum ads cost more than they return during the planned December pushes; HYDRTE bottle ads more efficient since 22 Nov (55p per £1 of sales, 24–30 Nov, from 77p). US: Newnique serum ads brought 3 orders (24–30 Nov); each sale still costs more in advertising than it earns. Newnique: all three serums live; Organic serum picking up organic sales'},
         {level:'muted',title:'UK — Overall',sub:'TACoS 16.5% (4 weeks to 17 Nov) against a 20% goal; down from 18.5% the 4 weeks before'},
         {level:'muted',title:'UK — Best seller',sub:'Lids by Design Assortment Pack, £2,555 from 80 units (31 Oct–29 Nov, incl. VAT)'},
         {level:'muted',title:'UK — Conversion',sub:'8.8% UK session conversion (October 2026, 5,282 sessions)'},
@@ -263,8 +263,8 @@ campaigns: [
         {level:'green',title:'UK — extra Black Friday budget behind branded Lids by Design searches',sub:'Done 25 Nov'},
         {level:'green',title:'UK — HYDRTE bottle ads restructured to lower the cost per click',sub:'Done 22 Nov'}
       ] },
-      stockWarn: { badge:'3 stock-up · 0 OOS', subLabel:'SKU sync · per market (FBA) · 30 Nov 2026', items:[
-        {level:'red',title:'Hydrte Travel Bottle Nero Black — stock-up now',sub:'B0CHYNZMXR · UK · ~9 days cover · 6 units · a stock-up is being prepared'},
+      stockWarn: { badge:'2 stock-up · 1 OOS', subLabel:'SKU sync · per market (FBA) · 30 Nov 2026', items:[
+        {level:'red',title:'Hydrte Travel Bottle Nero Black — OOS UK',sub:'B0CHYNZMXR · since 2 Dec · a stock-up is being prepared'},
         {level:'amber',title:'Lids by Design 2-Pack 6mm — stock-up soon',sub:'B0C12KT8L6 · UK · ~30 days cover · 4 units'},
         {level:'amber',title:'Contours Rx B5 Eyelid Prep Pads — stock-up soon',sub:'B08DL7W3N3 · UK · ~30 days cover · 7 units'},
         {level:'green',title:'UK — Newnique GrowPod Device back in stock',sub:'Done 30 Nov · 5 units'}

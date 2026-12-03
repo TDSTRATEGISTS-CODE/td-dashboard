@@ -277,13 +277,13 @@ window.DASHBOARD_DATA = {
       // ---- Overview cards — baked WEEKLY (config.overviewSource:'notion'; runbook tools/weekly-overview.routine.md) ----
       // First baked 12 Oct 2026 (review used as approved for this run by Ryan's instruction). The sheet-era
       // tasksSpec / flagsSpec / completedSpec above are ignored while overviewSource is 'notion'.
-      // healthMgmtSpec ← "Balance 8 — Client Notes (dashboard & reports)" task › Account Health (1 Dec 2026 draft, based on the 30 Nov 2026 Account Health Review; NOT approved by Solei — used as approved for this run by Ryan's instruction, 3 Dec 2026);
+      // healthMgmtSpec ← "Balance 8 — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 3 Dec 2026; based on the 30 Nov 2026 Account Health Review);
       //                  includes the ✅ Healthy line for UK (SOP rule).
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
       // stockWarn      ← Balance8_UK_sku-sync_2026-11-30 (MerchantSpring, 31 Oct–29 Nov 2026, FBA rows). Thresholds ≤21d / soon ≤45d.
       //                  3 Dec run: nothing under 45 days (lowest WIRED Melon Ice / Citrus Lime FBA, 76 days); no OOS.
       healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 30 Nov 2026', items:[
-        {level:'amber',title:'UK — Sales',sub:'In progress · Berry Fusion still has no sales since September; image refresh is next'},
+        {level:'amber',title:'UK — Sales',sub:'In progress · Berry Fusion still has no sales since September; potential next fix is an image refresh. Discovery Pack made 1 sale'},
         {level:'green',title:'UK — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'},
         {level:'green',title:'UK — November\'s two high sales weeks explained',sub:'Done 30 Nov · confirmed as Vine units, not customer orders'},
         {level:'green',title:'UK — Amazon support case on the BrainMatter Cognitive title closed',sub:'Done 30 Nov'}

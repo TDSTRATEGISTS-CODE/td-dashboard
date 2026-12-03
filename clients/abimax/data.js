@@ -240,14 +240,14 @@ window.DASHBOARD_DATA = {
       // ---- Overview cards — baked WEEKLY (config.overviewSource:'notion'; runbook tools/weekly-overview.routine.md) ----
       // First baked 12 Oct 2026 (review used as approved for this run by Ryan's instruction). The sheet-era
       // tasksSpec / flagsSpec / completedSpec above are ignored while overviewSource is 'notion'.
-      // healthMgmtSpec ← "Abimax — Client Notes (dashboard & reports)" task › Account Health (1 Dec 2026 draft, based on the 30 Nov 2026 Account Health Review; NOT approved by Solei — used as approved for this run by Ryan's instruction, 3 Dec 2026);
+      // healthMgmtSpec ← "Abimax — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 3 Dec 2026; based on the 30 Nov 2026 Account Health Review);
       //                  includes the ✅ Healthy line for US (SOP rule). Stock-up shipment Done line moved to stockWarn (inventory topic).
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
       // stockWarn      ← Abimax_US_sku-sync_2026-11-30 (MerchantSpring, 31 Oct–29 Nov 2026, FBA). Thresholds ≤45d / soon ≤120d.
       //                  Magno-PRO-002 (0 stock since 19 Feb, no sales) and the Bundle (no sale since 20 Sep) left off.
       //                  3 Dec run: Pro back on the card (~68 days, 18 units, 8 sold); Pack of 2 exactly 120 days.
       healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 30 Nov 2026', items:[
-        {level:'amber',title:'US — Deals',sub:'In progress · Black Friday deal ended on 30 Nov; December pricing is under review'},
+        {level:'amber',title:'US — Deals',sub:'In progress · Black Friday deal ended on 30 Nov, sales went well. Continuing with approved discounts into the new year'},
         {level:'green',title:'US — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'},
         {level:'green',title:'US — bundle sale ended',sub:'Done 30 Nov · price back to $415.00'}
       ] },
