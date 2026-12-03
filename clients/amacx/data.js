@@ -297,7 +297,9 @@ window.DASHBOARD_DATA = {
       //                  No AMACX deal content (AMACX does not run deals).
       // stockWarn      ← AMACX_EU_sku-sync_2026-11-30 (pooled EU FBM stock, MerchantSpring 31 Oct–29 Nov 2026) + SKU List (3 Dec).
       //                  320g Lemon / Forest Fruit back in stock on new SKUs 8714411002981 / 8714411002974 (old SKUs De-Listed).
-      //                  Four OOS since 23 Nov per sync (SKU List mismatch rows, stock 0): 12-pack Lemon / Forest Fruit, both Ice Gels.
+      //                  3 Dec correction (Ryan): the 30 Nov sync showed 12-pack Lemon / Forest Fruit and both Ice Gels at 0 since 23 Nov
+      //                  (MerchantSpring stale after the 23 Nov stock-sync fault). Ryan confirmed 8714411002394 in stock on Seller Central;
+      //                  the 3 Dec warehouse snapshot (product_catalog_daily) has only 12-pack Forest Fruit at 0 (since 1 Dec). Card follows it.
       //                  One pooled stock → every OOS SKU is OOS in all markets.
       //                  Discontinued / superseded SKUs (Hydro Tabs 3×20, Beet Shot, Energy Drink Grape,
       //                  Cherry Juice Booster 6×500, Fast Bar Lemon — now De-Listed in the SKU List) are left off.
@@ -331,11 +333,8 @@ window.DASHBOARD_DATA = {
       stockWarn: { shipping: { label:'Avg shipping per order', note:'Jul–Sep 2026 baseline · charged to customer', target:6.95,
           targetTxt:'Target €6.95 per order in every market · being raised gradually to protect the Buy Box', items:[
           {flag:'de',label:'DE',val:'€5.95',num:5.95}, {flag:'fr',label:'FR',val:'€4.13',num:4.13}, {flag:'es',label:'ES',val:'€3.70',num:3.70}, {flag:'it',label:'IT',val:'€3.41',num:3.41} ] },
-        title:'&#128230; Logistics &amp; Operations', badge:'4 OOS SKUs', subLabel:'SKU sync · pooled EU stock · 30 Nov 2026', items:[
-        {level:'red',title:'Energy Drink Powder 12-pack Lemon — OOS all markets',sub:'B0GM1FYVYN · since 23 Nov · stock-up now'},
-        {level:'red',title:'Energy Drink Powder 12-pack Forest Fruit — OOS all markets',sub:'B0GM18VPRQ · since 23 Nov · stock-up now'},
-        {level:'red',title:'Energy Ice Gel Lemon Lime — OOS all markets',sub:'B0F332LV9B · since 23 Nov · stock-up now'},
-        {level:'red',title:'Turbo Ice Gel Cola Lime — OOS all markets',sub:'B0F331SKR5 · since 23 Nov · stock-up now'}
+        title:'&#128230; Logistics &amp; Operations', badge:'1 OOS SKU', subLabel:'Stock · pooled EU stock · 3 Dec 2026', items:[
+        {level:'red',title:'Energy Drink Powder 12-pack Forest Fruit — OOS all markets',sub:'B0GM18VPRQ · since 1 Dec · stock-up now'}
       ] }
     },
     pnl: {
