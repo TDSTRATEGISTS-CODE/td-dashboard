@@ -240,30 +240,31 @@ window.DASHBOARD_DATA = {
       // ---- Overview cards — baked WEEKLY (config.overviewSource:'notion'; runbook tools/weekly-overview.routine.md) ----
       // First baked 12 Oct 2026 (review used as approved for this run by Ryan's instruction). The sheet-era
       // tasksSpec / flagsSpec / completedSpec above are ignored while overviewSource is 'notion'.
-      // healthMgmtSpec ← "Abimax — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 5 Nov 2026; based on the 02 Nov 2026 Account Health Review);
-      //                  includes the ✅ Healthy line for US (SOP rule). No Done lines this week.
+      // healthMgmtSpec ← "Abimax — Client Notes (dashboard & reports)" task › Account Health (1 Dec 2026 draft, based on the 30 Nov 2026 Account Health Review; NOT approved by Solei — used as approved for this run by Ryan's instruction, 3 Dec 2026);
+      //                  includes the ✅ Healthy line for US (SOP rule). Stock-up shipment Done line moved to stockWarn (inventory topic).
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
       // stockWarn      ← Abimax_US_sku-sync_2026-11-30 (MerchantSpring, 31 Oct–29 Nov 2026, FBA). Thresholds ≤45d / soon ≤120d.
       //                  Magno-PRO-002 (0 stock since 19 Feb, no sales) and the Bundle (no sale since 20 Sep) left off.
       //                  3 Dec run: Pro back on the card (~68 days, 18 units, 8 sold); Pack of 2 exactly 120 days.
-      //                  Health and ads held at the 5 Nov approval (Client Notes Awaiting Solei on 3 Dec; stock only refreshed).
-      healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 2 Nov 2026', items:[
-        {level:'amber',title:'US — Deals',sub:'In progress · Amazon\'s Black Friday deal submissions close on 13 Nov'},
-        {level:'green',title:'US — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'}
+      healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 30 Nov 2026', items:[
+        {level:'amber',title:'US — Deals',sub:'In progress · Black Friday deal ended on 30 Nov; December pricing is under review'},
+        {level:'green',title:'US — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'},
+        {level:'green',title:'US — bundle sale ended',sub:'Done 30 Nov · price back to $415.00'}
       ] },
-      adsStrategySpec: { badge:'TACoS on goal', subLabel:'Weekly review · 4 Nov 2026', items:[
-        {level:'amber',title:'US — Flags',sub:'In progress · Magnostream Pro ads are paused as they cost more than the sales they brought in (Oct); reviewed weekly'},
-        {level:'muted',title:'US — Overall',sub:'TACoS 25.5% (4 weeks to 21 Oct) against a 25% goal; sales $5,307, up 31%'},
-        {level:'muted',title:'US — Best seller',sub:'Magnostream Pro, $2,227 from 8 units (3 Oct–1 Nov, incl. tax)'},
+      adsStrategySpec: { badge:'November TACoS ~19%', subLabel:'Weekly review · 1 Dec 2026', items:[
+        {level:'amber',title:'US — Flags',sub:'In progress · Magnostream Pro ads remain paused (since 29 Oct) and Pro kept selling without them (Nov); Magnostream ad costs above target are under review'},
+        {level:'muted',title:'US — Overall',sub:'TACoS 30.7% (4 weeks to 17 Nov) against a 25% goal; November about 19% on $5,371 sales (1–30 Nov)'},
+        {level:'muted',title:'US — Best seller',sub:'Magnostream Pro, $2,121 from 8 units (31 Oct–29 Nov, incl. tax)'},
         {level:'muted',title:'US — Conversion',sub:'2.6% US session conversion (October 2026, 1,626 sessions)'},
-        {level:'muted',title:'US — Budget',sub:'November budget $1,600; $49 spent 1–3 Nov'},
-        {level:'green',title:'US — MAGNO-PRO ads paused',sub:'Done 29 Oct'},
-        {level:'green',title:'US — Magnostream keyword campaign widened',sub:'Done 22 Oct'}
+        {level:'muted',title:'US — Budget',sub:'November budget $1,600; $1,014 spent (1–30 Nov)'},
+        {level:'green',title:'US — non-selling automatic ad target paused',sub:'Done 19 Nov'},
+        {level:'green',title:'US — Magnostream bids shifted towards best-selling searches',sub:'Done 19 Nov'}
       ] },
       stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'3 stock-up · 0 OOS', subLabel:'SKU sync · US FBA stock · 30 Nov 2026', items:[
         {level:'amber',title:'Magnostream Single — stock-up soon',sub:'B0GLT2LYKY · US · ~61 days cover · 63 units'},
         {level:'amber',title:'Magnostream Pro — stock-up soon',sub:'B0GGRJKS2D · US · ~68 days cover · 18 units'},
-        {level:'amber',title:'Magnostream Pack of 2 — stock-up soon',sub:'B0GLPQ6YZ4 · US · ~120 days cover · 40 units'}
+        {level:'amber',title:'Magnostream Pack of 2 — stock-up soon',sub:'B0GLPQ6YZ4 · US · ~120 days cover · 40 units'},
+        {level:'green',title:'US — stock-up shipment fully received',sub:'Done 30 Nov · 124 of 124 units'}
       ] }
     },
     // P&L is ACTIVE for Abimax (Executive tier, Sep 2026) — full MerchantSpring financial P&L, built

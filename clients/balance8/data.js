@@ -277,24 +277,25 @@ window.DASHBOARD_DATA = {
       // ---- Overview cards — baked WEEKLY (config.overviewSource:'notion'; runbook tools/weekly-overview.routine.md) ----
       // First baked 12 Oct 2026 (review used as approved for this run by Ryan's instruction). The sheet-era
       // tasksSpec / flagsSpec / completedSpec above are ignored while overviewSource is 'notion'.
-      // healthMgmtSpec ← "Balance 8 — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 5 Nov 2026;
-      //                  based on the 02 Nov 2026 Account Health Review); includes the ✅ Healthy line for UK (SOP rule).
+      // healthMgmtSpec ← "Balance 8 — Client Notes (dashboard & reports)" task › Account Health (1 Dec 2026 draft, based on the 30 Nov 2026 Account Health Review; NOT approved by Solei — used as approved for this run by Ryan's instruction, 3 Dec 2026);
+      //                  includes the ✅ Healthy line for UK (SOP rule).
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
       // stockWarn      ← Balance8_UK_sku-sync_2026-11-30 (MerchantSpring, 31 Oct–29 Nov 2026, FBA rows). Thresholds ≤21d / soon ≤45d.
       //                  3 Dec run: nothing under 45 days (lowest WIRED Melon Ice / Citrus Lime FBA, 76 days); no OOS.
-      //                  Health and ads held at the 5 Nov approval (Client Notes Awaiting Solei on 3 Dec; stock only refreshed).
-      healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 2 Nov 2026', items:[
-        {level:'amber',title:'UK — Sales',sub:'In progress · BrainMatter is carrying the range'},
-        {level:'green',title:'UK — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'}
+      healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 30 Nov 2026', items:[
+        {level:'amber',title:'UK — Sales',sub:'In progress · Berry Fusion still has no sales since September; image refresh is next'},
+        {level:'green',title:'UK — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'},
+        {level:'green',title:'UK — November\'s two high sales weeks explained',sub:'Done 30 Nov · confirmed as Vine units, not customer orders'},
+        {level:'green',title:'UK — Amazon support case on the BrainMatter Cognitive title closed',sub:'Done 30 Nov'}
       ] },
-      adsStrategySpec: { badge:'Launch phase', subLabel:'Weekly review · 4 Nov 2026', items:[
-        {level:'amber',title:'UK — Flags',sub:'In progress · WIRED push runs to 20 Nov: few shoppers reached, no orders yet. BrainMatter Calm ad spend is above sales from ads (4 weeks to 21 Oct)'},
-        {level:'muted',title:'UK — Overall',sub:'TACoS 55% (4 weeks to 21 Oct) against a 30% launch ceiling (to 31 Jan)'},
-        {level:'muted',title:'UK — Best seller',sub:'BrainMatter Calm, £491 from 15 units (3 Oct–1 Nov, incl. VAT)'},
+      adsStrategySpec: { badge:'Launch phase', subLabel:'Weekly review · 1 Dec 2026', items:[
+        {level:'amber',title:'UK — Flags',sub:'In progress · BrainMatter Calm ad spend is above sales from ads (148%, 4 weeks to 17 Nov; 112% 24–30 Nov, early data). WIRED ads stay on to 31 Dec, as agreed'},
+        {level:'muted',title:'UK — Overall',sub:'TACoS 32% (4 weeks to 17 Nov) against a 30% launch ceiling (to 31 Jan); lifted by fully discounted WIRED electrolyte units in November'},
+        {level:'muted',title:'UK — Best seller',sub:'BrainMatter Calm, £629 from 20 units (31 Oct–29 Nov, incl. VAT)'},
         {level:'muted',title:'UK — Conversion',sub:'5.0% UK session conversion (October 2026, 680 sessions)'},
-        {level:'muted',title:'UK — Budget',sub:'November budget £700; £62 spent 1–3 Nov'},
-        {level:'green',title:'UK — WIRED bids raised on high-intent searches',sub:'Done 29 Oct'},
-        {level:'green',title:'UK — WIRED ads focused on three products',sub:'Done 29 Oct'}
+        {level:'muted',title:'UK — Budget',sub:'November budget £700; £616 spent (1–30 Nov)'},
+        {level:'green',title:'UK — BrainMatter bids lowered on main search terms',sub:'Done 26 Nov'},
+        {level:'green',title:'UK — BrainMatter Calm bids lowered and daily budgets trimmed',sub:'Done 19 Nov'}
       ] },
       stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'SKU sync · UK FBA stock · 30 Nov 2026', items:[
         {level:'green',title:'UK — all products in stock',sub:'No stock-up needed · lowest cover ~76 days (WIRED Electrolytes Melon Ice and Citrus Lime)'}

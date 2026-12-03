@@ -239,34 +239,35 @@ campaigns: [
       // ---- Overview cards — baked WEEKLY (config.overviewSource:'notion'; runbook tools/weekly-overview.routine.md) ----
       // First baked 12 Oct 2026 (review used as approved for this run by Ryan's instruction). The sheet-era
       // tasksSpec / flagsSpec / completedSpec above are ignored while overviewSource is 'notion'.
-      // healthMgmtSpec ← "NKV — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 11 Nov 2026; based on the 09 Nov 2026 Account Health Review);
-      //                  includes the ✅ Healthy line for UK (SOP rule). The ⚠️ UK Serum Bundle inventory line moved to stockWarn.
+      // healthMgmtSpec ← "NKV — Client Notes (dashboard & reports)" task › Account Health (1 Dec 2026 draft, based on the 30 Nov 2026 Account Health Review; NOT approved by Solei — used as approved for this run by Ryan's instruction, 3 Dec 2026);
+      //                  includes the ✅ Healthy line for UK (SOP rule). ⚠️ UK Nero Black inventory line folded into stockWarn;
+      //                  UK GrowPod back-in-stock Done line moved to stockWarn. Ads Flags: unconfirmed Newnique organic-sales clause dropped.
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
       // stockWarn      ← NKV_UK + NKV_US_sku-sync_2026-11-30 (MerchantSpring, 31 Oct–29 Nov 2026, FBA). Thresholds ≤14d / soon ≤30d.
       //                  3 Dec run: Serum Bundle (37 units) and GrowPod Device (5 units) back in stock. Brow & Lash Serum (0 since 17 Nov)
       //                  left off: no sale since 30 Jul (120-day rule). US: nothing hit.
-      //                  Health and ads held at the 11 Nov approval (Client Notes Awaiting Solei on 3 Dec; stock only refreshed).
       //                  Left off: dormant Girlactik long-tail (no sale in 120+ days); Girlactik Pure Black and Lilibeth Pink/Purple
       //                  GB 2-packs (De-Listed per the SKU List, 9 Nov); 0-stock FBM duplicate offers of FBA-stocked Newnique ASINs.
       //                  Card title/sub come from config.layout.relabel.
-      healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 9 Nov 2026', items:[
-        {level:'red',title:'US — Compliance',sub:'In progress · Amazon has completed its review; the GrowPod listing remains removed'},
+      healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 30 Nov 2026', items:[
+        {level:'red',title:'US — Compliance',sub:'In progress · the GrowPod listing remains removed following Amazon\'s completed review'},
         {level:'green',title:'UK — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'},
-        {level:'green',title:'US — Seller Central access restored',sub:'Done 26 Oct'}
+        {level:'green',title:'US — Scalp Renewal Exfoliant listing reinstated',sub:'Done 26 Nov · selling again'}
       ] },
-      adsStrategySpec: { badge:'TACoS on goal', subLabel:'Weekly review · 10 Nov 2026', items:[
-        {level:'amber',title:'UK — Flags',sub:'In progress · Whitening Kit, HYDRTE bottle and Newnique serum ads cost more than planned (4 weeks to 27 Oct); reviewed weekly. Whitening Strips: no sales 1–9 Nov, under review'},
-        {level:'muted',title:'UK — Overall',sub:'TACoS 17.3% (4 weeks to 27 Oct) against a 20% goal; down from 21.4% the 4 weeks before'},
-        {level:'muted',title:'UK — Best seller',sub:'Lids by Design Assortment Pack, £1,931 from 60 units (UK, 10 Oct–8 Nov, incl. VAT)'},
+      adsStrategySpec: { badge:'UK TACoS on goal', subLabel:'Weekly review · 1 Dec 2026', items:[
+        {level:'amber',title:'UK and US — Flags',sub:'In progress · UK: Whitening Kit and Newnique serum ads cost more than they return during the planned December pushes; HYDRTE bottle ads more efficient since 22 Nov (55p per £1 of sales, 24–30 Nov, from 77p). US: Newnique serum ads brought 3 orders (24–30 Nov); each sale still costs more in advertising than it earns'},
+        {level:'muted',title:'UK — Overall',sub:'TACoS 16.5% (4 weeks to 17 Nov) against a 20% goal; down from 18.5% the 4 weeks before'},
+        {level:'muted',title:'UK — Best seller',sub:'Lids by Design Assortment Pack, £2,555 from 80 units (31 Oct–29 Nov, incl. VAT)'},
         {level:'muted',title:'UK — Conversion',sub:'8.8% UK session conversion (October 2026, 5,282 sessions)'},
-        {level:'muted',title:'UK — Budget',sub:'UK November budget £3,000; £580 spent 1–9 Nov'},
-        {level:'green',title:'UK — Newnique and HYDRTE ad spend tightened',sub:'Done 8 Nov'},
-        {level:'green',title:'UK — more spend behind the best-performing Lids by Design searches',sub:'Done 5 Nov'}
+        {level:'muted',title:'UK and US — Budget',sub:'UK November budget £3,000; £2,337 spent (1–30 Nov); December budget being confirmed. US November budget $200; $212 spent (1–30 Nov)'},
+        {level:'green',title:'UK — extra Black Friday budget behind branded Lids by Design searches',sub:'Done 25 Nov'},
+        {level:'green',title:'UK — HYDRTE bottle ads restructured to lower the cost per click',sub:'Done 22 Nov'}
       ] },
       stockWarn: { badge:'3 stock-up · 0 OOS', subLabel:'SKU sync · per market (FBA) · 30 Nov 2026', items:[
-        {level:'red',title:'Hydrte Travel Bottle Nero Black — stock-up now',sub:'B0CHYNZMXR · UK · ~9 days cover · 6 units'},
+        {level:'red',title:'Hydrte Travel Bottle Nero Black — stock-up now',sub:'B0CHYNZMXR · UK · ~9 days cover · 6 units · a stock-up is being prepared'},
         {level:'amber',title:'Lids by Design 2-Pack 6mm — stock-up soon',sub:'B0C12KT8L6 · UK · ~30 days cover · 4 units'},
-        {level:'amber',title:'Contours Rx B5 Eyelid Prep Pads — stock-up soon',sub:'B08DL7W3N3 · UK · ~30 days cover · 7 units'}
+        {level:'amber',title:'Contours Rx B5 Eyelid Prep Pads — stock-up soon',sub:'B08DL7W3N3 · UK · ~30 days cover · 7 units'},
+        {level:'green',title:'UK — Newnique GrowPod Device back in stock',sub:'Done 30 Nov · 5 units'}
       ] }
       // Account Health (strategy/performance alerts) card removed from the NKV Overview per client request.
     },
