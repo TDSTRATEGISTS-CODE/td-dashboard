@@ -296,6 +296,8 @@ window.DASHBOARD_DATA = {
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
       //                  No AMACX deal content (AMACX does not run deals).
       // stockWarn      ← warehouse stock (sections.inventory.restock, product_catalog_daily, stock as of 3 Dec 2026); OOS only (FBM). Runbook change 3 Dec 2026.
+      //                  3 Dec override (Ryan): 12-pack Forest Fruit (8714411002400 / B0GM18VPRQ) in stock on Seller Central; the warehouse
+      //                  snapshot still had it at 0 (MerchantSpring lag). Next Thursday run rebuilds this card from the warehouse.
       //                  320g Lemon / Forest Fruit back in stock on new SKUs 8714411002981 / 8714411002974 (old SKUs De-Listed).
       //                  3 Dec correction (Ryan): the 30 Nov sync showed 12-pack Lemon / Forest Fruit and both Ice Gels at 0 since 23 Nov
       //                  (MerchantSpring stale after the 23 Nov stock-sync fault). Ryan confirmed 8714411002394 in stock on Seller Central;
@@ -333,8 +335,8 @@ window.DASHBOARD_DATA = {
       stockWarn: { shipping: { label:'Avg shipping per order', note:'Jul–Sep 2026 baseline · charged to customer', target:6.95,
           targetTxt:'Target €6.95 per order in every market · being raised gradually to protect the Buy Box', items:[
           {flag:'de',label:'DE',val:'€5.95',num:5.95}, {flag:'fr',label:'FR',val:'€4.13',num:4.13}, {flag:'es',label:'ES',val:'€3.70',num:3.70}, {flag:'it',label:'IT',val:'€3.41',num:3.41} ] },
-        title:'&#128230; Logistics &amp; Operations', badge:'1 OOS SKU', subLabel:'Stock · pooled EU stock · 3 Dec 2026', items:[
-        {level:'red',title:'Energy Drink 12-pack Forest Fruit — DE FR ES IT — stock-up now',sub:'B0GM18VPRQ · out of stock since 1 Dec · sold 2 in the 90 days before'}
+        title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'Stock · pooled EU stock · 3 Dec 2026', items:[
+        {level:'green',title:'All products in stock',sub:'stock as of 3 Dec'}
       ] }
     },
     pnl: {
