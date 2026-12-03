@@ -243,10 +243,10 @@ window.DASHBOARD_DATA = {
       // healthMgmtSpec ← "Abimax — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 5 Nov 2026; based on the 02 Nov 2026 Account Health Review);
       //                  includes the ✅ Healthy line for US (SOP rule). No Done lines this week.
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
-      // stockWarn      ← Abimax_US_sku-sync_2026-11-23 (MerchantSpring, 24 Oct–22 Nov 2026, FBA). Thresholds ≤45d / soon ≤120d.
+      // stockWarn      ← Abimax_US_sku-sync_2026-11-30 (MerchantSpring, 31 Oct–29 Nov 2026, FBA). Thresholds ≤45d / soon ≤120d.
       //                  Magno-PRO-002 (0 stock since 19 Feb, no sales) and the Bundle (no sale since 20 Sep) left off.
-      //                  Magnostream Pro now ~130 days cover (13 units, 3 sold) → above the 120-day line, off the card.
-      //                  Health and ads held at the 5 Nov approval (Client Notes approval >10 days old on 26 Nov; stock only refreshed).
+      //                  3 Dec run: Pro back on the card (~68 days, 18 units, 8 sold); Pack of 2 exactly 120 days.
+      //                  Health and ads held at the 5 Nov approval (Client Notes Awaiting Solei on 3 Dec; stock only refreshed).
       healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 2 Nov 2026', items:[
         {level:'amber',title:'US — Deals',sub:'In progress · Amazon\'s Black Friday deal submissions close on 13 Nov'},
         {level:'green',title:'US — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'}
@@ -260,8 +260,10 @@ window.DASHBOARD_DATA = {
         {level:'green',title:'US — MAGNO-PRO ads paused',sub:'Done 29 Oct'},
         {level:'green',title:'US — Magnostream keyword campaign widened',sub:'Done 22 Oct'}
       ] },
-      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'1 stock-up · 0 OOS', subLabel:'SKU sync · US FBA stock · 23 Nov 2026', items:[
-        {level:'amber',title:'Magnostream Single — stock-up soon',sub:'B0GLT2LYKY · ~69 days cover · 62 units'}
+      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'3 stock-up · 0 OOS', subLabel:'SKU sync · US FBA stock · 30 Nov 2026', items:[
+        {level:'amber',title:'Magnostream Single — stock-up soon',sub:'B0GLT2LYKY · US · ~61 days cover · 63 units'},
+        {level:'amber',title:'Magnostream Pro — stock-up soon',sub:'B0GGRJKS2D · US · ~68 days cover · 18 units'},
+        {level:'amber',title:'Magnostream Pack of 2 — stock-up soon',sub:'B0GLPQ6YZ4 · US · ~120 days cover · 40 units'}
       ] }
     },
     // P&L is ACTIVE for Abimax (Executive tier, Sep 2026) — full MerchantSpring financial P&L, built
