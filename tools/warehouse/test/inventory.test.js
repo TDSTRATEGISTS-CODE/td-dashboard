@@ -108,3 +108,19 @@ test('inventory: a recent seller missing from the stock snapshot counts as out o
   const gone = buildInventory({ cfg: one, facts: f, existing: {}, asOf, today, skuStatus: { A00000000M: { uk: 'De-Listed' } } });
   assert.deepEqual(gone.delisted, ['A00000000M']);
 });
+
+test('inventory: SKU List statuses come from the catalog (listing_status), incl. stock-less rows for products MerchantSpring left out', () => {
+  const f = { uk: {
+    catalog: [cat('2026-12-02', 'A00000000A', 300, { listing_status: 'Active' }), cat('2026-12-02', 'A00000000G', 20, { listing_status: 'De-Listed' }),
+      cat('2026-12-02', 'A00000000I', 15, { listing_status: 'Inactive' }), cat('2026-12-02', 'A00000000M', null, { listing_status: 'De-Listed' }),
+      cat('2026-12-02', 'A00000000N', null, { listing_status: 'Active' })],
+    asinDaily: [...sales('A00000000A', 2, '2026-10-01', '2026-11-30'), { date: '2026-11-08', asin: 'A00000000M', units: 1 }, { date: '2026-11-09', asin: 'A00000000N', units: 2 }],
+    names: { A00000000N: 'Item N' },
+  } };
+  const r = buildInventory({ cfg: one, facts: f, existing: {}, asOf, today });
+  assert.deepEqual(r.delisted.sort(), ['A00000000G', 'A00000000M']);
+  assert.deepEqual(r.inventory.restock.map((x) => x.title), ['Item I — listing inactive', 'Item N — stock-up now']);
+  // a proxy status only fills markets the catalog has no status for
+  const r2 = buildInventory({ cfg: one, facts: f, existing: {}, asOf, today, skuStatus: { A00000000A: { uk: 'De-Listed' }, A00000000N: { uk: 'De-Listed' } } });
+  assert.ok(!r2.delisted.includes('A00000000A'));
+});

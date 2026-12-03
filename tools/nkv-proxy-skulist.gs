@@ -1,4 +1,7 @@
 /**
+ * NOT DEPLOYED (2 Dec 2026): the Commerce Load now loads SKU List statuses into the warehouse daily, so the build
+ * doesn't need this. Kept for reference only.
+ *
  * NKV Dashboard Proxy — SkuList.gs (second file in the same Apps Script project as Code.gs = nkv-sheet-proxy.gs).
  * Adds ?skulist=1 → { skuList: [{ asin, sku, uk, irl, usa }] } from the tracker's "SKU List" tab, for the daily
  * warehouse build (tools/warehouse/run.js → readSkuStatus; clients.js nkv.skuListUrl):

@@ -35,7 +35,7 @@ const SQL = {
     SELECT FORMAT_DATE('%F', date), 'SD', campaign_id, ANY_VALUE(campaign_name), ANY_VALUE(campaign_status), SUM(cost), SUM(sales_14d), SUM(clicks)
       FROM ${t('sd_campaign_daily')} WHERE profile_id IN UNNEST(@profiles) AND date BETWEEN @from AND @to GROUP BY 1, 2, 3`,
   // Latest stock snapshot (Commerce Load, from MerchantSpring's product list) for the Inventory page (inventory.js).
-  catalog: `SELECT FORMAT_DATE('%F', date) AS date, asin, short_title, title, fulfillment, quantity,
+  catalog: `SELECT FORMAT_DATE('%F', date) AS date, asin, short_title, title, fulfillment, quantity, listing_status,
       FORMAT_TIMESTAMP('%F', out_of_stock_since) AS out_of_stock_since
     FROM ${t('product_catalog_daily')} WHERE profile_id IN UNNEST(@profiles)
       AND date = (SELECT MAX(date) FROM ${t('product_catalog_daily')} WHERE profile_id IN UNNEST(@profiles))`,
