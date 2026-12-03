@@ -243,7 +243,8 @@ campaigns: [
       //                  includes the ✅ Healthy line for UK (SOP rule). ⚠️ UK Nero Black inventory line (now OOS: warehouse stock 0 since 2 Dec) folded into stockWarn;
       //                  UK GrowPod back-in-stock Done line moved to stockWarn. Ads Flags: internal "[TO CONFIRM: marketplace]" tag removed from the approved text.
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
-      // stockWarn      ← NKV_UK + NKV_US_sku-sync_2026-11-30 (MerchantSpring, 31 Oct–29 Nov 2026, FBA). Thresholds ≤14d / soon ≤30d.
+      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 2 Dec 2026; thresholds < 14 / < 30 days). Runbook change 3 Dec 2026.
+      //                  Nero Black approved note folded in. Approved "UK GrowPod back in stock (30 Nov)" Done line left off: warehouse has it OOS since 1 Dec.
       //                  3 Dec run: Serum Bundle (37 units) and GrowPod Device (5 units) back in stock. Brow & Lash Serum (0 since 17 Nov)
       //                  left off: no sale since 30 Jul (120-day rule). US: nothing hit.
       //                  Left off: dormant Girlactik long-tail (no sale in 120+ days); Girlactik Pure Black and Lilibeth Pink/Purple
@@ -263,11 +264,11 @@ campaigns: [
         {level:'green',title:'UK — extra Black Friday budget behind branded Lids by Design searches',sub:'Done 25 Nov'},
         {level:'green',title:'UK — HYDRTE bottle ads restructured to lower the cost per click',sub:'Done 22 Nov'}
       ] },
-      stockWarn: { badge:'2 stock-up · 1 OOS', subLabel:'SKU sync · per market (FBA) · 30 Nov 2026', items:[
-        {level:'red',title:'Hydrte Travel Bottle Nero Black — OOS UK',sub:'B0CHYNZMXR · since 2 Dec · a stock-up is being prepared'},
-        {level:'amber',title:'Lids by Design 2-Pack 6mm — stock-up soon',sub:'B0C12KT8L6 · UK · ~30 days cover · 4 units'},
-        {level:'amber',title:'Contours Rx B5 Eyelid Prep Pads — stock-up soon',sub:'B08DL7W3N3 · UK · ~30 days cover · 7 units'},
-        {level:'green',title:'UK — Newnique GrowPod Device back in stock',sub:'Done 30 Nov · 5 units'}
+      stockWarn: { badge:'2 stock-up · 2 OOS', subLabel:'Stock · per market (FBA) · 2 Dec 2026', items:[
+        {level:'red',title:'Hydrte Bottle Black — UK IRL — stock-up now',sub:'B0CHYNZMXR · out of stock since 2 Dec · sold 51 in the 90 days before · a stock-up is being prepared'},
+        {level:'red',title:'Newnique GrowPod — UK IRL — stock-up now',sub:'B0F8QKKZMQ · out of stock since 1 Dec · sold 5 in the 90 days before'},
+        {level:'amber',title:'Lids by Design 6mm-2pack — UK IRL — stock-up soon',sub:'B0C12KT8L6 · ~18 days cover · 3 units · selling 5/30 days'},
+        {level:'amber',title:'Lids by Design 8mm — UK IRL — stock-up soon',sub:'B07Y2P3THB · ~28 days cover · 18 units · selling 19/30 days'}
       ] }
       // Account Health (strategy/performance alerts) card removed from the NKV Overview per client request.
     },

@@ -243,7 +243,7 @@ window.DASHBOARD_DATA = {
       // healthMgmtSpec ← "Abimax — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 3 Dec 2026; based on the 30 Nov 2026 Account Health Review);
       //                  includes the ✅ Healthy line for US (SOP rule). Stock-up shipment Done line moved to stockWarn (inventory topic).
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
-      // stockWarn      ← Abimax_US_sku-sync_2026-11-30 (MerchantSpring, 31 Oct–29 Nov 2026, FBA). Thresholds ≤45d / soon ≤120d.
+      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 2 Dec 2026; thresholds < 30 / < 60 days). Runbook change 3 Dec 2026. Shipment Done line from approved Client Notes.
       //                  Magno-PRO-002 (0 stock since 19 Feb, no sales) and the Bundle (no sale since 20 Sep) left off.
       //                  3 Dec run: Pro back on the card (~68 days, 18 units, 8 sold); Pack of 2 exactly 120 days.
       healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 30 Nov 2026', items:[
@@ -260,10 +260,9 @@ window.DASHBOARD_DATA = {
         {level:'green',title:'US — non-selling automatic ad target paused',sub:'Done 19 Nov'},
         {level:'green',title:'US — Magnostream bids shifted towards best-selling searches',sub:'Done 19 Nov'}
       ] },
-      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'3 stock-up · 0 OOS', subLabel:'SKU sync · US FBA stock · 30 Nov 2026', items:[
-        {level:'amber',title:'Magnostream Single — stock-up soon',sub:'B0GLT2LYKY · US · ~61 days cover · 63 units'},
-        {level:'amber',title:'Magnostream Pro — stock-up soon',sub:'B0GGRJKS2D · US · ~68 days cover · 18 units'},
-        {level:'amber',title:'Magnostream Pack of 2 — stock-up soon',sub:'B0GLPQ6YZ4 · US · ~120 days cover · 40 units'},
+      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'2 stock-up · 0 OOS', subLabel:'Stock · US FBA stock · 2 Dec 2026', items:[
+        {level:'amber',title:'Magnostream Magnetic Water Descaler · Pack of 1 — stock-up soon',sub:'B0GLT2LYKY · ~55 days cover · 61 units · selling 33/30 days'},
+        {level:'amber',title:'Magnostream Pro Magnetic Water Softener System — stock-up soon',sub:'B0GGRJKS2D · ~57 days cover · 17 units · selling 9/30 days'},
         {level:'green',title:'US — stock-up shipment fully received',sub:'Done 30 Nov · 124 of 124 units'}
       ] }
     },

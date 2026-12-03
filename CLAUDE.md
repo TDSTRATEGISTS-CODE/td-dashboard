@@ -117,14 +117,15 @@ Leave genuine non-restock uses of "order" alone: Supplier-PO **"Order By"** date
 should return only those legitimate cases — any "reorder soon"/"order this week" is a wording bug.
 
 
-## Overview cards are baked WEEKLY from Notion + SKU sync (AMACX, Abimax, Balance 8, NKV on; Harvaza not covered)
+## Overview cards are baked WEEKLY from Notion + warehouse stock (AMACX, Abimax, Balance 8, NKV on; Harvaza not covered)
 
 For any client whose `config.js` has `overviewSource: 'notion'`, the Overview's three cards — Account
 Health Management (`sections.overview.healthMgmtSpec`), Advertising & Marketing Strategy
 (`adsStrategySpec`) and Logistics & Operations (`stockWarn`, title set by `stockWarn.title`) — are owned
 by the shared routine `Weekly · ALL · Dashboard Overview`, runbook `tools/weekly-overview.routine.md`
 (Thursdays 08:56 UK; health + ads cards only update once that client's latest Account Health Review is
-marked **Done** in Notion; publishes straight to `main`, no PR). **Monthly rebakes must not overwrite
+marked **Done** in Notion; publishes straight to `main`, no PR). Since 3 Dec 2026 the Logistics card copies the daily
+warehouse stock-up list (`sections.inventory.restock`), not the weekly SKU sync. **Monthly rebakes must not overwrite
 these three blocks.** Max 7 items per card; inventory topics live only on Logistics & Operations. Which
 clients are switched on, and each client's Notion pages, SKU sync files and stock basis (AMACX = one
 pooled EU FBM stock, so an OOS SKU is "OOS all markets"; others per market) live in the runbook's

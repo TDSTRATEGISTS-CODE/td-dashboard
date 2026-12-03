@@ -280,7 +280,7 @@ window.DASHBOARD_DATA = {
       // healthMgmtSpec ← "Balance 8 — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 3 Dec 2026; based on the 30 Nov 2026 Account Health Review);
       //                  includes the ✅ Healthy line for UK (SOP rule).
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
-      // stockWarn      ← Balance8_UK_sku-sync_2026-11-30 (MerchantSpring, 31 Oct–29 Nov 2026, FBA rows). Thresholds ≤21d / soon ≤45d.
+      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 3 Dec 2026; thresholds < 14 / < 30 days). Runbook change 3 Dec 2026.
       //                  3 Dec run: nothing under 45 days (lowest WIRED Melon Ice / Citrus Lime FBA, 76 days); no OOS.
       healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 30 Nov 2026', items:[
         {level:'amber',title:'UK — Sales',sub:'In progress · Berry Fusion still has no sales since September; potential next fix is an image refresh. Discovery Pack made 1 sale'},
@@ -297,8 +297,8 @@ window.DASHBOARD_DATA = {
         {level:'green',title:'UK — BrainMatter bids lowered on main search terms',sub:'Done 26 Nov'},
         {level:'green',title:'UK — BrainMatter Calm bids lowered and daily budgets trimmed',sub:'Done 19 Nov'}
       ] },
-      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'SKU sync · UK FBA stock · 30 Nov 2026', items:[
-        {level:'green',title:'UK — all products in stock',sub:'No stock-up needed · lowest cover ~76 days (WIRED Electrolytes Melon Ice and Citrus Lime)'}
+      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'Stock · UK FBA stock · 3 Dec 2026', items:[
+        {level:'green',title:'No stock-up needed',sub:'every selling product has 30+ days of cover · stock as of 3 Dec'}
       ] }
     },
     // Amazon P&L — ACTIVE (un-gated Oct 2026, see config.js hiddenPages). Basis: getStoreProfitAndLoss,

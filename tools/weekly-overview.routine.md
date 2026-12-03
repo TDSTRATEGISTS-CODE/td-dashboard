@@ -1,4 +1,4 @@
-# Weekly Dashboard Overview Cards (Notion + SKU sync → client dashboards) — runbook
+# Weekly Dashboard Overview Cards (Notion + warehouse stock → client dashboards) — runbook
 
 **This file is the runbook the scheduled routine `Weekly · ALL · Dashboard Overview` executes.** It
 refreshes the three Overview cards on every client dashboard switched on in **section 5 (client config)**.
@@ -14,7 +14,8 @@ When this runbook changes, edit this file (via git); the trigger prompt just poi
 this replaces Coogan's Done on the review as the gate: the Tuesday draft step copies the latest review's notes
 whether or not it is Done. See Notion: SOP — Ops — Client Notes Review.) **Publishes straight to `main` — no PR.**
 
-**Connectors needed:** Notion (read only) and Google Drive (read only, for the SKU sync files).
+**Connectors needed:** Notion (read only). Stock comes from the repo (the daily warehouse build), so Google Drive is no
+longer needed for this routine (the weekly SKU sync files were dropped as the stock source on 3 Dec 2026).
 
 ---
 
@@ -36,17 +37,28 @@ note why in the run report, and carry on.
    (Notion) may still be read, but never for wording of the two approved cards.
 3. **What's next:** open the client's **Monthly SOP** and read the week block for next week
    (Week 1 = 1st–5th, then Weeks 2–4).
-4. **Stock:** in Google Drive, find the newest SKU sync file for each of the client's **SKU sync files**
-   (search `title contains '<prefix>_sku-sync_'`, not the `_receipt` file; newest date in the name) and
-   read it (`read_file_content`). Each row has `sku`, `asin`, `product`, `stock`, `units30`, `lastSold`
-   and `noStockSince`.
-   - Where the client config lists a **SKU List** source, read it too (statuses + mismatches).
+4. **Stock:** read the client's warehouse-built Inventory page from the repo, after `git pull` on `main` (the
+   "Warehouse build" Action runs daily at 07:47, 08:41, 10:13 and 13:29 UTC, so the 07:47 build is in before this
+   routine). Evaluate `clients/<folder>/data.js` in node with a stub `window` (e.g. `vm.runInContext`) and read
+   `DASHBOARD_DATA.sections.inventory`:
+   - `restock[]`: the stock-up list, already built by `tools/warehouse/inventory.js` from the latest
+     `product_catalog_daily` snapshot (MerchantSpring product list, loaded daily) and the last 30 days of units sold:
+     out-of-stock products (`red`, "— stock-up now", sub "out of stock since <d Mon>"), low cover (`red` "stock-up
+     this week" / `amber` "stock-up soon"), Inactive listings, or one `green` "No stock-up needed" line.
+     Discontinued products (SKU List De-Listed / Don't List in every market of the pool), superseded ASINs and
+     dormant products (no sale in the 90 days before running out) are already left out.
+   - `kpis[0].s` = `'stock as of <d Mon>'`: the snapshot date.
+   - Why not the SKU sync: on 3 Dec 2026 the 30 Nov sync still showed four AMACX products at 0 since a 23 Nov
+     stock-sync fault while Seller Central and the warehouse had them in stock. One daily source keeps the Overview
+     and Inventory pages in agreement.
+   - Where the client config lists a **SKU List** source, read it too (for the mismatch report only).
 
 ### 1b. Gates
 - **Client Notes not Approved, or approval more than 10 days old:** don't touch `healthMgmtSpec` or
   `adsStrategySpec` (they keep last week's approved content). Still refresh `stockWarn` (factual stock
   data, no approval needed). Report "<Client>: Client Notes <status / approval date>; health and ads not updated".
-- **SKU sync file missing or more than 8 days old:** leave `stockWarn` as it is and say so.
+- **Warehouse stock missing or stale** (no `WAREHOUSE-START` block, no `sections.inventory.restock`, or the
+  `stock as of` date more than 3 days before the run): leave `stockWarn` as it is and say so.
 - **First run for a client** (its `config.js` doesn't yet have `overviewSource: 'notion'`): only go
   ahead if its Client Notes task is Approved. Then bake all three cards and set `overviewSource: 'notion'` in
   `clients/<folder>/config.js` in the same commit. If not Done, skip the client entirely this week.
@@ -91,35 +103,28 @@ Item shape: `{level, title, sub}`.
   `Cherry Juice+ campaigns launched` · `Done 7 Oct · France, Spain & Italy`).
 - `badge` = a 2–3 word headline. `subLabel` = `'Weekly review · <latest log date>'`.
 
-**`stockWarn` — Logistics & Operations**
+**`stockWarn` — Logistics & Operations** (from the warehouse stock, section 1a step 4)
 - `title: '&#128230; Logistics &amp; Operations'`.
-- One `red` item per out-of-stock SKU: `stock` is 0 and `noStockSince` is set.
-  - **Pooled stock** (client config says so): title `<Product> — OOS all markets`.
-    **Per-market stock:** title `<Product> — OOS <market>`; one item per market file.
-  - `sub: '<ASIN> · since <d Mon of noStockSince>'`. Add `· stock-up now` when it went OOS in the last 14 days.
-  - Short product names (e.g. "Turbo Chew Lemon", "Energy Drink Powder 320g Lemon"), not Amazon titles.
-- **Low-cover warnings** (only where the client config sets a stock-up threshold): for in-stock SKUs,
-  days cover = `stock / (units30 / 30)` (skip SKUs with `units30` = 0). Cover at or below the
-  **stock-up now** threshold → `red`, title `<Product> — stock-up now`; at or below the **stock-up soon**
-  threshold → `amber`, title `<Product> — stock-up soon`. `sub: '<ASIN> · ~<n> days cover · <stock> units'`
-  (add the market for per-market clients). Order: OOS, then stock-up now, then stock-up soon (lowest
-  cover first). Badge becomes `'<n> stock-up · <m> OOS'`.
-- **Leave out discontinued / superseded SKUs:** `PARENT-*` rows; SKUs the client config lists as
-  superseded; where a SKU List is available, rows whose live-market statuses are all `De-Listed` /
-  `Don't List` (`Inactive` is NOT gone: it is an issue, usually a compliance hold — keep the SKU and flag
-  it, Ryan 2 Dec 2026); otherwise SKUs with no sale in the last 120 days (`lastSold` empty or older).
-  List what you left out in the report.
-- **Inventory notes from the health review** (moved out of `healthMgmtSpec`): if the note is about an
-  OOS SKU already listed, fold its ask into that item's `sub` (e.g. `· please confirm a stock-up date`);
-  otherwise add it as its own item, keeping its 🔴/⚠️ level.
-- **SKU List mismatches** (where a SKU List source exists): list every `mismatch: true` row in the report
-  under "SKU List fixes for Coogan", with what each column says. Never show a mismatch as OOS unless the
-  stock figure itself is 0.
-- **Max 7 items:** most recent OOS first; drop the longest-OOS SKUs beyond 7 and list them in the report.
+- **Items = `sections.inventory.restock` as built, keeping each item's `level`, `title` and `sub` word for word**
+  (same order: Inactive listings, OOS, stock-up this week, stock-up soon, lowest cover first), so the Overview card
+  and the Inventory page say the same thing. Thresholds are the Inventory page's (`stockUpDays` in
+  `tools/warehouse/clients.js`; default stock-up this week under 14 days cover, soon under 30).
+  - **OOS-only clients** (client config says so, e.g. AMACX FBM): keep only the OOS and Inactive-listing items.
+  - If nothing is left, use the warehouse's green `No stock-up needed` line (or, for OOS-only clients, a green
+    `All products in stock` line, sub `stock as of <d Mon>`).
+- **Inventory notes from the approved Client Notes** (moved out of `healthMgmtSpec`): if the note is about a product
+  already listed, fold its ask into that item's `sub` (e.g. `· a stock-up is being prepared`); otherwise add it as its
+  own item, keeping its 🔴/⚠️ level. Approved inventory **Done** lines (e.g. a shipment received) go at the bottom as
+  green `Done <d Mon> · …` — unless the warehouse stock now contradicts them (e.g. "back in stock" but OOS again):
+  then leave the Done line off and report it.
+- **SKU List mismatches** (where a SKU List source exists): list every `mismatch: true` row in the report under
+  "SKU List fixes for Coogan", with what each column says.
+- **Max 7 items:** drop `amber` (highest cover first) beyond 7, never an OOS item; list what you dropped in the report.
 - **`stockWarn.shipping` (Avg shipping per order strip):** owned by the client's **monthly rebake**
   (it needs MerchantSpring). When you rewrite the `stockWarn` block, **copy `shipping` across unchanged**,
   including the comment above it.
-- `badge` = `'<n> OOS SKUs'` (or `'All in stock'`). `subLabel` = `'SKU sync · <stock basis> · <sync date>'`.
+- `badge` = `'<n> stock-up · <m> OOS'` (OOS-only clients: `'<m> OOS SKUs'`), or `'All in stock'`.
+  `subLabel` = `'Stock · <stock basis> · <stock as of date, d Mon YYYY>'`.
 
 **Order and size (all cards):** red → amber → muted → green (the 2 Done lines always at the bottom).
 **Max 7 items per card.** Trim muted before open; never drop below 2 Done lines.
@@ -172,12 +177,11 @@ Item shape: `{level, title, sub}`.
 | Account Health parent task | https://app.notion.com/p/3e5d3da051228054b583d449b7c849a5 |
 | Advertising task | https://app.notion.com/p/399d3da051228051a0a7cc400c7b774e (AMACX Advertising) |
 | Monthly SOP | https://app.notion.com/p/349d3da05122803eacc5ee7b997942c7 |
-| SKU sync files | `AMACX_EU` |
 | Stock basis | **Pooled** EU FBM stock → every OOS SKU is "OOS all markets" |
-| Stock-up thresholds | — (OOS only: FBM, AMACX controls its own stock) |
+| Stock-up thresholds | **OOS only** (FBM, AMACX controls its own stock): keep only OOS / Inactive items |
 | Shipping strip | Yes — owned by the monthly AMACX rebake; carry `stockWarn.shipping` over unchanged |
 | SKU List | `https://script.google.com/macros/s/AKfycbzKVf_ujq00IHmfVbbqGKfE-Gl4niA6w7yG8QyGou6xkNAl2nSdKMDcxlJBAa_ZTYLeWQ/exec?rebake=1` → `skuList[]` (`de/fr/es/it` status, `euStock`, `oos`, `mismatch`) |
-| Superseded | Hydro Tabs 3-pack (B0CCJWBX6W, B0CCJWLKTM, B0CCJW62HZ — replaced by the 6-pack) |
+| Superseded | Hydro Tabs 3-pack (B0CCJWBX6W, B0CCJWLKTM, B0CCJW62HZ) — set in `tools/warehouse/clients.js` |
 | Layout note | — |
 
 ### Abimax
@@ -190,10 +194,9 @@ Item shape: `{level, title, sub}`.
 | Account Health parent task | https://app.notion.com/p/3e5d3da051228184ba65f127069cd0a5 |
 | Advertising task | https://app.notion.com/p/399d3da0512280b197adc4418abc5e9f |
 | Monthly SOP | https://app.notion.com/p/2b7d3da0512280a5b53af9f0788d0e81 |
-| SKU sync files | `Abimax_US` |
 | Stock basis | Per market (US only, FBA) |
-| Stock-up thresholds | now ≤ 45 days cover · soon ≤ 120 days (long US lead times; matches the Sep 2026 bake) |
-| SKU List | — (use the 120-day rule for discontinued SKUs) |
+| Stock-up thresholds | Inventory page's: this week < 30 days cover · soon < 60 (`stockUpDays` in `tools/warehouse/clients.js`) |
+| SKU List | — |
 | Superseded | — |
 | Layout note | — |
 
@@ -207,10 +210,9 @@ Item shape: `{level, title, sub}`.
 | Account Health parent task | https://app.notion.com/p/3e5d3da0512281fda711ec3cc1000d46 |
 | Advertising task | https://app.notion.com/p/3c0d3da0512280968ed2fb99af06d7f2 |
 | Monthly SOP | https://app.notion.com/p/3a3d3da051228085a495eafafcdd6e7a |
-| SKU sync files | `Balance8_UK` |
 | Stock basis | Per market (UK only, FBA) |
-| Stock-up thresholds | now ≤ 21 days cover · soon ≤ 45 days |
-| SKU List | — (use the 120-day rule) |
+| Stock-up thresholds | Inventory page's default: this week < 14 days cover · soon < 30 |
+| SKU List | — |
 | Superseded | — |
 | Layout note | Client notes say stock is inbound after the Oct 2026 re-engagement; OOS items are expected until it lands |
 
@@ -224,10 +226,9 @@ Item shape: `{level, title, sub}`.
 | Account Health parent task | https://app.notion.com/p/3e5d3da05122819ca0e6c0d790f4a9d9 |
 | Advertising task | https://app.notion.com/p/399d3da0512280aea9e5d96fdbf82901 (NKV UK; US has no ads task yet) |
 | Monthly SOP | https://app.notion.com/p/341d3da0512281098d22d1d6a3657cd3 |
-| SKU sync files | `NKV_UK`, `NKV_US` |
-| Stock basis | **Per market** (FBA) → "OOS UK" / "OOS US" |
-| Stock-up thresholds | now ≤ 14 days cover · soon ≤ 30 days (matches the Sep 2026 bake) |
-| SKU List | — (use the 120-day rule) |
+| Stock basis | **Per market** (FBA); UK and Ireland share the UK stock (warehouse titles say "UK IRL") |
+| Stock-up thresholds | Inventory page's default: this week < 14 days cover · soon < 30 |
+| SKU List | — |
 | Superseded | — |
 | Layout note | Stock card sits in the Buy Box slot (`layout.stockToBuyBoxSlot`) and keeps its "FBA Stock Warnings" relabel; the top grid shows the other 2 cards side by side (2-column grid, added 12 Oct 2026). |
 
@@ -237,6 +238,10 @@ Item shape: `{level, title, sub}`.
 
 ## 6. Change log
 
+- **03 Dec 2026 (Ryan):** Logistics & Operations card now built from the daily warehouse stock (the Inventory page's
+  `sections.inventory.restock`, `tools/warehouse/inventory.js`) instead of the weekly MerchantSpring SKU sync files in
+  Drive. Trigger: the 30 Nov sync showed four AMACX products out of stock since a 23 Nov stock-sync fault while Seller
+  Central had them in stock. Stock-up thresholds now match the Inventory page (Abimax 30/60 days, others 14/30).
 - **05 Nov 2026 (later):** the Tuesday draft now pulls the latest Account Health Review even if still pending, so
   Solei can edit every section before this bake; her approval is the only gate.
 - **05 Nov 2026:** health and ads cards now bake from each client's Client Notes task (Notion, under
