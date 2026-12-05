@@ -1,11 +1,19 @@
 /* Abimax — client data (window.DASHBOARD_DATA).
-   ACTUALS: MerchantSpring MCP, pulled 05 Nov 2026 (channel 106785689, seller A267LLT9LT0HS9),
+   ACTUALS: MerchantSpring MCP, pulled 05 Dec 2026 (channel 106785689, seller A267LLT9LT0HS9),
    Amazon US, native USD. Single brand: "Magnostream" magnetic water descalers. The store launched on
-   Amazon US in March 2026 (first sale Mar 2026) and is scaling — so "Since Launch" (6m key = Mar–Oct)
-   is the widest window; there is no pre-March history to show.
+   Amazon US in March 2026 (first sale Mar 2026) — so "Since Launch" (6m key = Mar–Nov) is the widest window.
    dataSource.type is 'appsScript' (overlay:'sections' — live Overview scope board only).
 
-   Monthly actuals used to build every window (getSalesByPeriod, interval M, America/Los_Angeles):
+   ⚠️ SCOPE (from 29 Nov 2026): headline KPIs, mktRows, charts, campaign mix, Products sales/units/ad spend,
+   the Last-Month / 3-month campaign lists, Ad Metrics tiles, Overview CVR and the whole Inventory page are
+   rebuilt DAILY by the WAREHOUSE block at the end of this file, which wins over anything above it. The
+   dateRanges headline fields below are the pre-warehouse October fallback and are deliberately not rebuilt
+   monthly (see tools/abimax-monthly-rebake.prompt.md). The Overview health/ads/logistics cards are the weekly
+   Notion routine's (config.overviewSource:'notion'). This November rebake refreshed only what it owns: the
+   per-timeline Amazon P&L, per-product session CVR/OOS rate (now carried by ASIN), the Since-Launch campaign
+   list, the Buy Box bars/headline and this comment.
+
+   Monthly actuals (getSalesByPeriod, interval M, America/Los_Angeles):
      Mar  $4,190.91 · 36 ord · 41 u · 367 sess · BuyBox 86.5% · no ads
      Apr  $1,666.95 · 17 ord · 18 u · 391 sess · BuyBox 93.2% · spend $196.70 · adSales $318.50 · ACOS 61.8% · TACOS 11.8%
      May  $5,365.67 · 58 ord · 65 u · 1,118 sess · BuyBox 98.4% · spend $404.08 · adSales $2,773.50 · ACOS 14.6% · TACOS 7.5%
@@ -13,27 +21,30 @@
      Jul  $4,311.39 · 33 ord · 35 u · 1,351 sess · BuyBox 98.9% · spend $978.59 · adSales $2,960.95 · ACOS 33.0% · TACOS 22.7%
      Aug  $3,793.27 · 34 ord · 35 u · 1,522 sess · BuyBox 99.4% · spend $1,140.53 · adSales $2,571.82 · ACOS 44.4% · TACOS 30.1%
      Sep  $5,003.35 · 46 ord · 47 u · 1,678 sess · BuyBox 99.7% · spend $1,356.80 · adSales $2,813.70 · ACOS 48.2% · TACOS 27.1%
-     Oct  $4,785.13 · 40 ord · 42 u · 1,626 sess · BuyBox 99.6% · spend $1,319.80 · adSales $1,951.89 · ACOS 67.6% · TACOS 27.6%
-   (Sep ad spend was $1,363.92 in the prior bake; MerchantSpring now reports $1,356.80 — late attribution
-   restatement. Sep is shown at the restated figure in all windows, so Oct's MoM deltas compare to it.)
+     Oct  $4,785.13 · 40 ord · 42 u · 1,626 sess · BuyBox 99.6% · spend $1,318.83 · adSales $1,951.89 · ACOS 67.6% · TACOS 27.6%
+     Nov  $5,284.86 · 50 ord · 55 u · 1,307 sess · BuyBox 98.8% · spend $1,054.74 · adSales $2,207.05 · ACOS 47.8% · TACOS 20.0%
+   (Warehouse November, as shown on the dashboard: revenue $5,285 · 52 orders · spend $1,058 · ad sales $2,324 ·
+   TACOS 20.0% · ROAS 2.20× — small ad-attribution and order-count differences vs MerchantSpring.)
 
-   ⚠️ Oct 2026 efficiency flag (published per Ryan's instruction that the data matches Amazon): ROAS is 1.48×
-   (Sep 2.07×, Aug 2.25×, Jul 3.02×, Jun 6.11×) — a FOURTH consecutive month below Abimax's earlier ~5–7× band —
-   and TACOS is 27.6% (target <15%). Revenue was $4,785 (▼4.4% MoM; orders 40 vs 46) on ad spend ▼2.7% to $1,320,
-   but channel-attributed ad sales fell 30.6% ($2,814 → $1,952, 40.8% of revenue), so most revenue is organic.
-   Per-SKU pull (getSalesByProduct): Magnostream Pro spent $602 for $250 attributed sales (ACOS 241%, ROAS 0.4×)
-   and Single spent $642 for $482 (ACOS 133%); Packs of 2 and 3 spent $76 combined with no attributed sales.
-   No stockout, price or Buy Box cause (Buy Box 99.6%). Pro Pack of 2 (B0GLPPDS1M) is still out of stock since
-   19 Feb 2026 with no sales (not shown). The Multi-Unit Bundle (B0GH7YKPZJ) sold no units in Oct (last sale
-   20 Sep). Per-listing Buy Box now comes from the trafficAndConversion report (Oct, by ASIN).
-   P&L Oct (settled): net rev $4,697 · expenses $3,819 · profit $879 (18.7%) — Oct refunds of $1,061 weigh on it.
+   Nov 2026 read: revenue ▲10.4% MoM ($4,785 → $5,285) on ad spend ▼19.8% ($1,319 → $1,058); TACOS improved
+   27.6% → 20.0% but is still above the <15% target. Magnostream Pro ads were paused on 29 Oct and Pro still sold
+   9 units / $2,158 on $14 of spend. Pack of 1 (Single) now carries 90% of spend: $947 for $1,131 attributed
+   sales (ACOS 83.7%) — the main inefficiency. Session CVR rose to 4.2% (Oct 2.6%) on fewer sessions (1,307 vs
+   1,626). Buy Box 98.8% (Oct 99.6%); Pack of 2 dipped to 93.0%.
+   P&L Nov (settled): net rev $3,050 · expenses $2,627 · profit $423 (13.9%; Oct $879, 18.7%). Settled revenue
+   lags order-date sales by ~$2.2k this month (late-month Black Friday skew) — expect some of it in December.
+
+   ⚠️ Warehouse issue (not fixed here — the daily build owns it): the warehouse's per-product Products rows add up
+   to ~$310 MORE than the headline revenue in every window (Nov $5,594 vs $5,285). MerchantSpring's per-product
+   report ties exactly; the warehouse's November month-close rows overstate Pro (~$2,358 vs $2,158) and Pack of 3
+   (~$404 vs $284).
 
    NOTE: the shared app.js trend-chart axis formatter (moneyK) hardcodes '€' — KPI cards/tables here
    are all in $, but the two trend-chart Y-axes will display '€' until the template adds a currency
    option (same known limitation noted in NKV's data.js). */
 window.DASHBOARD_DATA = {
   dateRanges: {
-  // ===== Last Month = October 2026 =====
+  // ===== Last Month — pre-warehouse October 2026 fallback (the WAREHOUSE block overrides it with November) =====
   'may': {
     label: 'October 2026', shortLabel: 'October 2026',
     rev: '$4,785', revD: '▼ 4.4% MoM', revC: 'dd', revS: 'vs $5,003 September',
@@ -59,7 +70,7 @@ window.DASHBOARD_DATA = {
       legend:[ {name:'Revenue',color:'#404935'}, {name:'Ad Spend',color:'#a7ab90'} ] },
     campaignMix: { slices:[ {name:'Sponsored Products',color:'#404935',pct:100,sales:'$2.0k',acos:'67.6%'} ] },
   },
-  // ===== Last 3 Months = Aug–Oct 2026 =====
+  // ===== Last 3 Months — headline fields are the pre-warehouse Aug–Oct fallback; sec.pnl below is Sep–Nov =====
   '3m': {
     label: 'Aug–Oct 2026', shortLabel: 'Aug–Oct 2026',
     rev: '$13,582', revD: '3-month actuals', revC: 'du', revS: 'Aug $3,793 · Sep $5,003 · Oct $4,785',
@@ -84,52 +95,52 @@ window.DASHBOARD_DATA = {
       series:[ {color:'#404935',values:[3793,5003,4785],main:true,area:true}, {color:'#a7ab90',values:[1141,1357,1320],dash:true} ],
       legend:[ {name:'Revenue',color:'#404935'}, {name:'Ad Spend',color:'#a7ab90'} ] },
     campaignMix: { slices:[ {name:'Sponsored Products',color:'#404935',pct:100,sales:'$7.3k',acos:'52.0%'} ] },
-    // Amazon P&L for the 3-month window (Aug+Sep+Oct settled, summed — see sections.pnl note on basis).
+    // Amazon P&L for the 3-month window (Sep+Oct+Nov settled, each pulled 5 Dec 2026 and summed — see sections.pnl note on basis).
     sec: { pnl: {
-      summary: [ {val:'$12,294',lbl:'Net Revenue',color:'brand'}, {val:'$9,559',lbl:'Total Costs',color:'red'}, {val:'$2,735',lbl:'Net Profit',color:'green'} ],
-      margin: { pct:'22.2%', pctColor:'amber', note:'Aug–Oct 2026 (3-month) · financial basis (MerchantSpring, settled) · US channel', rows:[
-        {lbl:'Net Revenue', val:'$12,294'},
-        {lbl:'Advertising', val:'-$4,088', color:'red'},
-        {lbl:'Selling & Shipping Fees', val:'-$1,281', color:'red'},
-        {lbl:'COGS', val:'-$4,182', color:'red'},
-        {lbl:'Other adjustments', val:'-$8', color:'red'},
-        {lbl:'Net Profit', val:'$2,735', color:'green', strong:true}
+      summary: [ {val:'$11,285',lbl:'Net Revenue',color:'brand'}, {val:'$9,259',lbl:'Total Costs',color:'red'}, {val:'$2,026',lbl:'Net Profit',color:'green'} ],
+      margin: { pct:'18.0%', pctColor:'red', note:'Sep–Nov 2026 (3-month) · financial basis (MerchantSpring, settled) · US channel', rows:[
+        {lbl:'Net Revenue', val:'$11,285'},
+        {lbl:'Advertising', val:'-$3,874', color:'red'},
+        {lbl:'Selling & Shipping Fees', val:'-$1,247', color:'red'},
+        {lbl:'COGS', val:'-$4,124', color:'red'},
+        {lbl:'Other adjustments', val:'-$15', color:'red'},
+        {lbl:'Net Profit', val:'$2,026', color:'green', strong:true}
       ] },
       mkt: [
-        {name:'United States',flag:'us',revenue:'$12,294',adspend:'$4,088',net:'$2,735',netColor:'green',margin:'22.2%',marginCls:'ba'}
+        {name:'United States',flag:'us',revenue:'$11,285',adspend:'$3,874',net:'$2,026',netColor:'green',margin:'18.0%',marginCls:'br'}
       ],
       statement: {
-        fixedLabel: 'Aug–Oct 2026 (3-month) · financial basis (MerchantSpring, settled)',
+        fixedLabel: 'Sep–Nov 2026 (3-month) · financial basis (MerchantSpring, settled)',
         caveat: 'Settled (cash) basis — Amazon settles orders on a ~2-week lag, so the most recent ~2 weeks may be understated until settlement completes.',
         groups:[
           { header:'Income', rows:[
-            {lbl:'Product sales', amount:'$14,462', pct:'117.6%', unit:'$116.63'},
-            {lbl:'Refunds & returns', amount:'-$1,771', pct:'-14.4%', unit:'-$14.28'},
-            {lbl:'Promotions & coupons', amount:'-$50', pct:'-0.4%', unit:'-$0.40'},
-            {lbl:'Reimbursements & other income', amount:'$548', pct:'4.5%', unit:'$4.42'},
-            {lbl:'Net revenue', amount:'$12,294', pct:'100.0%', unit:'$99.14', total:true}
+            {lbl:'Product sales', amount:'$14,009', pct:'124.1%', unit:'$97.29'},
+            {lbl:'Refunds & returns', amount:'-$2,188', pct:'-19.4%', unit:'-$15.19'},
+            {lbl:'Promotions & coupons', amount:'-$42', pct:'-0.4%', unit:'-$0.29'},
+            {lbl:'Reimbursements & other income', amount:'$326', pct:'2.9%', unit:'$2.26'},
+            {lbl:'Net revenue', amount:'$11,285', pct:'100.0%', unit:'$78.37', total:true}
           ] },
           { header:'Expenses', rows:[
-            {lbl:'Advertising (settlement)', amount:'$4,088', pct:'33.3%', unit:'$32.97'},
-            {lbl:'Selling fees', amount:'$351', pct:'2.9%', unit:'$2.83'},
-            {lbl:'Shipping & fulfilment fees', amount:'$929', pct:'7.6%', unit:'$7.49'},
-            {lbl:'Cost of goods', amount:'$4,182', pct:'34.0%', unit:'$33.72'},
-            {lbl:'Refund/return handling', amount:'$8', pct:'0.1%', unit:'$0.07'},
-            {lbl:'Total expenses', amount:'$9,559', pct:'77.8%', unit:'$77.09', total:true}
+            {lbl:'Advertising (settlement)', amount:'$3,874', pct:'34.3%', unit:'$26.90'},
+            {lbl:'Selling fees', amount:'$341', pct:'3.0%', unit:'$2.37'},
+            {lbl:'Shipping & fulfilment fees', amount:'$906', pct:'8.0%', unit:'$6.29'},
+            {lbl:'Cost of goods', amount:'$4,124', pct:'36.5%', unit:'$28.64'},
+            {lbl:'Refund/return handling', amount:'$15', pct:'0.1%', unit:'$0.10'},
+            {lbl:'Total expenses', amount:'$9,259', pct:'82.0%', unit:'$64.30', total:true}
           ] },
           { header:'Profit', rows:[
-            {lbl:'PROFIT', amount:'$2,735', pct:'22.2%', unit:'$22.06', total:true, profit:true},
-            {lbl:'Profit %', amount:'22.2%', accent:'amber'}
+            {lbl:'PROFIT', amount:'$2,026', pct:'18.0%', unit:'$14.07', total:true, profit:true},
+            {lbl:'Profit %', amount:'18.0%', accent:'red'}
           ] },
           { header:'Metrics', rows:[
-            {lbl:'TACOS % (console)', amount:'28.1%'},
-            {lbl:'Ad spend (console)', amount:'$3,817'}
+            {lbl:'TACOS % (console)', amount:'24.8%'},
+            {lbl:'Ad spend (console)', amount:'$3,734'}
           ] }
         ]
       }
     } },
   },
-  // ===== Since Launch = Mar–Oct 2026 (first sale Mar 2026) =====
+  // ===== Since Launch — headline fields are the pre-warehouse Mar–Oct fallback; sec.pnl below is Mar–Nov =====
   '6m': {
     label: 'Since Launch · Mar–Oct 2026', shortLabel: 'Since Launch',
     rev: '$36,510', revD: 'Since launch (Mar–Oct)', revC: 'du', revS: 'first sale Mar 2026',
@@ -154,47 +165,47 @@ window.DASHBOARD_DATA = {
       series:[ {color:'#404935',values:[4191,1667,5366,7394,4311,3793,5003,4785],main:true,area:true}, {color:'#a7ab90',values:[0,197,404,759,981,1141,1357,1320],dash:true} ],
       legend:[ {name:'Revenue',color:'#404935'}, {name:'Ad Spend',color:'#a7ab90'} ] },
     campaignMix: { slices:[ {name:'Sponsored Products',color:'#404935',pct:100,sales:'$18.0k',acos:'34.1%'} ] },
-    // Amazon P&L for the Since-Launch window (Mar–Oct settled; Mar–Jun carried from the prior bake, Jul–Oct
-    // re-pulled this run). Settled captures the Mar–Apr launch months.
+    // Amazon P&L for the Since-Launch window (Mar–Nov settled, every month re-pulled 5 Dec 2026; Mar–Oct still sums
+    // to the prior bake's $29,460 net revenue, so no restatement). Settled captures the Mar–Apr launch months.
     sec: { pnl: {
-      summary: [ {val:'$29,460',lbl:'Net Revenue',color:'brand'}, {val:'$18,056',lbl:'Total Costs',color:'red'}, {val:'$11,404',lbl:'Net Profit',color:'green'} ],
-      margin: { pct:'38.7%', pctColor:'green', note:'Since Launch · Mar–Oct 2026 · financial basis (MerchantSpring, settled) · US channel', rows:[
-        {lbl:'Net Revenue', val:'$29,460'},
-        {lbl:'Advertising', val:'-$5,781', color:'red'},
-        {lbl:'Selling & Shipping Fees', val:'-$4,079', color:'red'},
-        {lbl:'COGS', val:'-$8,160', color:'red'},
-        {lbl:'Other adjustments', val:'-$36', color:'red'},
-        {lbl:'Net Profit', val:'$11,404', color:'green', strong:true}
+      summary: [ {val:'$32,510',lbl:'Net Revenue',color:'brand'}, {val:'$22,387',lbl:'Total Costs',color:'red'}, {val:'$10,123',lbl:'Net Profit',color:'green'} ],
+      margin: { pct:'31.1%', pctColor:'green', note:'Since Launch · Mar–Nov 2026 · financial basis (MerchantSpring, settled) · US channel', rows:[
+        {lbl:'Net Revenue', val:'$32,510'},
+        {lbl:'Advertising', val:'-$7,072', color:'red'},
+        {lbl:'Selling & Shipping Fees', val:'-$4,382', color:'red'},
+        {lbl:'COGS', val:'-$10,893', color:'red'},
+        {lbl:'Other adjustments', val:'-$41', color:'red'},
+        {lbl:'Net Profit', val:'$10,123', color:'green', strong:true}
       ] },
       mkt: [
-        {name:'United States',flag:'us',revenue:'$29,460',adspend:'$5,781',net:'$11,404',netColor:'green',margin:'38.7%',marginCls:'bg'}
+        {name:'United States',flag:'us',revenue:'$32,510',adspend:'$7,072',net:'$10,123',netColor:'green',margin:'31.1%',marginCls:'bg'}
       ],
       statement: {
-        fixedLabel: 'Since Launch · Mar–Oct 2026 · financial basis (MerchantSpring, settled)',
+        fixedLabel: 'Since Launch · Mar–Nov 2026 · financial basis (MerchantSpring, settled)',
         caveat: 'Settled (cash) basis — Amazon settles orders on a ~2-week lag, so the most recent ~2 weeks may be understated until settlement completes.',
         groups:[
           { header:'Income', rows:[
-            {lbl:'Product sales', amount:'$35,394', pct:'120.1%', unit:'$104.71'},
-            {lbl:'Refunds & returns', amount:'-$3,316', pct:'-11.3%', unit:'-$9.81'},
-            {lbl:'Promotions & coupons', amount:'-$1,278', pct:'-4.3%', unit:'-$3.78'},
-            {lbl:'Reimbursements & other income', amount:'$729', pct:'2.5%', unit:'$2.16'},
-            {lbl:'Net revenue', amount:'$29,460', pct:'100.0%', unit:'$87.16', total:true}
+            {lbl:'Product sales', amount:'$38,972', pct:'119.9%', unit:'$99.16'},
+            {lbl:'Refunds & returns', amount:'-$3,733', pct:'-11.5%', unit:'-$9.50'},
+            {lbl:'Promotions & coupons', amount:'-$1,289', pct:'-4.0%', unit:'-$3.28'},
+            {lbl:'Reimbursements & other income', amount:'$835', pct:'2.6%', unit:'$2.12'},
+            {lbl:'Net revenue', amount:'$32,510', pct:'100.0%', unit:'$82.72', total:true}
           ] },
           { header:'Expenses', rows:[
-            {lbl:'Advertising (settlement)', amount:'$5,781', pct:'19.6%', unit:'$17.10'},
-            {lbl:'Selling fees', amount:'$1,942', pct:'6.6%', unit:'$5.75'},
-            {lbl:'Shipping & fulfilment fees', amount:'$2,137', pct:'7.3%', unit:'$6.32'},
-            {lbl:'Cost of goods', amount:'$8,160', pct:'27.7%', unit:'$24.14'},
-            {lbl:'Refund/return handling', amount:'$34', pct:'0.1%', unit:'$0.10'},
-            {lbl:'Total expenses', amount:'$18,056', pct:'61.3%', unit:'$53.42', total:true}
+            {lbl:'Advertising (settlement)', amount:'$7,072', pct:'21.8%', unit:'$17.99'},
+            {lbl:'Selling fees', amount:'$1,998', pct:'6.1%', unit:'$5.08'},
+            {lbl:'Shipping & fulfilment fees', amount:'$2,384', pct:'7.3%', unit:'$6.07'},
+            {lbl:'Cost of goods', amount:'$10,893', pct:'33.5%', unit:'$27.72'},
+            {lbl:'Refund/return handling', amount:'$41', pct:'0.1%', unit:'$0.10'},
+            {lbl:'Total expenses', amount:'$22,387', pct:'68.9%', unit:'$56.96', total:true}
           ] },
           { header:'Profit', rows:[
-            {lbl:'PROFIT', amount:'$11,404', pct:'38.7%', unit:'$33.74', total:true, profit:true},
-            {lbl:'Profit %', amount:'38.7%', accent:'green'}
+            {lbl:'PROFIT', amount:'$10,123', pct:'31.1%', unit:'$25.76', total:true, profit:true},
+            {lbl:'Profit %', amount:'31.1%', accent:'green'}
           ] },
           { header:'Metrics', rows:[
-            {lbl:'TACOS % (console)', amount:'16.9%'},
-            {lbl:'Ad spend (console)', amount:'$6,155'}
+            {lbl:'TACOS % (console)', amount:'17.3%'},
+            {lbl:'Ad spend (console)', amount:'$7,212'}
           ] }
         ]
       }
@@ -202,7 +213,7 @@ window.DASHBOARD_DATA = {
   },
   },
 
-  // ---- Deep-page content (rendered once at boot; October 2026 snapshot) ----
+  // ---- Deep-page content (rendered once at boot; November 2026 snapshot) ----
   sections: {
     overview: {
       // Static fallback — served live by tools/abimax-sheet-proxy.gs (overlay:'sections') when the
@@ -225,16 +236,17 @@ window.DASHBOARD_DATA = {
         {text:'Sponsored Products campaigns active', sub:'Completed · Apr 2026'},
         {text:'Buy Box 99% featured-offer rate', sub:'Completed'}
       ] },
-      // Featured-offer (Buy Box) — Oct 2026 per-listing rates from the trafficAndConversion report (skus view,
-      // by ASIN); channel-level headline 99.6% from getSalesByPeriod (Sep 99.7%).
+      // Featured-offer (Buy Box) — Nov 2026 per-listing rates from the trafficAndConversion report (skus view,
+      // by ASIN, pulled 5 Dec 2026); channel-level headline 98.8% from getSalesByPeriod (Oct 99.6%).
+      // Pack of 2 dipped to 93.0% (Oct 100%) — the only listing below ~99%.
       buyBox: [
-        {label:'Magnostream Single', pct:99.6, valText:'99.6%', color:'green'},
-        {label:'Magnostream Pro', pct:99.7, valText:'99.7%', color:'green'},
-        {label:'Magnostream Pack of 3', pct:100, valText:'100%', color:'green'},
-        {label:'Magnostream Pack of 2', pct:100, valText:'100%', color:'green'}
+        {label:'Magnostream Single', pct:99.3, valText:'99.3%', color:'green'},
+        {label:'Magnostream Pro', pct:100, valText:'100%', color:'green'},
+        {label:'Magnostream Pack of 3', pct:99, valText:'99.0%', color:'green'},
+        {label:'Magnostream Pack of 2', pct:93, valText:'93.0%', color:'amber'}
       ],
-      buyBoxHeadline: { pctTxt:'99.6%', delta:'▼ 0.1pp vs September', deltaCls:'dd' },
-      cvr: { val:'2.6%', note:'October 2026 · 1,626 sessions', sub:'US · session conversion' },
+      buyBoxHeadline: { pctTxt:'98.8%', delta:'▼ 0.8pp vs October', deltaCls:'dd' },
+      cvr: { val:'4.2%', note:'November 2026 · 1,307 sessions', sub:'US · session conversion' },
       // FBA stock warnings = real MerchantSpring product report (qty + days-cover per ASIN, 05 Oct 2026).
       // All 5 live ASINs are under ~150 days cover; Pack of 3 (42d) is the most urgent.
       // ---- Overview cards — baked WEEKLY (config.overviewSource:'notion'; runbook tools/weekly-overview.routine.md) ----
@@ -267,8 +279,8 @@ window.DASHBOARD_DATA = {
       ] }
     },
     // P&L is ACTIVE for Abimax (Executive tier, Sep 2026) — full MerchantSpring financial P&L, built
-    // PER TIMELINE. This top-level sections.pnl is the "Last Month" (October) statement; the 3-month
-    // (Aug–Oct) and Since-Launch (Mar–Oct) statements live on dateRanges['3m'].sec.pnl /
+    // PER TIMELINE. This top-level sections.pnl is the "Last Month" (November) statement; the 3-month
+    // (Sep–Nov) and Since-Launch (Mar–Nov) statements live on dateRanges['3m'].sec.pnl /
     // dateRanges['6m'].sec.pnl. Each carries its own fixedLabel so the page re-renders per period.
     // Basis: getStoreProfitAndLoss, profitabilityView 'settled' (cash basis), includeTax, pulled per
     // month then summed for the multi-month windows (the endpoint is 31-day-capped). SETTLED is used,
@@ -278,93 +290,105 @@ window.DASHBOARD_DATA = {
     // exactly to that month's order-date sales KPI shown elsewhere — expected for a cash-basis P&L.
     // MerchantSpring's own totalRevenue/totalExpenses drive the summary + totals; itemized rows don't
     // always foot to the top-line (a known MerchantSpring gap). "Ad spend (console)" in Metrics is the
-    // order-date figure from the Advertising page, shown for cross-reference. Oct 2026 (settled):
-    // sales $6,035 · refunds -$1,061 · net rev $4,697 · ad(settlement) $1,415 · selling $215 · shipping $374
-    // · COGS $1,806 · handling $8 · net profit $879 (18.7%).
+    // order-date figure from the Advertising page, shown for cross-reference. Nov 2026 (settled):
+    // sales $3,578 · refunds -$417 · net rev $3,050 · ad(settlement) $1,290 · selling $56 · shipping $246
+    // · COGS $1,028 · handling $6 · net profit $423 (13.9%; Oct $879, 18.7%). Settled Nov revenue ($3,050) is well
+    // below order-date Nov sales ($5,285) — settlement lag after a late-month (Black Friday) sales skew; expect
+    // part of it to land in December's settled P&L.
     pnl: {
-      summary: [ {val:'$4,697',lbl:'Net Revenue',color:'brand'}, {val:'$3,819',lbl:'Total Costs',color:'red'}, {val:'$879',lbl:'Net Profit',color:'green'} ],
-      margin: { pct:'18.7%', pctColor:'red', note:'October 2026 (31-day) · financial basis (MerchantSpring, settled) · US channel', rows:[
-        {lbl:'Net Revenue', val:'$4,697'},
-        {lbl:'Advertising', val:'-$1,415', color:'red'},
-        {lbl:'Selling & Shipping Fees', val:'-$589', color:'red'},
-        {lbl:'COGS', val:'-$1,806', color:'red'},
-        {lbl:'Other adjustments', val:'-$8', color:'red'},
-        {lbl:'Net Profit', val:'$879', color:'green', strong:true}
+      summary: [ {val:'$3,050',lbl:'Net Revenue',color:'brand'}, {val:'$2,627',lbl:'Total Costs',color:'red'}, {val:'$423',lbl:'Net Profit',color:'green'} ],
+      margin: { pct:'13.9%', pctColor:'red', note:'November 2026 (30-day) · financial basis (MerchantSpring, settled) · US channel', rows:[
+        {lbl:'Net Revenue', val:'$3,050'},
+        {lbl:'Advertising', val:'-$1,290', color:'red'},
+        {lbl:'Selling & Shipping Fees', val:'-$302', color:'red'},
+        {lbl:'COGS', val:'-$1,028', color:'red'},
+        {lbl:'Other adjustments', val:'-$6', color:'red'},
+        {lbl:'Net Profit', val:'$423', color:'green', strong:true}
       ] },
       mkt: [
-        {name:'United States',flag:'us',revenue:'$4,697',adspend:'$1,415',net:'$879',netColor:'green',margin:'18.7%',marginCls:'br'}
+        {name:'United States',flag:'us',revenue:'$3,050',adspend:'$1,290',net:'$423',netColor:'green',margin:'13.9%',marginCls:'br'}
       ],
       statement: {
-        fixedLabel: 'October 2026 (1–31) · financial basis (MerchantSpring, settled)',
+        fixedLabel: 'November 2026 (1–30) · financial basis (MerchantSpring, settled)',
         caveat: 'Settled (cash) basis — Amazon settles orders on a ~2-week lag, so the most recent ~2 weeks may be understated until settlement completes.',
         groups:[
           { header:'Income', rows:[
-            {lbl:'Product sales', amount:'$6,035', pct:'128.5%', unit:'$143.68'},
-            {lbl:'Refunds & returns', amount:'-$1,061', pct:'-22.6%', unit:'-$25.26'},
-            {lbl:'Promotions & coupons', amount:'-$19', pct:'-0.4%', unit:'-$0.44'},
-            {lbl:'Reimbursements & other income', amount:'$96', pct:'2.0%', unit:'$2.29'},
-            {lbl:'Net revenue', amount:'$4,697', pct:'100.0%', unit:'$111.84', total:true}
+            {lbl:'Product sales', amount:'$3,578', pct:'117.3%', unit:'$65.05'},
+            {lbl:'Refunds & returns', amount:'-$417', pct:'-13.7%', unit:'-$7.58'},
+            {lbl:'Promotions & coupons', amount:'-$10', pct:'-0.3%', unit:'-$0.19'},
+            {lbl:'Reimbursements & other income', amount:'$105', pct:'3.5%', unit:'$1.91'},
+            {lbl:'Net revenue', amount:'$3,050', pct:'100.0%', unit:'$55.45', total:true}
           ] },
           { header:'Expenses', rows:[
-            {lbl:'Advertising (settlement)', amount:'$1,415', pct:'30.1%', unit:'$33.70'},
-            {lbl:'Selling fees', amount:'$215', pct:'4.6%', unit:'$5.11'},
-            {lbl:'Shipping & fulfilment fees', amount:'$374', pct:'8.0%', unit:'$8.90'},
-            {lbl:'Cost of goods', amount:'$1,806', pct:'38.5%', unit:'$43.00'},
-            {lbl:'Refund/return handling', amount:'$8', pct:'0.2%', unit:'$0.20'},
-            {lbl:'Total expenses', amount:'$3,819', pct:'81.3%', unit:'$90.92', total:true}
+            {lbl:'Advertising (settlement)', amount:'$1,290', pct:'42.3%', unit:'$23.46'},
+            {lbl:'Selling fees', amount:'$56', pct:'1.8%', unit:'$1.02'},
+            {lbl:'Shipping & fulfilment fees', amount:'$246', pct:'8.1%', unit:'$4.47'},
+            {lbl:'Cost of goods', amount:'$1,028', pct:'33.7%', unit:'$18.69'},
+            {lbl:'Refund/return handling', amount:'$6', pct:'0.2%', unit:'$0.12'},
+            {lbl:'Total expenses', amount:'$2,627', pct:'86.1%', unit:'$47.76', total:true}
           ] },
           { header:'Profit', rows:[
-            {lbl:'PROFIT', amount:'$879', pct:'18.7%', unit:'$20.92', total:true, profit:true},
-            {lbl:'Profit %', amount:'18.7%', accent:'red'}
+            {lbl:'PROFIT', amount:'$423', pct:'13.9%', unit:'$7.69', total:true, profit:true},
+            {lbl:'Profit %', amount:'13.9%', accent:'red'}
           ] },
           { header:'Metrics', rows:[
-            {lbl:'TACOS % (console)', amount:'27.6%'},
-            {lbl:'Ad spend (console)', amount:'$1,320'}
+            {lbl:'TACOS % (console)', amount:'20.0%'},
+            {lbl:'Ad spend (console)', amount:'$1,058'}
           ] }
         ]
       }
     },
     advertising: {
-      // Real October 2026 ad totals (MerchantSpring channel report, US channel, USD). ACOS/ROAS/TACOS
-      // are the channel-attributed figures (spend $1,320 · ad sales $1,952 → ACOS 67.6% · ROAS 1.48×).
-      // ⚠️ ROAS below Abimax's earlier ~5–7× efficient band for a 4th straight month — see top-of-file note.
+      // November 2026 ad totals — static fallback only: the per-period Ad Metrics tiles come from the daily WAREHOUSE
+      // block (dateRanges[p].sec.advertising.metrics), so these mirror its November figures (spend $1,058 · ad sales
+      // $2,324 → ACOS 45.5% · ROAS 2.20×). MerchantSpring's own channel report (getSalesByPeriod, 5 Dec 2026) reads
+      // spend $1,054.74 · ad sales $2,207.05 · ACOS 47.8% — same direction, small attribution-window difference.
       metrics: [
-        {lbl:'Total Spend',  val:'$1,320', id:'a-spend'},
-        {lbl:'Ad Sales',     val:'$1,952', color:'brand'},
-        {lbl:'ACOS',         val:'67.6%',  color:'red', id:'a-tacos'},
-        {lbl:'ROAS',         val:'1.48×',  color:'red', id:'a-roas'},
-        {lbl:'Impressions',  val:'177.8K'},
-        {lbl:'Avg. CPC',     val:'$1.13'}
+        {lbl:'Total Spend',  val:'$1,058', id:'a-spend'},
+        {lbl:'Ad Sales',     val:'$2,324', color:'brand'},
+        {lbl:'ACOS',         val:'45.5%',  color:'amber', id:'a-tacos'},
+        {lbl:'ROAS',         val:'2.20×',  color:'amber', id:'a-roas'},
+        {lbl:'Impressions',  val:'136.1K'},
+        {lbl:'Avg. CPC',     val:'$1.20'}
       ],
-      // No budget sheet for Abimax yet — a working monthly ad budget is tracked vs the real actual
-      // ($1,000 Jul → $1,200 Aug → $1,400 Sep → $1,600 Oct). Goes live if/when an Apps Script budget proxy is added.
+      // No budget sheet for Abimax yet — the monthly ad budget is the one recorded in Notion (Abimax Client Notes ›
+      // Advertising: "November budget $1,600"), tracked vs the real actual. Goes live if/when an Apps Script budget
+      // proxy is added.
       budgets: {
-        subLabel: 'October 2026 · budget vs actual',
-        headers: ['Monthly Budget','October Actual','Variance','Utilisation'],
+        subLabel: 'November 2026 · budget vs actual',
+        headers: ['Monthly Budget','November Actual','Variance','Utilisation'],
         rows: [
-          {name:'United States', flag:'us', cells:['$1,600','$1,320','▼ $280 under','82%']},
-          {name:'Total', total:true,        cells:['$1,600','$1,320','▼ $280 under','82%']}
+          {name:'United States', flag:'us', cells:['$1,600','$1,058','▼ $542 under','66%']},
+          {name:'Total', total:true,        cells:['$1,600','$1,058','▼ $542 under','66%']}
         ]
       },
-      // Forward ad budget (working plan; no sheet forecast yet). Given the 4-month efficiency decline
-      // (ROAS 1.48×, TACOS 27.6%) the reviewer may want to revisit this progression rather than keep
-      // scaling spend — left mechanical (+$200/month) pending that call.
+      // Forward ad budget. The earlier mechanical +$200/month plan ($1,800 Nov) was not what ran — Notion records a
+      // $1,600 November budget — so Dec/Jan are held at $1,600 [TO CONFIRM — Ryan] rather than projecting increases.
       forecast: [
-        {month:'Nov', budget:'$1,800', pct:100, tacos:'<15%', tacosColor:'amber', roas:'—', opacity:0.7},
-        {month:'Dec', budget:'$2,000', pct:100, tacos:'<15%', tacosColor:'amber', roas:'—', opacity:0.6}
+        {month:'Dec', budget:'$1,600', pct:100, tacos:'<15%', tacosColor:'amber', roas:'—', opacity:0.7},
+        {month:'Jan', budget:'$1,600', pct:100, tacos:'<15%', tacosColor:'amber', roas:'—', opacity:0.6}
       ],
-      // Per-ASIN Sponsored Products campaigns (October 2026). Spend, CPC, sales, ACOS and ROAS are REAL
-      // per-SKU actuals from the MerchantSpring product report (getSalesByProduct), NOT allocated from the
-      // channel total (spend-share allocation would show an identical ACOS on every row and hide that Pro
-      // and Single are inefficient). Σ spend ($1,320) foots to the headline; Σ sales ($732) does NOT foot to
-      // the channel-attributed headline Ad Sales ($1,952) — MerchantSpring's per-product and channel
-      // ad-attribution reports disagree (as in Aug/Sep); headline metrics above remain the
-      // channel-attributed, self-consistent figures per the runbook (getSalesByPeriod).
+      // Campaign lists. Last Month and Last 3 Months (Sep–Nov, inside the Ads API history from 26 Aug 2026) are
+      // real per-campaign rows built daily by the WAREHOUSE block (campaignsByPeriod.may / ['3m']). Since Launch
+      // (Mar–Nov) starts before that history, so this rebake bakes it per ASIN from MerchantSpring getSalesByProduct
+      // (Mar–Nov 2026, pulled 5 Dec 2026): spend, CPC, sales, ACOS and ROAS are REAL per-SKU actuals, not allocated.
+      // Σ spend ($7,210) foots to the headline ($7,212); Σ sales ($11,584) does NOT foot to the channel-attributed
+      // headline Ad Sales ($20,873) — MerchantSpring's per-product and channel ad-attribution reports disagree (as in
+      // every month since Aug); headline metrics remain the channel-attributed figures. Magnostream Pro ads paused
+      // since 29 Oct (Notion Client Notes); the Bundle has never been advertised. The flat `campaigns` list mirrors it.
+      campaignsByPeriod: {
+        '6m': [
+          {name:'US · Magnostream Pack of 1 — SP (per ASIN)',type:'Sponsored Products',spend:'$3,797',sales:'$6,113',acos:'62.1%',acosCls:'br',roas:'1.61×',cpc:'$0.99',status:'Active',statusCls:'bg'},
+          {name:'US · Magnostream Pro — SP (per ASIN)',type:'Sponsored Products',spend:'$2,911',sales:'$4,115',acos:'70.7%',acosCls:'br',roas:'1.41×',cpc:'$1.09',status:'Paused',statusCls:'ba'},
+          {name:'US · Magnostream Pack of 2 — SP (per ASIN)',type:'Sponsored Products',spend:'$267',sales:'$584',acos:'45.7%',acosCls:'ba',roas:'2.19×',cpc:'$1.16',status:'Active',statusCls:'bg'},
+          {name:'US · Magnostream Pack of 3 — SP (per ASIN)',type:'Sponsored Products',spend:'$235',sales:'$772',acos:'30.4%',acosCls:'ba',roas:'3.29×',cpc:'$1.23',status:'Active',statusCls:'bg'}
+        ]
+      },
       campaigns: [
-        {name:'US · Magnostream Single — SP',type:'Sponsored Products',spend:'$642',sales:'$482',acos:'133.2%',acosCls:'br',roas:'0.8×',cpc:'$1.13',status:'Active',statusCls:'bg'},
-        {name:'US · Magnostream Pro — SP',type:'Sponsored Products',spend:'$602',sales:'$250',acos:'240.8%',acosCls:'br',roas:'0.4×',cpc:'$1.13',status:'Active',statusCls:'bg'},
-        {name:'US · Magnostream Pack of 2 — SP',type:'Sponsored Products',spend:'$40',sales:'$0',acos:'—',acosCls:'br',roas:'0.0×',cpc:'$1.22',status:'Active',statusCls:'bg'},
-        {name:'US · Magnostream Pack of 3 — SP',type:'Sponsored Products',spend:'$36',sales:'$0',acos:'—',acosCls:'br',roas:'0.0×',cpc:'$1.15',status:'Active',statusCls:'bg'}
+        {name:'US · Magnostream Pack of 1 — SP (per ASIN)',type:'Sponsored Products',spend:'$3,797',sales:'$6,113',acos:'62.1%',acosCls:'br',roas:'1.61×',cpc:'$0.99',status:'Active',statusCls:'bg'},
+        {name:'US · Magnostream Pro — SP (per ASIN)',type:'Sponsored Products',spend:'$2,911',sales:'$4,115',acos:'70.7%',acosCls:'br',roas:'1.41×',cpc:'$1.09',status:'Paused',statusCls:'ba'},
+        {name:'US · Magnostream Pack of 2 — SP (per ASIN)',type:'Sponsored Products',spend:'$267',sales:'$584',acos:'45.7%',acosCls:'ba',roas:'2.19×',cpc:'$1.16',status:'Active',statusCls:'bg'},
+        {name:'US · Magnostream Pack of 3 — SP (per ASIN)',type:'Sponsored Products',spend:'$235',sales:'$772',acos:'30.4%',acosCls:'ba',roas:'3.29×',cpc:'$1.23',status:'Active',statusCls:'bg'}
       ]
     },
     inventory: {
@@ -376,7 +400,7 @@ window.DASHBOARD_DATA = {
         {bar:'green',lbl:'In Stock',val:'5',dCls:'df',d:'ASINs · 0 OOS',s:'all live ASINs in stock'},
         {bar:'#404935',lbl:'Units on Hand',val:'92',dCls:'dd',d:'FBA total',s:'across 5 SKUs · 128 in Sep'},
         {bar:'red',lbl:'Stock-up Watch',val:'3',dCls:'dd',d:'stock-up soon / now',s:'0 urgent · Pro lowest (49d)'},
-        {bar:'green',lbl:'Buy Box (Oct)',val:'99.6%',dCls:'dd',d:'featured-offer %',s:'vs 99.7% Sep'}
+        {bar:'green',lbl:'Buy Box (Nov)',val:'98.8%',dCls:'dd',d:'featured-offer %',s:'vs 99.6% Oct'}
       ],
       stock: [
         {dot:'da',name:'Magnostream Pro — Heavy-Duty Descaler',note:'B0GGRJKS2D · US · top revenue SKU',units:'13 units',days:'~49 days',unitsColor:'amber'},
@@ -392,81 +416,81 @@ window.DASHBOARD_DATA = {
       ]
     },
     products: {
-      // KPIs + by-market table + groups below are the static (last-month) fallback — same pattern as
-      // Balance 8/NKV/AMACX. kpisByPeriod/tableByPeriod/groupsByPeriod (added 19 Oct 2026) are what
-      // app.js reads first; keep all three periods (may/3m/6m) in step on every rebake.
-      // Per-product session CVR sourced the same way as Balance 8/NKV/AMACX:
-      // generateReport(report_type:'trafficAndConversion', view:'skus') — getSalesByProduct has no
-      // per-SKU session count. Pulled 5 Nov 2026 (unitsPerSession); thresholds ≥10% green, 4–9.99% amber, <4% red.
-      // adSpend/TACOS are getSalesByProduct's own per-SKU fields (bg<20% / ba 20–40% / br>40%, same
-      // bands NKV documents). B0GLPPDS1M (unlaunched variant) excluded throughout, as before.
-      // Group sales use largest-remainder rounding so each period's Σ equals its headline revenue exactly.
-      // October: the Multi-Unit Bundle sold nothing, so it is not listed for the last-month view.
+      // KPIs + by-market table + groups below are the static (last-month) fallback. kpisByPeriod/tableByPeriod/
+      // groupsByPeriod are what app.js reads first — and the daily WAREHOUSE block at the end of this file replaces
+      // their sales/units/ad-spend each day. What this monthly rebake still owns here is per-product session CVR and
+      // OOS rate: the warehouse carries cvr/cvrCls/oosRate/oosCls forward from these rows, matched by ASIN (hence the
+      // asin field on every row, added Nov 2026 — without it the warehouse showed "—" for every product's CVR).
+      // Per-product CVR = units ÷ sessions from generateReport(trafficAndConversion, view:'skus'), pulled 5 Dec 2026
+      // per window (thresholds ≥10% green, 4–9.99% amber, <4% red). OOS rate 0% for every live SKU in every window
+      // (no stock-out recorded; inventory page shows all 5 in stock). B0GLPPDS1M (unlaunched variant) excluded.
+      // Sales/units/adSpend/TACOS here are MerchantSpring getSalesByProduct (5 Dec 2026), largest-remainder rounded so
+      // each period's Σ equals its headline revenue exactly. November: the Multi-Unit Bundle sold nothing (last sale
+      // 20 Sep), so it is not listed for the last-month view.
       kpis: [
-        {bar:'#404935',lbl:'Active SKUs',val:'4',dCls:'dd',d:'sold in Oct',s:'4 of 5 tracked SKUs sold'},
-        {bar:'var(--green)',lbl:'Top Product Rev.',val:'$2,778',dCls:'dd',d:'Magnostream Pro',s:'58% of Oct sales'},
-        {bar:'var(--blue)',lbl:'Orders (Oct)',val:'40',dCls:'dd',d:'▼ 13.0% MoM',s:'46 orders Sep'},
-        {bar:'var(--amber)',lbl:'ASP',val:'$114',dCls:'du',d:'▲ 7.0% MoM',s:'per unit'}
+        {bar:'#404935',lbl:'Active SKUs',val:'4',dCls:'df',d:'sold in Nov',s:'4 of 5 tracked SKUs sold'},
+        {bar:'var(--green)',lbl:'Top Product Rev.',val:'$2,158',dCls:'dd',d:'Magnostream Pro',s:'41% of Nov sales'},
+        {bar:'var(--blue)',lbl:'Orders (Nov)',val:'52',dCls:'du',d:'▲ 30.0% MoM',s:'40 orders Oct'},
+        {bar:'var(--amber)',lbl:'ASP',val:'$96',dCls:'dd',d:'▼ 15.8% MoM',s:'per unit'}
       ],
       kpisByPeriod: {
         may: { all: [
-          {bar:'#404935',lbl:'Active SKUs',val:'4',dCls:'dd',d:'sold in Oct',s:'4 of 5 tracked SKUs sold'},
-          {bar:'var(--green)',lbl:'Top Product Rev.',val:'$2,778',dCls:'dd',d:'Magnostream Pro',s:'58% of Oct sales'},
-          {bar:'var(--blue)',lbl:'Orders (Oct)',val:'40',dCls:'dd',d:'▼ 13.0% MoM',s:'46 orders Sep'},
-          {bar:'var(--amber)',lbl:'ASP',val:'$114',dCls:'du',d:'▲ 7.0% MoM',s:'per unit'}
+          {bar:'#404935',lbl:'Active SKUs',val:'4',dCls:'df',d:'sold in Nov',s:'4 of 5 tracked SKUs sold'},
+          {bar:'var(--green)',lbl:'Top Product Rev.',val:'$2,158',dCls:'dd',d:'Magnostream Pro',s:'41% of Nov sales'},
+          {bar:'var(--blue)',lbl:'Orders (Nov)',val:'52',dCls:'du',d:'▲ 30.0% MoM',s:'40 orders Oct'},
+          {bar:'var(--amber)',lbl:'ASP',val:'$96',dCls:'dd',d:'▼ 15.8% MoM',s:'per unit'}
         ] },
         '3m': { all: [
-          {bar:'#404935',lbl:'Active SKUs',val:'5',dCls:'df',d:'sold in Aug–Oct',s:'all 5 tracked SKUs sold'},
-          {bar:'var(--green)',lbl:'Top Product Rev.',val:'$6,161',dCls:'df',d:'Magnostream Pro',s:'45% of 3-month sales'},
-          {bar:'var(--blue)',lbl:'Orders (3m)',val:'120',dCls:'df',d:'3-month total',s:'Aug 34 · Sep 46 · Oct 40'},
-          {bar:'var(--amber)',lbl:'ASP',val:'$110',dCls:'df',d:'3-month ASP',s:'per unit'}
+          {bar:'#404935',lbl:'Active SKUs',val:'5',dCls:'df',d:'sold in Sep–Nov',s:'all 5 tracked SKUs sold'},
+          {bar:'var(--green)',lbl:'Top Product Rev.',val:'$6,498',dCls:'df',d:'Magnostream Pro',s:'43% of 3-month sales'},
+          {bar:'var(--blue)',lbl:'Orders (3m)',val:'138',dCls:'df',d:'3-month total',s:'Sep 46 · Oct 40 · Nov 52'},
+          {bar:'var(--amber)',lbl:'ASP',val:'$105',dCls:'df',d:'3-month ASP',s:'per unit'}
         ] },
         '6m': { all: [
           {bar:'#404935',lbl:'Active SKUs',val:'5',dCls:'df',d:'sold since launch',s:'all 5 tracked SKUs sold'},
-          {bar:'var(--green)',lbl:'Top Product Rev.',val:'$14,619',dCls:'df',d:'Magnostream Pro',s:'40% of launch-to-date sales'},
-          {bar:'var(--blue)',lbl:'Orders (6m)',val:'318',dCls:'df',d:'launch-to-date',s:'Mar–Oct 2026'},
-          {bar:'var(--amber)',lbl:'ASP',val:'$108',dCls:'df',d:'launch ASP',s:'per unit'}
+          {bar:'var(--green)',lbl:'Top Product Rev.',val:'$16,777',dCls:'df',d:'Magnostream Pro',s:'40% of launch-to-date sales'},
+          {bar:'var(--blue)',lbl:'Orders (6m)',val:'372',dCls:'df',d:'launch-to-date',s:'Mar–Nov 2026'},
+          {bar:'var(--amber)',lbl:'ASP',val:'$106',dCls:'df',d:'launch ASP',s:'per unit'}
         ] }
       },
       table: [
-        {name:'United States',flag:'us',revenue:'$4,785',units:'42',orders:'40',cvr:'2.6%',cvrCls:'br',aov:'$119.63'}
+        {name:'United States',flag:'us',revenue:'$5,285',units:'55',orders:'52',cvr:'4.2%',cvrCls:'ba',aov:'$101.63'}
       ],
-      // Market-level (session) CVR = units ÷ sessions summed across all 5 tracked SKUs from the same
-      // trafficAndConversion pull as the per-product CVR below: may 42/1,625=2.6%, 3m 124/4,822=2.6%,
-      // 6m 338/9,351=3.6%.
+      // Market-level (session) CVR = units ÷ sessions summed across the 5 tracked SKUs from the same
+      // trafficAndConversion pull: may 55/1,305=4.2%, 3m 144/4,608=3.1%, 6m 393/10,656=3.7%.
       tableByPeriod: {
-        may: [ {name:'United States',flag:'us',revenue:'$4,785',units:'42',orders:'40',cvr:'2.6%',cvrCls:'br',aov:'$119.63'} ],
-        '3m': [ {name:'United States',flag:'us',revenue:'$13,582',units:'124',orders:'120',cvr:'2.6%',cvrCls:'br',aov:'$113.18'} ],
-        '6m': [ {name:'United States',flag:'us',revenue:'$36,510',units:'338',orders:'318',cvr:'3.6%',cvrCls:'br',aov:'$114.81'} ]
+        may: [ {name:'United States',flag:'us',revenue:'$5,285',units:'55',orders:'52',cvr:'4.2%',cvrCls:'ba',aov:'$101.63'} ],
+        '3m': [ {name:'United States',flag:'us',revenue:'$15,073',units:'144',orders:'138',cvr:'3.1%',cvrCls:'br',aov:'$109.23'} ],
+        '6m': [ {name:'United States',flag:'us',revenue:'$41,795',units:'393',orders:'372',cvr:'3.7%',cvrCls:'br',aov:'$112.35'} ]
       },
-      // October 2026 sales by product variant (real MerchantSpring product report, US channel). % = share
-      // of October product sales (Σ = $4,785, ties to headline revenue).
+      // November 2026 sales by product (MerchantSpring getSalesByProduct, US channel). % = share of November
+      // product sales (Σ = $5,285, ties to headline revenue).
       groups: [
-        {name:'Magnostream Pro — Heavy-Duty',sales:'$2,778',units:10,pct:'58%',adSpend:'$602',tacos:'21.7%',tacosCls:'ba',cvr:'1.4%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-        {name:'Magnostream Single',sales:'$1,133',units:24,pct:'24%',adSpend:'$642',tacos:'56.7%',tacosCls:'br',cvr:'3.2%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-        {name:'Magnostream Pack of 2',sales:'$553',units:6,pct:'12%',adSpend:'$40',tacos:'7.3%',tacosCls:'bg',cvr:'8.2%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-        {name:'Magnostream Pack of 3',sales:'$321',units:2,pct:'7%',adSpend:'$36',tacos:'11.1%',tacosCls:'bg',cvr:'2.7%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
+        {name:'Magnostream Pro Magnetic Water Softener System',asin:'B0GGRJKS2D',sales:'$2,158',units:9,pct:'41%',adSpend:'$14',tacos:'0.6%',tacosCls:'bg',cvr:'3.9%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
+        {name:'Magnostream Magnetic Water Descaler · Pack of 1',asin:'B0GLT2LYKY',sales:'$1,801',units:33,pct:'34%',adSpend:'$947',tacos:'52.6%',tacosCls:'br',cvr:'3.6%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
+        {name:'Magnostream Magnetic Water Descaler · Pack of 2',asin:'B0GLPQ6YZ4',sales:'$1,042',units:11,pct:'20%',adSpend:'$44',tacos:'4.2%',tacosCls:'bg',cvr:'12.1%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+        {name:'Magnostream Magnetic Water Descaler · Pack of 3',asin:'B0GLPWZCRV',sales:'$284',units:2,pct:'5%',adSpend:'$51',tacos:'17.9%',tacosCls:'bg',cvr:'2.6%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
       ],
       groupsByPeriod: {
         may: { all: [
-          {name:'Magnostream Pro — Heavy-Duty',sales:'$2,778',units:10,pct:'58%',adSpend:'$602',tacos:'21.7%',tacosCls:'ba',cvr:'1.4%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-          {name:'Magnostream Single',sales:'$1,133',units:24,pct:'24%',adSpend:'$642',tacos:'56.7%',tacosCls:'br',cvr:'3.2%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-          {name:'Magnostream Pack of 2',sales:'$553',units:6,pct:'12%',adSpend:'$40',tacos:'7.3%',tacosCls:'bg',cvr:'8.2%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'Magnostream Pack of 3',sales:'$321',units:2,pct:'7%',adSpend:'$36',tacos:'11.1%',tacosCls:'bg',cvr:'2.7%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
+          {name:'Magnostream Pro Magnetic Water Softener System',asin:'B0GGRJKS2D',sales:'$2,158',units:9,pct:'41%',adSpend:'$14',tacos:'0.6%',tacosCls:'bg',cvr:'3.9%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
+          {name:'Magnostream Magnetic Water Descaler · Pack of 1',asin:'B0GLT2LYKY',sales:'$1,801',units:33,pct:'34%',adSpend:'$947',tacos:'52.6%',tacosCls:'br',cvr:'3.6%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
+          {name:'Magnostream Magnetic Water Descaler · Pack of 2',asin:'B0GLPQ6YZ4',sales:'$1,042',units:11,pct:'20%',adSpend:'$44',tacos:'4.2%',tacosCls:'bg',cvr:'12.1%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+          {name:'Magnostream Magnetic Water Descaler · Pack of 3',asin:'B0GLPWZCRV',sales:'$284',units:2,pct:'5%',adSpend:'$51',tacos:'17.9%',tacosCls:'bg',cvr:'2.6%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
         ] },
         '3m': { all: [
-          {name:'Magnostream Pro — Heavy-Duty',sales:'$6,161',units:21,pct:'45%',adSpend:'$1,906',tacos:'30.9%',tacosCls:'ba',cvr:'0.9%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-          {name:'Magnostream Single',sales:'$3,647',units:72,pct:'27%',adSpend:'$1,640',tacos:'45.0%',tacosCls:'br',cvr:'3.6%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-          {name:'Magnostream Pack of 3',sales:'$1,871',units:14,pct:'14%',adSpend:'$123',tacos:'6.6%',tacosCls:'bg',cvr:'6.2%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'Magnostream Pack of 2',sales:'$1,522',units:16,pct:'11%',adSpend:'$148',tacos:'9.7%',tacosCls:'bg',cvr:'6.0%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'Magnostream Multi-Unit Bundle',sales:'$381',units:1,pct:'3%',adSpend:'$0',tacos:'0.0%',tacosCls:'bg',cvr:'2.7%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
+          {name:'Magnostream Pro Magnetic Water Softener System',asin:'B0GGRJKS2D',sales:'$6,498',units:24,pct:'43%',adSpend:'$1,248',tacos:'19.2%',tacosCls:'bg',cvr:'1.4%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
+          {name:'Magnostream Magnetic Water Descaler · Pack of 1',asin:'B0GLT2LYKY',sales:'$4,238',units:83,pct:'28%',adSpend:'$2,180',tacos:'51.4%',tacosCls:'br',cvr:'3.6%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
+          {name:'Magnostream Magnetic Water Descaler · Pack of 2',asin:'B0GLPQ6YZ4',sales:'$2,076',units:22,pct:'14%',adSpend:'$160',tacos:'7.7%',tacosCls:'bg',cvr:'8.1%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'Magnostream Magnetic Water Descaler · Pack of 3',asin:'B0GLPWZCRV',sales:'$1,881',units:14,pct:'12%',adSpend:'$143',tacos:'7.6%',tacosCls:'bg',cvr:'5.8%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'Magnostream Multi-Unit Bundle · Water Descalers',asin:'B0GH7YKPZJ',sales:'$380',units:1,pct:'3%',adSpend:'$0',tacos:'0.0%',tacosCls:'bg',cvr:'3.2%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
         ] },
         '6m': { all: [
-          {name:'Magnostream Pro — Heavy-Duty',sales:'$14,619',units:47,pct:'40%',adSpend:'$2,897',tacos:'19.8%',tacosCls:'bg',cvr:'1.3%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-          {name:'Magnostream Single',sales:'$11,945',units:215,pct:'33%',adSpend:'$2,851',tacos:'23.9%',tacosCls:'ba',cvr:'4.6%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'Magnostream Pack of 3',sales:'$5,055',units:35,pct:'14%',adSpend:'$184',tacos:'3.6%',tacosCls:'bg',cvr:'7.4%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'Magnostream Pack of 2',sales:'$4,092',units:39,pct:'11%',adSpend:'$223',tacos:'5.4%',tacosCls:'bg',cvr:'7.3%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'Magnostream Multi-Unit Bundle',sales:'$799',units:2,pct:'2%',adSpend:'$0',tacos:'0.0%',tacosCls:'bg',cvr:'2.1%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
+          {name:'Magnostream Pro Magnetic Water Softener System',asin:'B0GGRJKS2D',sales:'$16,777',units:56,pct:'40%',adSpend:'$2,911',tacos:'17.3%',tacosCls:'bg',cvr:'1.5%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
+          {name:'Magnostream Magnetic Water Descaler · Pack of 1',asin:'B0GLT2LYKY',sales:'$13,746',units:248,pct:'33%',adSpend:'$3,797',tacos:'27.6%',tacosCls:'ba',cvr:'4.4%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'Magnostream Magnetic Water Descaler · Pack of 3',asin:'B0GLPWZCRV',sales:'$5,339',units:37,pct:'13%',adSpend:'$235',tacos:'4.4%',tacosCls:'bg',cvr:'6.7%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'Magnostream Magnetic Water Descaler · Pack of 2',asin:'B0GLPQ6YZ4',sales:'$5,134',units:50,pct:'12%',adSpend:'$267',tacos:'5.2%',tacosCls:'bg',cvr:'8.0%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'Magnostream Multi-Unit Bundle · Water Descalers',asin:'B0GH7YKPZJ',sales:'$799',units:2,pct:'2%',adSpend:'$0',tacos:'0.0%',tacosCls:'bg',cvr:'2.0%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
         ] }
       }
     }
