@@ -2,32 +2,23 @@
    Static Year-1 forecast (Jun 2026 – May 2027), baked from the founder model. The shell reads
    `sections.founder` to render the four founder pages. Amazon pages show the maintenance stub.
    When live data arrives: UK Amazon actuals (MCP) overlay the monthly P&L + stock; the Google
-   Sheet supplies forecast/budgets; Shopify adds a channel section. Keep this shape stable. */
+   Sheet supplies forecast/budgets; Shopify adds a channel section. Keep this shape stable.
+   Monthly Amazon rebake: November 2026, MerchantSpring pulled 2026-12-05 (P&L, product portfolio, product
+   groups, Buy Box, revTrend). Headline actuals + inventory come from the daily WAREHOUSE block at the end. */
 window.DASHBOARD_DATA = {
 
   // Minimal date-range entry so the shell's switchDateRange paints the topbar + sidebar chips.
   // Founder KPIs are rendered from sections.founder, not from these fields.
   dateRanges: {
-    // Amazon ACTUALS lenses (MerchantSpring pulled 2026-11-05). Sales/units/orders/AOV/ad spend/ad sales
-    // are per-month native-currency sums from getSalesByPeriod's daily interval (same workaround as prior
-    // bakes). October daily sums reconcile to the penny with getSalesByProduct per-SKU totals (UK £1,716.26 /
-    // US $390.25 / UK ad spend £474.34) and with getStoreProfitAndLoss ad spend. October UK daily ad SALES
-    // (£973.00) is £32.99 above the per-SKU sum (£940.01) — account-level attribution, daily basis kept.
-    // 3m = Aug+Sep+Oct reconciled to getSalesByProduct over Aug 1–Oct 31 (UK £4,532.26 / US $1,261.66 /
-    // spend £894.03). 6m = Year-to-date reconciled to getSalesByProduct over Jan 1–Oct 31 (UK £13,594.40 /
-    // US $3,789.30). YTD spend £1,492 is the monthly basis that matches the P&L card and ad chart (this
-    // resolves the old £13 Jan–Aug gap in the headline).
-    // SEPTEMBER RESTATED: MerchantSpring now shows Sep UK sales £1,469.31 (baked last month £1,502.30) — one
-    // £32.99 order has since dropped out of the report; Sep UK units 56 / orders 47 (orders −1 assumed), UK
-    // ad spend £191.43, UK COGS now £522 (was £476 — 6×200ml COGS has been entered). Oct MoM deltas compare
-    // against the restated September. YTD CVR denominators are rebuilt from the stored CVR% (±0.3pt) plus the
-    // exact October page views (UK 927 / US 661).
-    // Oct headline vs Sep: UK sales +16.8%, UK ad spend +146% (£474 vs £191 — Ryan confirmed the Oct ad
-    // ramp is intentional), UK ad sales +109%, TACOS 27.6% (Sep 12.8%), UK orders 79 vs 47 (+68%, ad-driven),
-    // US sales +28.7%. US Oct net margin collapses to ~0% on $119 of refunds in the month (accrual).
-    // Chip totals (mktRows col 6) = per-period ACTUAL sales (UK £, US $). 'all' chip (rev) = UK £ total (US is a
-    // separate currency, not summed). Forecast is NOT here — it lives on the P&L Detail page.
-    // Per-period sec.products overrides the top-level (last-month) Products section.
+    // Amazon ACTUALS lenses. Since 30 Nov 2026 the headline actuals in every period (rev, spend, TACoS, ROAS,
+    // AOV, mktRows, rev/ad/revBreak charts, sec.overviewActuals/products/advertising) are rebuilt DAILY from the
+    // TDS Data Warehouse — see the WAREHOUSE block at the end of this file, which wins over the literals below.
+    // The headline literals below are the last hand-baked fallback (October 2026) and are no longer refreshed.
+    // The monthly rebake (2026-12-05, target November 2026) owns only sec.pnl on 3m/6m here; see sections.pnl.
+    // 3m sec.pnl = Sep+Oct+Nov getStoreProfitAndLoss (accrual, Europe/London) pulled per month 2026-12-05
+    // (Oct unchanged vs last bake; Sep UK £1,406.41 / US $289.33). 6m sec.pnl = the previously baked Jan–Oct
+    // literals + November exact. Units/orders in the P&L metrics rows use the warehouse figures (same basis as
+    // the Products page). Chip totals: UK £ and US $ are never summed.
     may: {
       label: 'Last Month · October 2026', shortLabel: 'October 2026',
       rev: '£1,716', revD: '▲ vs £1,469 Sep', revC: 'du', revS: 'Amazon UK actual',
@@ -84,127 +75,171 @@ window.DASHBOARD_DATA = {
         },
         pnl: {
           margin: {
-        pct: '9.6%', pctColor: 'amber', note: 'Amazon UK · Aug–Oct 2026',
-        rows: [
-          { lbl: 'Gross Revenue', val: '£4,401' },
-          { lbl: 'Selling Fees', val: '−£632', color: 'red' },
-          { lbl: 'Fulfilment', val: '−£934', color: 'red' },
-          { lbl: 'Ad Spend', val: '−£894', color: 'red' },
-          { lbl: 'COGS', val: '−£1,514', color: 'red' },
-          { lbl: 'Net Profit', val: '£424', color: 'green', strong: true }
-        ]
-      },
+            pct: '6.4%',
+            pctColor: 'amber',
+            note: 'Amazon UK · Sep–Nov 2026',
+            rows: [
+              { lbl: 'Gross Revenue', val: '£4,416' },
+              { lbl: 'Selling Fees', val: '−£670', color: 'red' },
+              { lbl: 'Fulfilment', val: '−£1,072', color: 'red' },
+              { lbl: 'Ad Spend', val: '−£909', color: 'red' },
+              { lbl: 'COGS', val: '−£1,482', color: 'red' },
+              { lbl: 'Net Profit', val: '£284', color: 'green', strong: true }
+            ]
+          },
           marginByMarket: {
             uk: {
-        pct: '9.6%', pctColor: 'amber', note: 'Amazon UK · Aug–Oct 2026',
-        rows: [
-          { lbl: 'Gross Revenue', val: '£4,401' },
-          { lbl: 'Selling Fees', val: '−£632', color: 'red' },
-          { lbl: 'Fulfilment', val: '−£934', color: 'red' },
-          { lbl: 'Ad Spend', val: '−£894', color: 'red' },
-          { lbl: 'COGS', val: '−£1,514', color: 'red' },
-          { lbl: 'Net Profit', val: '£424', color: 'green', strong: true }
-        ]
-      },
+              pct: '6.4%',
+              pctColor: 'amber',
+              note: 'Amazon UK · Sep–Nov 2026',
+              rows: [
+                { lbl: 'Gross Revenue', val: '£4,416' },
+                { lbl: 'Selling Fees', val: '−£670', color: 'red' },
+                { lbl: 'Fulfilment', val: '−£1,072', color: 'red' },
+                { lbl: 'Ad Spend', val: '−£909', color: 'red' },
+                { lbl: 'COGS', val: '−£1,482', color: 'red' },
+                { lbl: 'Net Profit', val: '£284', color: 'green', strong: true }
+              ]
+            },
             us: {
-        pct: '16.2%', pctColor: 'amber', note: 'Amazon US · Aug–Oct 2026',
-        rows: [
-          { lbl: 'Gross Revenue', val: '$938' },
-          { lbl: 'Selling Fees', val: '−$221', color: 'red' },
-          { lbl: 'Fulfilment', val: '−$373', color: 'red' },
-          { lbl: 'Ad Spend', val: '$0', color: 'red' },
-          { lbl: 'COGS', val: '−$200', color: 'red' },
-          { lbl: 'Net Profit', val: '$152', color: 'green', strong: true }
-        ]
-      }
+              pct: '15.0%',
+              pctColor: 'amber',
+              note: 'Amazon US · Sep–Nov 2026',
+              rows: [
+                { lbl: 'Gross Revenue', val: '$841' },
+                { lbl: 'Selling Fees', val: '−$194', color: 'red' },
+                { lbl: 'Fulfilment', val: '−$346', color: 'red' },
+                { lbl: 'Ad Spend', val: '$0', color: 'red' },
+                { lbl: 'COGS', val: '−$176', color: 'red' },
+                { lbl: 'Net Profit', val: '$126', color: 'green', strong: true }
+              ]
+            }
           },
           statement: {
-        fixedLabel: 'Amazon UK · Aug–Oct 2026',
-        groups: [
-          { header: 'Income', rows: [
-            { lbl: 'Shipped product sales', amount: '£4,564', pct: '103.7%', unit: '£27.66' },
-            { lbl: 'Promotions', amount: '−£100', pct: '−2.3%', unit: '−£0.60' },
-            { lbl: 'Refunds', amount: '−£168', pct: '−3.8%', unit: '−£1.02' },
-            { lbl: 'Other income', amount: '£105', pct: '2.4%', unit: '£0.64' },
-            { lbl: 'Net revenue', amount: '£4,401', pct: '100.0%', unit: '£26.67', total: true }
-          ] },
-          { header: 'Expenses', rows: [
-            { lbl: 'Advertising', amount: '£894', pct: '20.3%', unit: '£5.42' },
-            { lbl: 'Selling fees', amount: '£632', pct: '14.4%', unit: '£3.83' },
-            { lbl: 'Fulfilment and shipping', amount: '£934', pct: '21.2%', unit: '£5.66' },
-            { lbl: 'Cost of goods', amount: '£1,514', pct: '34.4%', unit: '£9.17' },
-            { lbl: 'Total expenses', amount: '£3,978', pct: '90.4%', unit: '£24.11', total: true }
-          ] },
-          { header: 'Profit', rows: [
-            { lbl: 'PROFIT', amount: '£424', pct: '9.6%', unit: '£2.57', total: true, profit: true },
-            { lbl: 'Profit %', amount: '9.6%', accent: 'amber' }
-          ] },
-          { header: 'Metrics', rows: [
-            { lbl: 'Units sold', amount: '182' },
-            { lbl: 'Orders', amount: '165' }
-          ] }
-        ]
-      },
+            fixedLabel: 'Amazon UK · Sep–Nov 2026',
+            groups: [
+              {
+                header: 'Income',
+                rows: [
+                  { lbl: 'Shipped product sales', amount: '£4,612', pct: '104.4%', unit: '£23.77' },
+                  { lbl: 'Promotions', amount: '−£84', pct: '−1.9%', unit: '−£0.43' },
+                  { lbl: 'Refunds', amount: '−£171', pct: '−3.9%', unit: '−£0.88' },
+                  { lbl: 'Other income', amount: '£56', pct: '1.3%', unit: '£0.29' },
+                  { lbl: 'Other adjustments', amount: '£3', pct: '0.1%', unit: '£0.01' },
+                  { lbl: 'Net revenue', amount: '£4,416', pct: '100.0%', unit: '£22.76', total: true }
+                ]
+              },
+              {
+                header: 'Expenses',
+                rows: [
+                  { lbl: 'Advertising', amount: '£909', pct: '20.6%', unit: '£4.68' },
+                  { lbl: 'Selling fees', amount: '£670', pct: '15.2%', unit: '£3.45' },
+                  { lbl: 'Fulfilment and shipping', amount: '£1,072', pct: '24.3%', unit: '£5.53' },
+                  { lbl: 'Cost of goods', amount: '£1,482', pct: '33.6%', unit: '£7.64' },
+                  { lbl: 'Total expenses', amount: '£4,132', pct: '93.6%', unit: '£21.30', total: true }
+                ]
+              },
+              {
+                header: 'Profit',
+                rows: [
+                  { lbl: 'PROFIT', amount: '£284', pct: '6.4%', unit: '£1.46', total: true, profit: true },
+                  { lbl: 'Profit %', amount: '6.4%', accent: 'amber' }
+                ]
+              },
+              {
+                header: 'Metrics',
+                rows: [
+                  { lbl: 'Units sold', amount: '209' },
+                  { lbl: 'Orders', amount: '194' }
+                ]
+              }
+            ]
+          },
           statementByMarket: {
             uk: {
-        fixedLabel: 'Amazon UK · Aug–Oct 2026',
-        groups: [
-          { header: 'Income', rows: [
-            { lbl: 'Shipped product sales', amount: '£4,564', pct: '103.7%', unit: '£27.66' },
-            { lbl: 'Promotions', amount: '−£100', pct: '−2.3%', unit: '−£0.60' },
-            { lbl: 'Refunds', amount: '−£168', pct: '−3.8%', unit: '−£1.02' },
-            { lbl: 'Other income', amount: '£105', pct: '2.4%', unit: '£0.64' },
-            { lbl: 'Net revenue', amount: '£4,401', pct: '100.0%', unit: '£26.67', total: true }
-          ] },
-          { header: 'Expenses', rows: [
-            { lbl: 'Advertising', amount: '£894', pct: '20.3%', unit: '£5.42' },
-            { lbl: 'Selling fees', amount: '£632', pct: '14.4%', unit: '£3.83' },
-            { lbl: 'Fulfilment and shipping', amount: '£934', pct: '21.2%', unit: '£5.66' },
-            { lbl: 'Cost of goods', amount: '£1,514', pct: '34.4%', unit: '£9.17' },
-            { lbl: 'Total expenses', amount: '£3,978', pct: '90.4%', unit: '£24.11', total: true }
-          ] },
-          { header: 'Profit', rows: [
-            { lbl: 'PROFIT', amount: '£424', pct: '9.6%', unit: '£2.57', total: true, profit: true },
-            { lbl: 'Profit %', amount: '9.6%', accent: 'amber' }
-          ] },
-          { header: 'Metrics', rows: [
-            { lbl: 'Units sold', amount: '182' },
-            { lbl: 'Orders', amount: '165' }
-          ] }
-        ]
-      },
+              fixedLabel: 'Amazon UK · Sep–Nov 2026',
+              groups: [
+                {
+                  header: 'Income',
+                  rows: [
+                    { lbl: 'Shipped product sales', amount: '£4,612', pct: '104.4%', unit: '£23.77' },
+                    { lbl: 'Promotions', amount: '−£84', pct: '−1.9%', unit: '−£0.43' },
+                    { lbl: 'Refunds', amount: '−£171', pct: '−3.9%', unit: '−£0.88' },
+                    { lbl: 'Other income', amount: '£56', pct: '1.3%', unit: '£0.29' },
+                    { lbl: 'Other adjustments', amount: '£3', pct: '0.1%', unit: '£0.01' },
+                    { lbl: 'Net revenue', amount: '£4,416', pct: '100.0%', unit: '£22.76', total: true }
+                  ]
+                },
+                {
+                  header: 'Expenses',
+                  rows: [
+                    { lbl: 'Advertising', amount: '£909', pct: '20.6%', unit: '£4.68' },
+                    { lbl: 'Selling fees', amount: '£670', pct: '15.2%', unit: '£3.45' },
+                    { lbl: 'Fulfilment and shipping', amount: '£1,072', pct: '24.3%', unit: '£5.53' },
+                    { lbl: 'Cost of goods', amount: '£1,482', pct: '33.6%', unit: '£7.64' },
+                    { lbl: 'Total expenses', amount: '£4,132', pct: '93.6%', unit: '£21.30', total: true }
+                  ]
+                },
+                {
+                  header: 'Profit',
+                  rows: [
+                    { lbl: 'PROFIT', amount: '£284', pct: '6.4%', unit: '£1.46', total: true, profit: true },
+                    { lbl: 'Profit %', amount: '6.4%', accent: 'amber' }
+                  ]
+                },
+                {
+                  header: 'Metrics',
+                  rows: [
+                    { lbl: 'Units sold', amount: '209' },
+                    { lbl: 'Orders', amount: '194' }
+                  ]
+                }
+              ]
+            },
             us: {
-        fixedLabel: 'Amazon US · Aug–Oct 2026',
-        groups: [
-          { header: 'Income', rows: [
-            { lbl: 'Shipped product sales', amount: '$1,276', pct: '136.0%', unit: '$18.76' },
-            { lbl: 'Promotions', amount: '−$30', pct: '−3.2%', unit: '−$0.45' },
-            { lbl: 'Refunds', amount: '−$301', pct: '−32.1%', unit: '−$4.43' },
-            { lbl: 'Other income', amount: '$52', pct: '5.5%', unit: '$0.76' },
-            { lbl: 'Other adjustments', amount: '−$58', pct: '−6.2%', unit: '−$0.85' },
-            { lbl: 'Net revenue', amount: '$938', pct: '100.0%', unit: '$13.79', total: true }
-          ] },
-          { header: 'Expenses', rows: [
-            { lbl: 'Advertising', amount: '$0', pct: '0.0%', unit: '$0.00' },
-            { lbl: 'Selling fees', amount: '$221', pct: '23.6%', unit: '$3.25' },
-            { lbl: 'Fulfilment and shipping', amount: '$373', pct: '39.8%', unit: '$5.48' },
-            { lbl: 'Cost of goods', amount: '$200', pct: '21.3%', unit: '$2.94' },
-            { lbl: 'Total expenses', amount: '$786', pct: '83.8%', unit: '$11.56', total: true }
-          ] },
-          { header: 'Profit', rows: [
-            { lbl: 'PROFIT', amount: '$152', pct: '16.2%', unit: '$2.24', total: true, profit: true },
-            { lbl: 'Profit %', amount: '16.2%', accent: 'amber' }
-          ] },
-          { header: 'Metrics', rows: [
-            { lbl: 'Units sold', amount: '72' },
-            { lbl: 'Orders', amount: '68' }
-          ] }
-        ]
-      }
+              fixedLabel: 'Amazon US · Sep–Nov 2026',
+              groups: [
+                {
+                  header: 'Income',
+                  rows: [
+                    { lbl: 'Shipped product sales', amount: '$953', pct: '113.3%', unit: '$14.89' },
+                    { lbl: 'Promotions', amount: '−$27', pct: '−3.2%', unit: '−$0.42' },
+                    { lbl: 'Refunds', amount: '−$139', pct: '−16.5%', unit: '−$2.17' },
+                    { lbl: 'Other income', amount: '$42', pct: '5.1%', unit: '$0.66' },
+                    { lbl: 'Other adjustments', amount: '$12', pct: '1.4%', unit: '$0.18' },
+                    { lbl: 'Net revenue', amount: '$841', pct: '100.0%', unit: '$13.14', total: true }
+                  ]
+                },
+                {
+                  header: 'Expenses',
+                  rows: [
+                    { lbl: 'Advertising', amount: '$0', pct: '0.0%', unit: '$0.00' },
+                    { lbl: 'Selling fees', amount: '$194', pct: '23.0%', unit: '$3.03' },
+                    { lbl: 'Fulfilment and shipping', amount: '$346', pct: '41.1%', unit: '$5.40' },
+                    { lbl: 'Cost of goods', amount: '$176', pct: '20.9%', unit: '$2.74' },
+                    { lbl: 'Total expenses', amount: '$715', pct: '85.0%', unit: '$11.17', total: true }
+                  ]
+                },
+                {
+                  header: 'Profit',
+                  rows: [
+                    { lbl: 'PROFIT', amount: '$126', pct: '15.0%', unit: '$1.97', total: true, profit: true },
+                    { lbl: 'Profit %', amount: '15.0%', accent: 'amber' }
+                  ]
+                },
+                {
+                  header: 'Metrics',
+                  rows: [
+                    { lbl: 'Units sold', amount: '67' },
+                    { lbl: 'Orders', amount: '64' }
+                  ]
+                }
+              ]
+            }
           },
           mkt: [
-            { name: 'Amazon UK', flag: 'gb', revenue: '£4,401', adspend: '£894', net: '£424', netColor: 'green', margin: '9.6%', marginCls: 'ba' },
-            { name: 'Amazon US', flag: 'us', revenue: '$938', adspend: '$0', net: '$152', netColor: 'green', margin: '16.2%', marginCls: 'ba' }
+            { name: 'Amazon UK', flag: 'gb', revenue: '£4,416', adspend: '£909', net: '£284', netColor: 'green', margin: '6.4%', marginCls: 'ba' },
+            { name: 'Amazon US', flag: 'us', revenue: '$841', adspend: '$0', net: '$126', netColor: 'green', margin: '15.0%', marginCls: 'ba' }
           ]
         },
         advertising: {
@@ -260,47 +295,61 @@ window.DASHBOARD_DATA = {
         },
         pnl: {
           margin: {
-        pct: '15.1%', pctColor: 'amber', note: 'Amazon UK · Jan–Oct 2026',
-        rows: [
-          { lbl: 'Gross Revenue', val: '£12,845' },
-          { lbl: 'Selling Fees', val: '−£2,131', color: 'red' },
-          { lbl: 'Fulfilment', val: '−£2,872', color: 'red' },
-          { lbl: 'Ad Spend', val: '−£1,492', color: 'red' },
-          { lbl: 'COGS', val: '−£4,407', color: 'red' },
-          { lbl: 'Net Profit', val: '£1,936', color: 'green', strong: true }
-        ]
-      },
+            pct: '13.9%',
+            pctColor: 'amber',
+            note: 'Amazon UK · Jan–Nov 2026',
+            rows: [
+              { lbl: 'Gross Revenue', val: '£14,181' },
+              { lbl: 'Selling Fees', val: '−£2,349', color: 'red' },
+              { lbl: 'Fulfilment', val: '−£3,229', color: 'red' },
+              { lbl: 'Ad Spend', val: '−£1,735', color: 'red' },
+              { lbl: 'COGS', val: '−£4,886', color: 'red' },
+              { lbl: 'Net Profit', val: '£1,975', color: 'green', strong: true }
+            ]
+          },
           statement: {
-        fixedLabel: 'Amazon UK · Jan–Oct 2026 (all-time)',
-        groups: [
-          { header: 'Income', rows: [
-            { lbl: 'Shipped product sales', amount: '£13,494', pct: '105.1%', unit: '£25.70' },
-            { lbl: 'Promotions', amount: '−£320', pct: '−2.5%', unit: '−£0.61' },
-            { lbl: 'Refunds', amount: '−£227', pct: '−1.8%', unit: '−£0.43' },
-            { lbl: 'Other income', amount: '£253', pct: '2.0%', unit: '£0.48' },
-            { lbl: 'Other adjustments', amount: '−£356', pct: '−2.8%', unit: '−£0.68' },
-            { lbl: 'Net revenue', amount: '£12,845', pct: '100.0%', unit: '£24.47', total: true }
-          ] },
-          { header: 'Expenses', rows: [
-            { lbl: 'Advertising', amount: '£1,492', pct: '11.6%', unit: '£2.84' },
-            { lbl: 'Selling fees', amount: '£2,131', pct: '16.6%', unit: '£4.06' },
-            { lbl: 'Fulfilment and shipping', amount: '£2,872', pct: '22.4%', unit: '£5.47' },
-            { lbl: 'Cost of goods', amount: '£4,407', pct: '34.3%', unit: '£8.40' },
-            { lbl: 'Total expenses', amount: '£10,909', pct: '84.9%', unit: '£20.78', total: true }
-          ] },
-          { header: 'Profit', rows: [
-            { lbl: 'PROFIT', amount: '£1,936', pct: '15.1%', unit: '£3.69', total: true, profit: true },
-            { lbl: 'Profit %', amount: '15.1%', accent: 'amber' }
-          ] },
-          { header: 'Metrics', rows: [
-            { lbl: 'Units sold', amount: '595' },
-            { lbl: 'Orders', amount: '525' }
-          ] }
-        ]
-      },
+            fixedLabel: 'Amazon UK · Jan–Nov 2026 (all-time)',
+            groups: [
+              {
+                header: 'Income',
+                rows: [
+                  { lbl: 'Shipped product sales', amount: '£14,933', pct: '105.3%', unit: '£24.64' },
+                  { lbl: 'Promotions', amount: '−£356', pct: '−2.5%', unit: '−£0.59' },
+                  { lbl: 'Refunds', amount: '−£299', pct: '−2.1%', unit: '−£0.49' },
+                  { lbl: 'Other income', amount: '£257', pct: '1.8%', unit: '£0.42' },
+                  { lbl: 'Other adjustments', amount: '−£355', pct: '−2.5%', unit: '−£0.59' },
+                  { lbl: 'Net revenue', amount: '£14,181', pct: '100.0%', unit: '£23.40', total: true }
+                ]
+              },
+              {
+                header: 'Expenses',
+                rows: [
+                  { lbl: 'Advertising', amount: '£1,735', pct: '12.2%', unit: '£2.86' },
+                  { lbl: 'Selling fees', amount: '£2,349', pct: '16.6%', unit: '£3.88' },
+                  { lbl: 'Fulfilment and shipping', amount: '£3,229', pct: '22.8%', unit: '£5.33' },
+                  { lbl: 'Cost of goods', amount: '£4,886', pct: '34.4%', unit: '£8.06' },
+                  { lbl: 'Total expenses', amount: '£12,206', pct: '86.1%', unit: '£20.14', total: true }
+                ]
+              },
+              {
+                header: 'Profit',
+                rows: [
+                  { lbl: 'PROFIT', amount: '£1,975', pct: '13.9%', unit: '£3.26', total: true, profit: true },
+                  { lbl: 'Profit %', amount: '13.9%', accent: 'amber' }
+                ]
+              },
+              {
+                header: 'Metrics',
+                rows: [
+                  { lbl: 'Units sold', amount: '665' },
+                  { lbl: 'Orders', amount: '606' }
+                ]
+              }
+            ]
+          },
           mkt: [
-            { name: 'Amazon UK', flag: 'gb', revenue: '£12,845', adspend: '£1,492', net: '£1,936', netColor: 'green', margin: '15.1%', marginCls: 'ba' },
-            { name: 'Amazon US', flag: 'us', revenue: '$2,658', adspend: '$0',   net: '$573', netColor: 'green', margin: '21.6%', marginCls: 'bg' }
+            { name: 'Amazon UK', flag: 'gb', revenue: '£14,181', adspend: '£1,735', net: '£1,975', netColor: 'green', margin: '13.9%', marginCls: 'ba' },
+            { name: 'Amazon US', flag: 'us', revenue: '$2,939', adspend: '$0', net: '$603', netColor: 'green', margin: '20.5%', marginCls: 'bg' }
           ]
         },
         advertising: {
@@ -507,124 +556,139 @@ window.DASHBOARD_DATA = {
 
     },
 
-    // ===== AMAZON ANALYTICS — MerchantSpring pulled 2026-11-05 (Harvaza Distribution UK + US) =====
+    // ===== AMAZON ANALYTICS — MerchantSpring pulled 2026-12-05 (target November 2026) (Harvaza Distribution UK + US) =====
     // Top-level (period-independent) sections so the Amazon pages render under the founder 'fy'
     // selector. UK = GBP, US = USD (mixed-currency, shown per-market). TODO: replace with a
     // build-harvaza-data.ps1 baker for repeatable refresh.
     // Founder Overview "Amazon actuals" widgets. kpis + cvr are period-aware (sec.overviewActuals on
-    // 3m/6m); revTrend + buyBox are top-level (don't vary by period). Default here = Last Month (October).
+    // 3m/6m); revTrend + buyBox are top-level (don't vary by period). Default here = Last Month (November;
+    // kpis/cvr copied from the warehouse 'may' build — the warehouse overrides them per period anyway).
     overviewActuals: {
       kpis: [
-            { bar: '#2C3420', lbl: 'UK Sales', val: '£1,716', dCls: 'du', d: '▲ vs £1,469 Sep', s: 'Amazon UK' },
-            { bar: '#1e4fa0', lbl: 'US Sales', val: '$390', dCls: 'du', d: '▲ vs $303 Sep', s: 'Amazon US' },
-            { bar: '#3B6D11', lbl: 'Orders',   val: '102', dCls: 'df', d: 'UK 79 · US 23', s: 'Oct 2026' },
-            { bar: '#C8A84B', lbl: 'Units',    val: '108', dCls: 'df', d: 'UK 83 · US 25', s: 'Oct 2026' }
-          ],
+        { bar: '#2C3420', lbl: 'UK Sales', val: '£1,466', dCls: 'dd', d: '▼ vs £1,716 Oct', s: 'Amazon UK' },
+        { bar: '#1e4fa0', lbl: 'US Sales', val: '$350', dCls: 'dd', d: '▼ vs $390 Oct', s: 'Amazon US' },
+        { bar: '#3B6D11', lbl: 'Orders', val: '94', dCls: 'df', d: 'UK 68 · US 26', s: 'Nov 2026' },
+        { bar: '#C8A84B', lbl: 'Units', val: '96', dCls: 'df', d: 'UK 70 · US 26', s: 'Nov 2026' }
+      ],
       revTrend: {
-        max: 3000, yTicks: ['£3k', '£2.25k', '£1.5k', '£0.75k', '£0'],
-        xLabels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'], xHighlight: '#2C3420',
-        series: [{ values: [2911, 836, 624, 1347, 1469, 1716], color: '#2C3420', area: true, main: true }],
-        legend: [{ name: 'Amazon UK revenue (ordered)', color: '#2C3420' }]
+        max: 3000,
+        yTicks: ['£3k', '£2.25k', '£1.5k', '£0.75k', '£0'],
+        xLabels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+        xHighlight: '#2C3420',
+        series: [
+          { values: [836, 624, 1347, 1469, 1716, 1466], color: '#2C3420', area: true, main: true }
+        ],
+        legend: [
+          { name: 'Amazon UK revenue (ordered)', color: '#2C3420' }
+        ]
       },
-      // Buy Box = page-view-weighted daily buyboxWinPercentage for October (getSalesByPeriod daily sums).
+      // revTrend = UK ordered revenue Jun–Nov (warehouse monthly figures; Nov £1,466 = getSalesByProduct per-SKU
+      // sum £1,465.76). Buy Box = page-view-weighted buyboxWinPercentage for November: UK daily (790 page views,
+      // 97.9%, Oct 96.5%); US weekly buckets 1–28 Nov (595 page views, 70.3%, Oct 79.8% — weak 15–21 Nov week at 48%).
       buyBox: [
-        { label: 'Amazon UK', flag: 'gb', pct: 97,  valText: '96.5%',  color: 'green' },
-        { label: 'Amazon US', flag: 'us', pct: 80, valText: '79.8%', color: 'amber' }
+        { label: 'Amazon UK', flag: 'gb', pct: 98, valText: '97.9%', color: 'green' },
+        { label: 'Amazon US', flag: 'us', pct: 70, valText: '70.3%', color: 'amber' }
       ],
       cvr: [
-            { label: 'Amazon UK', flag: 'gb', pct: 9, valText: '9.0%', color: 'green' },
-            { label: 'Amazon US', flag: 'us', pct: 4, valText: '3.8%', color: 'amber' }
-          ]
+        { label: 'Amazon UK', flag: 'gb', pct: 11, valText: '10.6%', color: 'green' },
+        { label: 'Amazon US', flag: 'us', pct: 5, valText: '5.0%', color: 'amber' }
+      ]
     },
 
-    // Default = Last Month (October 2026). 3m/6m override via dateRanges[p].sec.products.
+    // Default = Last Month (November 2026, copied from the warehouse build). 3m/6m override via dateRanges[p].sec.products.
     products: {
       kpis: [
-            { bar: '#2C3420', lbl: 'UK Sales', val: '£1,716', dCls: 'du', d: '▲ vs £1,469 Sep', s: 'Oct 2026' },
-            { bar: '#3B6D11', lbl: 'Orders',   val: '102', dCls: 'df', d: 'UK 79 · US 23', s: 'Oct 2026' },
-            { bar: '#1e4fa0', lbl: 'Units',    val: '108', dCls: 'df', d: 'UK 83 · US 25', s: 'Oct 2026' },
-            { bar: '#C8A84B', lbl: 'AOV (UK)', val: '£21.73', dCls: 'dd', d: '▼ vs £31.26 Sep', s: 'US $16.97' }
-          ],
+        { bar: '#2C3420', lbl: 'UK Sales', val: '£1,466', dCls: 'dd', d: '▼ vs £1,716 Oct', s: 'Nov 2026' },
+        { bar: '#3B6D11', lbl: 'Orders', val: '94', dCls: 'df', d: 'UK 68 · US 26', s: 'Nov 2026' },
+        { bar: '#1e4fa0', lbl: 'Units', val: '96', dCls: 'df', d: 'UK 70 · US 26', s: 'Nov 2026' },
+        { bar: '#C8A84B', lbl: 'AOV (UK)', val: '£21.56', dCls: 'dd', d: '▼ vs £21.73 Oct', s: 'US $13.47' }
+      ],
       table: [
-            { flag: 'gb', name: 'Amazon UK', revenue: '£1,716', units: '83', orders: '79', cvr: '9.0%', cvrCls: 'bg', aov: '£21.73' },
-            { flag: 'us', name: 'Amazon US', revenue: '$390', units: '25', orders: '23', cvr: '3.8%', cvrCls: 'br', aov: '$16.97' }
-          ],
+        { flag: 'gb', name: 'Amazon UK', revenue: '£1,466', units: '70', orders: '68', cvr: '10.6%', cvrCls: 'bg', aov: '£21.56' },
+        { flag: 'us', name: 'Amazon US', revenue: '$350', units: '26', orders: '26', cvr: '5.0%', cvrCls: 'ba', aov: '$13.47' }
+      ],
       // Sales by Product (per-ASIN, replaces the low-value 2-row "Performance by Market" table — see
-      // config.hideProductsMarketTable). getSalesByProduct per channel per window, keyed like AMACX's
-      // groupsByPeriod (period → market). US has no ad account (README) so adSpend/tacos/cvr are '—'/'n/a'
-      // there, not 0 — a true $0 would claim a measured-good TACOS that was never measured. All three
-      // windows re-pulled 2026-11-05 and reconcile to the headline: may UK £1,716.26 / US $390.25, 3m UK
-      // £4,532.26 / US $1,261.66, 6m UK £13,594.40 / US $3,789.30. UK "6×200ml" folds the live
-      // HBPACK-6x200 + HBPACK-6x200-FBM SKUs (same ASIN B0D29PL6NJ) with — in the 6m window — the legacy
-      // HBPACK-6x200-MB SKU (£3,321 / 241u Jan–Jun, quantity 0 since 2026-09-21; the ASIN itself is still
-      // served by the new SKUs). CVR = Σ ad conversions ÷ Σ ad clicks per group. TACOS badge: ≤20% bg,
-      // ≤35% ba, else br. Zero-sale SKUs omitted. 6×200ml Oct TACOS 50.5% / ACOS 72% on the 6-pack is the
-      // drag on the ad ramp.
+      // config.hideProductsMarketTable). getSalesByProduct (includeNoInventory) per channel per window, keyed
+      // like AMACX's groupsByPeriod (period → market). US has no ad account (README) so adSpend/tacos/cvr are
+      // '—'/'n/a' there, not 0. Re-pulled 2026-12-05 (may = Nov, 3m = Sep–Nov, 6m = Jan–Nov); UK reconciles to
+      // the warehouse headline to the penny: may £1,465.76 / 3m £4,651.33 / 6m £15,060.16. US per-SKU sums run
+      // ~$24 under the warehouse headline in every window (may $326.10 vs $350, 3m $1,019.50 vs $1,043,
+      // 6m $4,115.40 vs $4,139) — same gap each time, a tax/basis difference, not a missing SKU. UK "6×200ml"
+      // folds HBPACK-6x200 + HBPACK-6x200-FBM (zero stock since 9 Nov, no sales since 2 Oct) + legacy
+      // HBPACK-6x200-MB (6m only) — all ASIN B0D29PL6NJ. New row: 6×750ml (FBM) £49 / 2u in Nov (first sales;
+      // no ads on it, so TACOS 0% and CVR n/a). CVR = Σ ad conversions ÷ Σ ad clicks. TACOS badge: ≤20% bg,
+      // ≤35% ba, else br. 6×200ml Nov TACOS 30.6% (Oct 50.5%) after the ad pull-back.
       groupsByPeriod: {
         '3m': {
           uk: [
-            { name: 'Bervera 24×200ml (FBA)', sales: '£3,471', units: '110', pct: '77%', adSpend: '£391', tacos: '11.3%', tacosCls: 'bg', cvr: '7.4%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 6×200ml', sales: '£1,004', units: '70', pct: '22%', adSpend: '£499', tacos: '49.7%', tacosCls: 'br', cvr: '10.3%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 24×200ml (FBM)', sales: '£57', units: '2', pct: '1%', adSpend: '£4', tacos: '7.3%', tacosCls: 'bg', cvr: '0.0%', cvrCls: 'br', oosRate: '0%', oosCls: 'bg' }
+            { name: 'Bervera 24×200ml (FBA)', sales: '£3,112', units: '101', pct: '67%', adSpend: '£271', tacos: '8.7%', tacosCls: 'bg', cvr: '8.6%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×200ml', sales: '£1,427', units: '104', pct: '31%', adSpend: '£628', tacos: '44.0%', tacosCls: 'br', cvr: '9.1%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 24×200ml (FBM)', sales: '£63', units: '2', pct: '1%', adSpend: '£9', tacos: '15.0%', tacosCls: 'bg', cvr: '8.3%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×750ml (FBM)', sales: '£49', units: '2', pct: '1%', adSpend: '£0', tacos: '0.0%', tacosCls: 'bg', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
           ],
           us: [
-            { name: 'Hydrte 11.8oz — Nero', sales: '$341', units: '20', pct: '27%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Champagne', sales: '$333', units: '22', pct: '26%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 18oz — Nero', sales: '$306', units: '16', pct: '24%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 18oz — Slate', sales: '$282', units: '14', pct: '22%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
+            { name: 'Hydrte 18oz — Slate', sales: '$328', units: '19', pct: '32%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 18oz — Nero', sales: '$264', units: '16', pct: '26%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Champagne', sales: '$226', units: '17', pct: '22%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Nero', sales: '$202', units: '13', pct: '20%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
           ],
           all: [
-            { name: 'Bervera 24×200ml (FBA)', sales: '£3,471', units: '110', pct: '77%', adSpend: '£391', tacos: '11.3%', tacosCls: 'bg', cvr: '7.4%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 6×200ml', sales: '£1,004', units: '70', pct: '22%', adSpend: '£499', tacos: '49.7%', tacosCls: 'br', cvr: '10.3%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 24×200ml (FBM)', sales: '£57', units: '2', pct: '1%', adSpend: '£4', tacos: '7.3%', tacosCls: 'bg', cvr: '0.0%', cvrCls: 'br', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Nero', sales: '$341', units: '20', pct: '27%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Champagne', sales: '$333', units: '22', pct: '26%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 18oz — Nero', sales: '$306', units: '16', pct: '24%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 18oz — Slate', sales: '$282', units: '14', pct: '22%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
+            { name: 'Bervera 24×200ml (FBA)', sales: '£3,112', units: '101', pct: '67%', adSpend: '£271', tacos: '8.7%', tacosCls: 'bg', cvr: '8.6%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×200ml', sales: '£1,427', units: '104', pct: '31%', adSpend: '£628', tacos: '44.0%', tacosCls: 'br', cvr: '9.1%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 24×200ml (FBM)', sales: '£63', units: '2', pct: '1%', adSpend: '£9', tacos: '15.0%', tacosCls: 'bg', cvr: '8.3%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×750ml (FBM)', sales: '£49', units: '2', pct: '1%', adSpend: '£0', tacos: '0.0%', tacosCls: 'bg', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 18oz — Slate', sales: '$328', units: '19', pct: '32%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 18oz — Nero', sales: '$264', units: '16', pct: '26%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Champagne', sales: '$226', units: '17', pct: '22%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Nero', sales: '$202', units: '13', pct: '20%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
           ]
         },
-        'may': {
+        may: {
           uk: [
-            { name: 'Bervera 24×200ml (FBA)', sales: '£932', units: '29', pct: '54%', adSpend: '£90', tacos: '9.6%', tacosCls: 'bg', cvr: '12.1%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 6×200ml', sales: '£754', units: '53', pct: '44%', adSpend: '£381', tacos: '50.5%', tacosCls: 'br', cvr: '10.0%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 24×200ml (FBM)', sales: '£30', units: '1', pct: '2%', adSpend: '£4', tacos: '13.9%', tacosCls: 'bg', cvr: '0.0%', cvrCls: 'br', oosRate: '0%', oosCls: 'bg' }
+            { name: 'Bervera 24×200ml (FBA)', sales: '£960', units: '33', pct: '66%', adSpend: '£109', tacos: '11.3%', tacosCls: 'bg', cvr: '7.6%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×200ml', sales: '£423', units: '34', pct: '29%', adSpend: '£129', tacos: '30.6%', tacosCls: 'ba', cvr: '6.5%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×750ml (FBM)', sales: '£49', units: '2', pct: '3%', adSpend: '£0', tacos: '0.0%', tacosCls: 'bg', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 24×200ml (FBM)', sales: '£33', units: '1', pct: '2%', adSpend: '£5', tacos: '16.0%', tacosCls: 'bg', cvr: '14.3%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' }
           ],
           us: [
-            { name: 'Hydrte 18oz — Nero', sales: '$121', units: '7', pct: '31%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 18oz — Slate', sales: '$115', units: '6', pct: '30%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Champagne', sales: '$102', units: '8', pct: '26%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Nero', sales: '$52', units: '4', pct: '13%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
+            { name: 'Hydrte 18oz — Slate', sales: '$125', units: '9', pct: '38%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 18oz — Nero', sales: '$99', units: '7', pct: '30%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Champagne', sales: '$77', units: '6', pct: '24%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Nero', sales: '$25', units: '2', pct: '8%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
           ],
           all: [
-            { name: 'Bervera 24×200ml (FBA)', sales: '£932', units: '29', pct: '54%', adSpend: '£90', tacos: '9.6%', tacosCls: 'bg', cvr: '12.1%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 6×200ml', sales: '£754', units: '53', pct: '44%', adSpend: '£381', tacos: '50.5%', tacosCls: 'br', cvr: '10.0%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 24×200ml (FBM)', sales: '£30', units: '1', pct: '2%', adSpend: '£4', tacos: '13.9%', tacosCls: 'bg', cvr: '0.0%', cvrCls: 'br', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 18oz — Nero', sales: '$121', units: '7', pct: '31%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 18oz — Slate', sales: '$115', units: '6', pct: '30%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Champagne', sales: '$102', units: '8', pct: '26%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Nero', sales: '$52', units: '4', pct: '13%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
+            { name: 'Bervera 24×200ml (FBA)', sales: '£960', units: '33', pct: '66%', adSpend: '£109', tacos: '11.3%', tacosCls: 'bg', cvr: '7.6%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×200ml', sales: '£423', units: '34', pct: '29%', adSpend: '£129', tacos: '30.6%', tacosCls: 'ba', cvr: '6.5%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×750ml (FBM)', sales: '£49', units: '2', pct: '3%', adSpend: '£0', tacos: '0.0%', tacosCls: 'bg', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 24×200ml (FBM)', sales: '£33', units: '1', pct: '2%', adSpend: '£5', tacos: '16.0%', tacosCls: 'bg', cvr: '14.3%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 18oz — Slate', sales: '$125', units: '9', pct: '38%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 18oz — Nero', sales: '$99', units: '7', pct: '30%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Champagne', sales: '$77', units: '6', pct: '24%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Nero', sales: '$25', units: '2', pct: '8%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
           ]
         },
         '6m': {
           uk: [
-            { name: 'Bervera 24×200ml (FBA)', sales: '£8,853', units: '272', pct: '65%', adSpend: '£603', tacos: '6.8%', tacosCls: 'bg', cvr: '7.6%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 6×200ml', sales: '£4,325', units: '311', pct: '32%', adSpend: '£847', tacos: '19.6%', tacosCls: 'bg', cvr: '9.6%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 24×200ml (FBM)', sales: '£417', units: '12', pct: '3%', adSpend: '£41', tacos: '9.9%', tacosCls: 'bg', cvr: '3.0%', cvrCls: 'br', oosRate: '0%', oosCls: 'bg' }
+            { name: 'Bervera 24×200ml (FBA)', sales: '£9,813', units: '305', pct: '65%', adSpend: '£711', tacos: '7.2%', tacosCls: 'bg', cvr: '7.6%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×200ml', sales: '£4,748', units: '345', pct: '32%', adSpend: '£977', tacos: '20.6%', tacosCls: 'ba', cvr: '9.0%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 24×200ml (FBM)', sales: '£450', units: '13', pct: '3%', adSpend: '£47', tacos: '10.4%', tacosCls: 'bg', cvr: '5.0%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×750ml (FBM)', sales: '£49', units: '2', pct: '0%', adSpend: '£0', tacos: '0.0%', tacosCls: 'bg', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
           ],
           us: [
-            { name: 'Hydrte 18oz — Nero', sales: '$1,335', units: '66', pct: '35%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Nero', sales: '$1,100', units: '63', pct: '29%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 18oz — Slate', sales: '$909', units: '44', pct: '24%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Champagne', sales: '$446', units: '29', pct: '12%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
+            { name: 'Hydrte 18oz — Nero', sales: '$1,433', units: '73', pct: '35%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Nero', sales: '$1,125', units: '65', pct: '27%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 18oz — Slate', sales: '$1,034', units: '53', pct: '25%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Champagne', sales: '$523', units: '35', pct: '13%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
           ],
           all: [
-            { name: 'Bervera 24×200ml (FBA)', sales: '£8,853', units: '272', pct: '65%', adSpend: '£603', tacos: '6.8%', tacosCls: 'bg', cvr: '7.6%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 6×200ml', sales: '£4,325', units: '311', pct: '32%', adSpend: '£847', tacos: '19.6%', tacosCls: 'bg', cvr: '9.6%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Bervera 24×200ml (FBM)', sales: '£417', units: '12', pct: '3%', adSpend: '£41', tacos: '9.9%', tacosCls: 'bg', cvr: '3.0%', cvrCls: 'br', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 18oz — Nero', sales: '$1,335', units: '66', pct: '35%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Nero', sales: '$1,100', units: '63', pct: '29%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 18oz — Slate', sales: '$909', units: '44', pct: '24%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Champagne', sales: '$446', units: '29', pct: '12%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
+            { name: 'Bervera 24×200ml (FBA)', sales: '£9,813', units: '305', pct: '65%', adSpend: '£711', tacos: '7.2%', tacosCls: 'bg', cvr: '7.6%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×200ml', sales: '£4,748', units: '345', pct: '32%', adSpend: '£977', tacos: '20.6%', tacosCls: 'ba', cvr: '9.0%', cvrCls: 'bg', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 24×200ml (FBM)', sales: '£450', units: '13', pct: '3%', adSpend: '£47', tacos: '10.4%', tacosCls: 'bg', cvr: '5.0%', cvrCls: 'ba', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Bervera 6×750ml (FBM)', sales: '£49', units: '2', pct: '0%', adSpend: '£0', tacos: '0.0%', tacosCls: 'bg', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 18oz — Nero', sales: '$1,433', units: '73', pct: '35%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Nero', sales: '$1,125', units: '65', pct: '27%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 18oz — Slate', sales: '$1,034', units: '53', pct: '25%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' },
+            { name: 'Hydrte 11.8oz — Champagne', sales: '$523', units: '35', pct: '13%', adSpend: '$0', tacos: '—', tacosCls: 'bb', cvr: 'n/a', cvrCls: 'bb', oosRate: '0%', oosCls: 'bg' }
           ]
         }
       }
@@ -661,191 +725,244 @@ window.DASHBOARD_DATA = {
       ]
     },
 
-    // Amazon P&L — accrual basis (getStoreProfitAndLoss, profitabilityView:'accrual'). Renders on the 'pnl'
-    // page ("Amazon P&L"). UK = £ base; US shown $ in the per-market table. This card's own "Advertising"
-    // line is the P&L tool's own figure — a different lens from the Advertising-page spend
-    // (dateRanges/sections.advertising); the two are not meant to reconcile (same convention as ordered vs
-    // net P&L revenue elsewhere in this file). UK Oct: ad spend £474.34 matches the daily-sum spend exactly.
-    // "Other income" on UK Oct/3m/6m and "Other adjustments" rows are reconciling lines so the income block
-    // foots to the tool's totalRevenue (the tool's own income lines don't sum to it; US Oct gap −$18). 6m UK
-    // "Other adjustments" carries the pre-existing YTD gap (~−£356) that earlier bakes left unlabelled.
+    // Amazon P&L — accrual basis (getStoreProfitAndLoss, profitabilityView:'accrual', Europe/London), pulled
+    // 2026-12-05 for November 2026. UK = £ base; US shown $ in the per-market table. The P&L "Advertising"
+    // line is the P&L tool's own figure (UK Nov £243.21 = warehouse ad spend). Income block: Shipped = sales
+    // net of sales tax; Other income = shipping income + reimbursements; "Other adjustments" = any residual so
+    // the block foots to the tool's totalRevenue. Refund-commission overheads are folded into Selling fees.
+    // UK Nov: net revenue £1,336.44, net profit £39.46 (3.0%) vs Oct £134.61 (8.0%) — revenue −20% (fewer
+    // orders, refunds £72 vs £14, no reimbursements vs £29 in Oct) with fixed-ish costs up: FBA storage £84.80
+    // (Oct £22.63, Q4 storage rates) and a £12 deal fee + £2 deal performance fee. Ad spend halved (£243 vs £474).
     pnl: {
-      // Product portfolio — re-baked 2026-11-05 from getProductProfitAndLoss (accrual, October). Margin =
-      // totalProfit ÷ totalRevenue per SKU. UK 6×200ml is NOW INCLUDED: COGS has been entered in MerchantSpring
-      // (£136 + £20), so its margin reconciles. CAUTION: per-SKU totalProfit figures do not foot to the store
-      // net profit (store UK £134 / 8.0% vs SKU profits summing far higher) — same tool behaviour as prior
-      // bakes. US 18oz-Slate and 11.8oz-Nero are loss-making in Oct on refunds ($79 / $29). Breakeven = |margin| < 5%.
+      // Product portfolio — re-baked 2026-12-05 from getProductProfitAndLoss (accrual, November). Margin =
+      // totalProfit ÷ totalRevenue per SKU. EXCLUDED: HBPACK-6x750-FBM (£50.55 revenue, 65% "margin") — it has
+      // NO COGS entered in MerchantSpring, so its margin is not real [TO CONFIRM: enter 6×750ml COGS].
+      // CAUTION: per-SKU profits do not foot to the store net profit (UK SKUs sum £373 vs store £39) — the
+      // store P&L carries subscription, storage (£85 in Nov) and other unallocated costs. All 7 SKUs profitable
+      // in Nov (US had no refunds this month, vs $119 in Oct). Breakeven = |margin| < 5%.
       portfolio: {
-        total: 7, profitable: 5, breakeven: 0, unprofitable: 2, periodLabel: 'October 2026',
+        total: 7,
+        profitable: 7,
+        breakeven: 0,
+        unprofitable: 0,
+        periodLabel: 'November 2026',
         most: [
-          { name: 'Bervera 24×200ml (UK, FBM)',   profit: '£15',  margin: '50%', marginCls: 'bg' },
-          { name: 'Bervera 6×200ml (UK)',         profit: '£332', margin: '41%', marginCls: 'bg' },
-          { name: 'Bervera 24×200ml (UK, FBA)',   profit: '£309', margin: '35%', marginCls: 'bg' }
+          { name: 'Bervera 6×200ml (UK)', profit: '£129', margin: '31%', marginCls: 'bg' },
+          { name: 'Bervera 24×200ml (UK, FBA)', profit: '£240', margin: '25%', marginCls: 'bg' },
+          { name: 'Hydrte 18oz — Nero (US)', profit: '$17', margin: '20%', marginCls: 'bg' }
         ],
         least: [
-          { name: 'Hydrte 11.8oz — Nero (US)',    profit: '−$12', margin: '−18%', marginCls: 'br', color: 'var(--red)' },
-          { name: 'Hydrte 18oz — Slate (US)',     profit: '−$23', margin: '−17%', marginCls: 'br', color: 'var(--red)' }
+          { name: 'Hydrte 11.8oz — Nero (US)', profit: '$4', margin: '15%', marginCls: 'ba', color: 'var(--amber)' },
+          { name: 'Bervera 24×200ml (UK, FBM)', profit: '£5', margin: '13%', marginCls: 'ba', color: 'var(--amber)' }
         ]
       },
       portfolioByMarket: {
         uk: {
-          total: 3, profitable: 3, breakeven: 0, unprofitable: 0, periodLabel: 'October 2026',
+          total: 3,
+          profitable: 3,
+          breakeven: 0,
+          unprofitable: 0,
+          periodLabel: 'November 2026',
           most: [
-            { name: 'Bervera 24×200ml (FBM)', profit: '£15', margin: '50%', marginCls: 'bg' },
-            { name: 'Bervera 6×200ml', profit: '£332', margin: '41%', marginCls: 'bg' },
-            { name: 'Bervera 24×200ml (FBA)', profit: '£309', margin: '35%', marginCls: 'bg' }
+            { name: 'Bervera 6×200ml', profit: '£129', margin: '31%', marginCls: 'bg' },
+            { name: 'Bervera 24×200ml (FBA)', profit: '£240', margin: '25%', marginCls: 'bg' },
+            { name: 'Bervera 24×200ml (FBM)', profit: '£5', margin: '13%', marginCls: 'ba' }
           ],
           least: [
-            { name: 'Bervera 24×200ml (FBA)', profit: '£309', margin: '35%', marginCls: 'bg' }
+            { name: 'Bervera 24×200ml (FBM)', profit: '£5', margin: '13%', marginCls: 'ba', color: 'var(--amber)' }
           ]
         },
         us: {
-          total: 4, profitable: 2, breakeven: 0, unprofitable: 2, periodLabel: 'October 2026',
+          total: 4,
+          profitable: 4,
+          breakeven: 0,
+          unprofitable: 0,
+          periodLabel: 'November 2026',
           most: [
-            { name: 'Hydrte 18oz — Nero', profit: '$38', margin: '30%', marginCls: 'bg' },
-            { name: 'Hydrte 11.8oz — Champagne', profit: '$14', margin: '11%', marginCls: 'ba' }
+            { name: 'Hydrte 18oz — Nero', profit: '$17', margin: '20%', marginCls: 'bg' },
+            { name: 'Hydrte 18oz — Slate', profit: '$26', margin: '19%', marginCls: 'ba' }
           ],
           least: [
-            { name: 'Hydrte 11.8oz — Nero', profit: '−$12', margin: '−18%', marginCls: 'br', color: 'var(--red)' },
-            { name: 'Hydrte 18oz — Slate', profit: '−$23', margin: '−17%', marginCls: 'br', color: 'var(--red)' }
+            { name: 'Hydrte 11.8oz — Champagne', profit: '$13', margin: '17%', marginCls: 'ba', color: 'var(--amber)' },
+            { name: 'Hydrte 11.8oz — Nero', profit: '$4', margin: '15%', marginCls: 'ba', color: 'var(--amber)' }
           ]
         }
       },
       margin: {
-        pct: '8.0%', pctColor: 'amber', note: 'Amazon UK · October 2026',
+        pct: '3.0%',
+        pctColor: 'red',
+        note: 'Amazon UK · November 2026',
         rows: [
-          { lbl: 'Gross Revenue', val: '£1,673' },
-          { lbl: 'Selling Fees', val: '−£249', color: 'red' },
-          { lbl: 'Fulfilment', val: '−£334', color: 'red' },
-          { lbl: 'Ad Spend', val: '−£474', color: 'red' },
-          { lbl: 'COGS', val: '−£481', color: 'red' },
-          { lbl: 'Net Profit', val: '£134', color: 'green', strong: true }
+          { lbl: 'Gross Revenue', val: '£1,336' },
+          { lbl: 'Selling Fees', val: '−£218', color: 'red' },
+          { lbl: 'Fulfilment', val: '−£357', color: 'red' },
+          { lbl: 'Ad Spend', val: '−£243', color: 'red' },
+          { lbl: 'COGS', val: '−£479', color: 'red' },
+          { lbl: 'Net Profit', val: '£39', color: 'green', strong: true }
         ]
       },
       // marginByMarket/statementByMarket: getStoreProfitAndLoss per channel (accrual, same method as the
-      // blended UK cards above — US net $1 / 0.4% here matches the `mkt` row below to the penny). US has no
-      // ad account, so Ad Spend is a real $0 (measured, not "no data").
+      // blended UK cards above). US Nov net $29.85 / 10.6% on $280.88 net revenue. US has no ad account, so
+      // Ad Spend is a real $0 (measured, not "no data").
       marginByMarket: {
         uk: {
-        pct: '8.0%', pctColor: 'amber', note: 'Amazon UK · October 2026',
-        rows: [
-          { lbl: 'Gross Revenue', val: '£1,673' },
-          { lbl: 'Selling Fees', val: '−£249', color: 'red' },
-          { lbl: 'Fulfilment', val: '−£334', color: 'red' },
-          { lbl: 'Ad Spend', val: '−£474', color: 'red' },
-          { lbl: 'COGS', val: '−£481', color: 'red' },
-          { lbl: 'Net Profit', val: '£134', color: 'green', strong: true }
-        ]
-      },
+          pct: '3.0%',
+          pctColor: 'red',
+          note: 'Amazon UK · November 2026',
+          rows: [
+            { lbl: 'Gross Revenue', val: '£1,336' },
+            { lbl: 'Selling Fees', val: '−£218', color: 'red' },
+            { lbl: 'Fulfilment', val: '−£357', color: 'red' },
+            { lbl: 'Ad Spend', val: '−£243', color: 'red' },
+            { lbl: 'COGS', val: '−£479', color: 'red' },
+            { lbl: 'Net Profit', val: '£39', color: 'green', strong: true }
+          ]
+        },
         us: {
-        pct: '0.4%', pctColor: 'red', note: 'Amazon US · October 2026',
-        rows: [
-          { lbl: 'Gross Revenue', val: '$271' },
-          { lbl: 'Selling Fees', val: '−$68', color: 'red' },
-          { lbl: 'Fulfilment', val: '−$135', color: 'red' },
-          { lbl: 'Ad Spend', val: '$0', color: 'red' },
-          { lbl: 'COGS', val: '−$70', color: 'red' },
-          { lbl: 'Net Profit', val: '$1', color: 'green', strong: true }
-        ]
-      }
+          pct: '10.6%',
+          pctColor: 'amber',
+          note: 'Amazon US · November 2026',
+          rows: [
+            { lbl: 'Gross Revenue', val: '$281' },
+            { lbl: 'Selling Fees', val: '−$67', color: 'red' },
+            { lbl: 'Fulfilment', val: '−$124', color: 'red' },
+            { lbl: 'Ad Spend', val: '$0', color: 'red' },
+            { lbl: 'COGS', val: '−$59', color: 'red' },
+            { lbl: 'Net Profit', val: '$30', color: 'green', strong: true }
+          ]
+        }
       },
       statement: {
-        fixedLabel: 'Amazon UK · October 2026',
+        fixedLabel: 'Amazon UK · November 2026',
         groups: [
-          { header: 'Income', rows: [
-            { lbl: 'Shipped product sales', amount: '£1,666', pct: '99.6%', unit: '£21.09' },
-            { lbl: 'Promotions', amount: '−£27', pct: '−1.6%', unit: '−£0.34' },
-            { lbl: 'Refunds', amount: '−£14', pct: '−0.8%', unit: '−£0.18' },
-            { lbl: 'Other income', amount: '£48', pct: '2.9%', unit: '£0.61' },
-            { lbl: 'Net revenue', amount: '£1,673', pct: '100.0%', unit: '£21.18', total: true }
-          ] },
-          { header: 'Expenses', rows: [
-            { lbl: 'Advertising', amount: '£474', pct: '28.3%', unit: '£6.00' },
-            { lbl: 'Selling fees', amount: '£249', pct: '14.9%', unit: '£3.15' },
-            { lbl: 'Fulfilment and shipping', amount: '£334', pct: '20.0%', unit: '£4.23' },
-            { lbl: 'Cost of goods', amount: '£481', pct: '28.8%', unit: '£6.09' },
-            { lbl: 'Total expenses', amount: '£1,539', pct: '92.0%', unit: '£19.48', total: true }
-          ] },
-          { header: 'Profit', rows: [
-            { lbl: 'PROFIT', amount: '£134', pct: '8.0%', unit: '£1.70', total: true, profit: true },
-            { lbl: 'Profit %', amount: '8.0%', accent: 'amber' }
-          ] },
-          { header: 'Metrics', rows: [
-            { lbl: 'Units sold', amount: '83' },
-            { lbl: 'Orders', amount: '79' }
-          ] }
+          {
+            header: 'Income',
+            rows: [
+              { lbl: 'Shipped product sales', amount: '£1,439', pct: '107.7%', unit: '£21.16' },
+              { lbl: 'Promotions', amount: '−£36', pct: '−2.7%', unit: '−£0.53' },
+              { lbl: 'Refunds', amount: '−£72', pct: '−5.4%', unit: '−£1.05' },
+              { lbl: 'Other income', amount: '£4', pct: '0.3%', unit: '£0.06' },
+              { lbl: 'Other adjustments', amount: '£1', pct: '0.1%', unit: '£0.02' },
+              { lbl: 'Net revenue', amount: '£1,336', pct: '100.0%', unit: '£19.65', total: true }
+            ]
+          },
+          {
+            header: 'Expenses',
+            rows: [
+              { lbl: 'Advertising', amount: '£243', pct: '18.2%', unit: '£3.58' },
+              { lbl: 'Selling fees', amount: '£218', pct: '16.3%', unit: '£3.21' },
+              { lbl: 'Fulfilment and shipping', amount: '£357', pct: '26.7%', unit: '£5.25' },
+              { lbl: 'Cost of goods', amount: '£479', pct: '35.8%', unit: '£7.04' },
+              { lbl: 'Total expenses', amount: '£1,297', pct: '97.0%', unit: '£19.07', total: true }
+            ]
+          },
+          {
+            header: 'Profit',
+            rows: [
+              { lbl: 'PROFIT', amount: '£39', pct: '3.0%', unit: '£0.58', total: true, profit: true },
+              { lbl: 'Profit %', amount: '3.0%', accent: 'red' }
+            ]
+          },
+          {
+            header: 'Metrics',
+            rows: [
+              { lbl: 'Units sold', amount: '70' },
+              { lbl: 'Orders', amount: '68' }
+            ]
+          }
         ]
       },
       statementByMarket: {
         uk: {
-        fixedLabel: 'Amazon UK · October 2026',
-        groups: [
-          { header: 'Income', rows: [
-            { lbl: 'Shipped product sales', amount: '£1,666', pct: '99.6%', unit: '£21.09' },
-            { lbl: 'Promotions', amount: '−£27', pct: '−1.6%', unit: '−£0.34' },
-            { lbl: 'Refunds', amount: '−£14', pct: '−0.8%', unit: '−£0.18' },
-            { lbl: 'Other income', amount: '£48', pct: '2.9%', unit: '£0.61' },
-            { lbl: 'Net revenue', amount: '£1,673', pct: '100.0%', unit: '£21.18', total: true }
-          ] },
-          { header: 'Expenses', rows: [
-            { lbl: 'Advertising', amount: '£474', pct: '28.3%', unit: '£6.00' },
-            { lbl: 'Selling fees', amount: '£249', pct: '14.9%', unit: '£3.15' },
-            { lbl: 'Fulfilment and shipping', amount: '£334', pct: '20.0%', unit: '£4.23' },
-            { lbl: 'Cost of goods', amount: '£481', pct: '28.8%', unit: '£6.09' },
-            { lbl: 'Total expenses', amount: '£1,539', pct: '92.0%', unit: '£19.48', total: true }
-          ] },
-          { header: 'Profit', rows: [
-            { lbl: 'PROFIT', amount: '£134', pct: '8.0%', unit: '£1.70', total: true, profit: true },
-            { lbl: 'Profit %', amount: '8.0%', accent: 'amber' }
-          ] },
-          { header: 'Metrics', rows: [
-            { lbl: 'Units sold', amount: '83' },
-            { lbl: 'Orders', amount: '79' }
-          ] }
-        ]
-      },
+          fixedLabel: 'Amazon UK · November 2026',
+          groups: [
+            {
+              header: 'Income',
+              rows: [
+                { lbl: 'Shipped product sales', amount: '£1,439', pct: '107.7%', unit: '£21.16' },
+                { lbl: 'Promotions', amount: '−£36', pct: '−2.7%', unit: '−£0.53' },
+                { lbl: 'Refunds', amount: '−£72', pct: '−5.4%', unit: '−£1.05' },
+                { lbl: 'Other income', amount: '£4', pct: '0.3%', unit: '£0.06' },
+                { lbl: 'Other adjustments', amount: '£1', pct: '0.1%', unit: '£0.02' },
+                { lbl: 'Net revenue', amount: '£1,336', pct: '100.0%', unit: '£19.65', total: true }
+              ]
+            },
+            {
+              header: 'Expenses',
+              rows: [
+                { lbl: 'Advertising', amount: '£243', pct: '18.2%', unit: '£3.58' },
+                { lbl: 'Selling fees', amount: '£218', pct: '16.3%', unit: '£3.21' },
+                { lbl: 'Fulfilment and shipping', amount: '£357', pct: '26.7%', unit: '£5.25' },
+                { lbl: 'Cost of goods', amount: '£479', pct: '35.8%', unit: '£7.04' },
+                { lbl: 'Total expenses', amount: '£1,297', pct: '97.0%', unit: '£19.07', total: true }
+              ]
+            },
+            {
+              header: 'Profit',
+              rows: [
+                { lbl: 'PROFIT', amount: '£39', pct: '3.0%', unit: '£0.58', total: true, profit: true },
+                { lbl: 'Profit %', amount: '3.0%', accent: 'red' }
+              ]
+            },
+            {
+              header: 'Metrics',
+              rows: [
+                { lbl: 'Units sold', amount: '70' },
+                { lbl: 'Orders', amount: '68' }
+              ]
+            }
+          ]
+        },
         us: {
-        fixedLabel: 'Amazon US · October 2026',
-        groups: [
-          { header: 'Income', rows: [
-            { lbl: 'Shipped product sales', amount: '$395', pct: '146.0%', unit: '$17.17' },
-            { lbl: 'Promotions', amount: '−$5', pct: '−1.7%', unit: '−$0.20' },
-            { lbl: 'Refunds', amount: '−$119', pct: '−43.9%', unit: '−$5.16' },
-            { lbl: 'Other income', amount: '$17', pct: '6.3%', unit: '$0.74' },
-            { lbl: 'Other adjustments', amount: '−$18', pct: '−6.7%', unit: '−$0.79' },
-            { lbl: 'Net revenue', amount: '$271', pct: '100.0%', unit: '$11.76', total: true }
-          ] },
-          { header: 'Expenses', rows: [
-            { lbl: 'Advertising', amount: '$0', pct: '0.0%', unit: '$0.00' },
-            { lbl: 'Selling fees', amount: '$68', pct: '25.1%', unit: '$2.95' },
-            { lbl: 'Fulfilment and shipping', amount: '$135', pct: '49.9%', unit: '$5.86' },
-            { lbl: 'Cost of goods', amount: '$70', pct: '26.0%', unit: '$3.05' },
-            { lbl: 'Total expenses', amount: '$270', pct: '99.6%', unit: '$11.72', total: true }
-          ] },
-          { header: 'Profit', rows: [
-            { lbl: 'PROFIT', amount: '$1', pct: '0.4%', unit: '$0.04', total: true, profit: true },
-            { lbl: 'Profit %', amount: '0.4%', accent: 'red' }
-          ] },
-          { header: 'Metrics', rows: [
-            { lbl: 'Units sold', amount: '25' },
-            { lbl: 'Orders', amount: '23' }
-          ] }
-        ]
-      }
+          fixedLabel: 'Amazon US · November 2026',
+          groups: [
+            {
+              header: 'Income',
+              rows: [
+                { lbl: 'Shipped product sales', amount: '$281', pct: '100.0%', unit: '$10.80' },
+                { lbl: 'Promotions', amount: '−$16', pct: '−5.6%', unit: '−$0.60' },
+                { lbl: 'Refunds', amount: '$0', pct: '0.0%', unit: '$0.00' },
+                { lbl: 'Other income', amount: '$16', pct: '5.6%', unit: '$0.60' },
+                { lbl: 'Net revenue', amount: '$281', pct: '100.0%', unit: '$10.80', total: true }
+              ]
+            },
+            {
+              header: 'Expenses',
+              rows: [
+                { lbl: 'Advertising', amount: '$0', pct: '0.0%', unit: '$0.00' },
+                { lbl: 'Selling fees', amount: '$67', pct: '23.9%', unit: '$2.58' },
+                { lbl: 'Fulfilment and shipping', amount: '$124', pct: '44.3%', unit: '$4.79' },
+                { lbl: 'Cost of goods', amount: '$59', pct: '21.1%', unit: '$2.28' },
+                { lbl: 'Total expenses', amount: '$251', pct: '89.4%', unit: '$9.65', total: true }
+              ]
+            },
+            {
+              header: 'Profit',
+              rows: [
+                { lbl: 'PROFIT', amount: '$30', pct: '10.6%', unit: '$1.15', total: true, profit: true },
+                { lbl: 'Profit %', amount: '10.6%', accent: 'amber' }
+              ]
+            },
+            {
+              header: 'Metrics',
+              rows: [
+                { lbl: 'Units sold', amount: '26' },
+                { lbl: 'Orders', amount: '26' }
+              ]
+            }
+          ]
+        }
       },
       mkt: [
-        { name: 'Amazon UK', flag: 'gb', revenue: '£1,673', adspend: '£474', net: '£134', netColor: 'green', margin: '8.0%', marginCls: 'ba' },
-        { name: 'Amazon US', flag: 'us', revenue: '$271', adspend: '$0', net: '$1', netColor: 'green', margin: '0.4%', marginCls: 'br' }
+        { name: 'Amazon UK', flag: 'gb', revenue: '£1,336', adspend: '£243', net: '£39', netColor: 'green', margin: '3.0%', marginCls: 'br' },
+        { name: 'Amazon US', flag: 'us', revenue: '$281', adspend: '$0', net: '$30', netColor: 'green', margin: '10.6%', marginCls: 'ba' }
       ]
     },
 
     // Advertising — UK ads active continuously since late July (paused May–Jun, active Mar–Apr before that).
-    // October ramp (£474 spend, +146% vs Sep) confirmed intentional. No CPC / campaign-level breakdown:
-    // getAdvertisingByChannels still throws its schema error, and getAdvertisingCampaigns attributed sales
-    // don't reconcile to the account-level daily sums, so the figures are the same reconciled daily-interval
-    // sums as dateRanges above (spend ties to getSalesByProduct per-SKU adSpend £474.34 and the P&L). Oct ad
-    // sales £973.00 daily vs £940.01 per-SKU (£32.99 attribution gap). KPI row + chart come from
-    // dateRanges (above); these cards fill the rest of the page.
+    // November spend £243 (Oct £474, −49%) after the October ramp; ad sales £636, ACOS 38.2%, ROAS 2.62×.
+    // KPI row, metrics and chart come from the daily warehouse build (dateRanges/WAREHOUSE block); the budgets
+    // table and campaign row below use the same warehouse monthly figures (Sep £191 / Oct £474 / Nov £243).
     advertising: {
       metrics: [
             { lbl: 'Total Spend', val: '£474', id: 'a-spend' },
@@ -856,28 +973,28 @@ window.DASHBOARD_DATA = {
             { lbl: 'Avg. CPC',    val: '—' }
           ],
       budgets: {
-        headers: ['Aug', 'Sep', 'Spend Oct', 'Plan'],
-        subLabel: 'Active Oct 2026 · continuing from Jul (paused May–Jun before that)',
+        headers: ['Sep', 'Oct', 'Spend Nov', 'Plan'],
+        subLabel: 'Active Nov 2026 · continuing from Jul (paused May–Jun before that)',
         rows: [
-          { name: 'Amazon UK', flag: 'gb', cells: ['£228', '£191', '£474', 'TBC'] },
+          { name: 'Amazon UK', flag: 'gb', cells: ['£191', '£474', '£243', 'TBC'] },
           { name: 'Amazon US', flag: 'us', cells: ['$0', '$0', '$0', 'TBC'] },
-          { name: 'Total', total: true, cells: ['£228', '£191', '£474', '—'] }
+          { name: 'Total', total: true, cells: ['£191', '£474', '£243', '—'] }
         ]
       },
       forecast: [
-        { month: 'Nov', budget: 'TBC', pct: 3, opacity: 0.5, tacos: '—', tacosColor: 'muted', roas: '—' },
-        { month: 'Dec', budget: 'TBC', pct: 3, opacity: 0.4, tacos: '—', tacosColor: 'muted', roas: '—' }
+        { month: 'Dec', budget: 'TBC', pct: 3, opacity: 0.5, tacos: '—', tacosColor: 'muted', roas: '—' },
+        { month: 'Jan', budget: 'TBC', pct: 3, opacity: 0.4, tacos: '—', tacosColor: 'muted', roas: '—' }
       ],
       campaigns: [
-        { name: 'All active campaigns', type: 'Amazon UK · October 2026', spend: '£474', sales: '£973', acos: '48.8%', acosCls: 'br', roas: '2.05×', cpc: '—', status: 'Active', statusCls: 'bg' }
+        { name: 'All active campaigns', type: 'Amazon UK · November 2026', spend: '£243', sales: '£636', acos: '38.2%', acosCls: 'br', roas: '2.62×', cpc: '—', status: 'Active', statusCls: 'bg' }
       ]
     }
   }
 };
 
-/* PREV-MONTH-START — month-on-month comparison rows for the Products tables (Last Month · September 2026); see tools/bake-prev-month.js */
+/* PREV-MONTH-START — month-on-month comparison rows for the Products tables (Last Month · October 2026); see tools/bake-prev-month.js */
 (function () { var P = window.DASHBOARD_DATA && window.DASHBOARD_DATA.sections && window.DASHBOARD_DATA.sections.products;
-  if (P) P.prevMonth = {"table":[{"flag":"gb","name":"Amazon UK","revenue":"£1,502","units":"57","orders":"48","cvr":"10.8%","cvrCls":"bg","aov":"£31.30"},{"flag":"us","name":"Amazon US","revenue":"$303","units":"16","orders":"15","cvr":"3.5%","cvrCls":"br","aov":"$20.21"}],"groups":{"uk":[{"name":"Bervera 24×200ml (FBA)","sales":"£1,252","units":"40","pct":"83%","adSpend":"£75","tacos":"6.0%","tacosCls":"bg","cvr":"6.3%","cvrCls":"ba","oosRate":"0%","oosCls":"bg"},{"name":"Bervera 6×200ml","sales":"£250","units":"17","pct":"17%","adSpend":"£118","tacos":"47.2%","tacosCls":"br","cvr":"11.3%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"}],"us":[{"name":"Hydrte 11.8oz — Nero","sales":"$126","units":"7","pct":"41%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 18oz — Slate","sales":"$87","units":"4","pct":"29%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 11.8oz — Champagne","sales":"$47","units":"3","pct":"15%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 18oz — Nero","sales":"$44","units":"2","pct":"14%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"}],"all":[{"name":"Bervera 24×200ml (FBA)","sales":"£1,252","units":"40","pct":"83%","adSpend":"£75","tacos":"6.0%","tacosCls":"bg","cvr":"6.3%","cvrCls":"ba","oosRate":"0%","oosCls":"bg"},{"name":"Bervera 6×200ml","sales":"£250","units":"17","pct":"17%","adSpend":"£118","tacos":"47.2%","tacosCls":"br","cvr":"11.3%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 11.8oz — Nero","sales":"$126","units":"7","pct":"41%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 18oz — Slate","sales":"$87","units":"4","pct":"29%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 11.8oz — Champagne","sales":"$47","units":"3","pct":"15%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 18oz — Nero","sales":"$44","units":"2","pct":"14%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"}]}}; })();
+  if (P) P.prevMonth = {"table":[{"flag":"gb","name":"Amazon UK","revenue":"£1,716","units":"83","orders":"79","cvr":"9.0%","cvrCls":"bg","aov":"£21.73"},{"flag":"us","name":"Amazon US","revenue":"$390","units":"25","orders":"23","cvr":"3.8%","cvrCls":"br","aov":"$16.97"}],"groups":{"uk":[{"name":"Bervera 24×200ml (FBA)","sales":"£932","units":"29","pct":"54%","adSpend":"£90","tacos":"9.6%","tacosCls":"bg","cvr":"12.1%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"Bervera 6×200ml","sales":"£754","units":"53","pct":"44%","adSpend":"£381","tacos":"50.5%","tacosCls":"br","cvr":"10.0%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"Bervera 24×200ml (FBM)","sales":"£30","units":"1","pct":"2%","adSpend":"£4","tacos":"13.9%","tacosCls":"bg","cvr":"0.0%","cvrCls":"br","oosRate":"0%","oosCls":"bg"}],"us":[{"name":"Hydrte 18oz — Nero","sales":"$121","units":"7","pct":"31%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 18oz — Slate","sales":"$115","units":"6","pct":"30%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 11.8oz — Champagne","sales":"$102","units":"8","pct":"26%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 11.8oz — Nero","sales":"$52","units":"4","pct":"13%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"}],"all":[{"name":"Bervera 24×200ml (FBA)","sales":"£932","units":"29","pct":"54%","adSpend":"£90","tacos":"9.6%","tacosCls":"bg","cvr":"12.1%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"Bervera 6×200ml","sales":"£754","units":"53","pct":"44%","adSpend":"£381","tacos":"50.5%","tacosCls":"br","cvr":"10.0%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"Bervera 24×200ml (FBM)","sales":"£30","units":"1","pct":"2%","adSpend":"£4","tacos":"13.9%","tacosCls":"bg","cvr":"0.0%","cvrCls":"br","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 18oz — Nero","sales":"$121","units":"7","pct":"31%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 18oz — Slate","sales":"$115","units":"6","pct":"30%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 11.8oz — Champagne","sales":"$102","units":"8","pct":"26%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte 11.8oz — Nero","sales":"$52","units":"4","pct":"13%","adSpend":"$0","tacos":"—","tacosCls":"bb","cvr":"n/a","cvrCls":"bb","oosRate":"0%","oosCls":"bg"}]}}; })();
 /* PREV-MONTH-END */
 
 /* WAREHOUSE-START — numbers from the TDS Data Warehouse, data to 2026-12-02; see tools/warehouse/run.js */

@@ -14,7 +14,7 @@ window.DASHBOARD_CONFIG = {
     // Stock & COGS) — forecastPages scopes the suffix to those; every other page (Overview, Amazon
     // P&L, Inventory, Advertising — all real actuals) shows reportPeriodLabelShort instead. See
     // updateReportPeriodLabel in app.js. Director's Loan dropped from this list — see hiddenPages below.
-    reportPeriodLabel: 'Oct 2026 · Year 1 Forecast',
+    reportPeriodLabel: 'Nov 2026 · Year 1 Forecast',
     reportPeriodLabelShort: 'Numbers updated daily',   // actuals pages: built daily from the TDS Data Warehouse (30 Nov 2026)
     forecastPages: ['founder-pnl', 'founder-stock'],
     logo: 'logo.svg',                             // per-client fallback (unused while logoSrc is set)
