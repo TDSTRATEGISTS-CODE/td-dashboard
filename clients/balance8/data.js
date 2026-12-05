@@ -1,59 +1,50 @@
 /* Balance 8 — client data (window.DASHBOARD_DATA).
-   ACTUALS: MerchantSpring MCP, pulled 05 Nov 2026 (channel 95589144, seller A3NEIOUENQO9V9),
+   ACTUALS: MerchantSpring MCP, pulled 05 Dec 2026 (channel 95589144, seller A3NEIOUENQO9V9),
    Amazon UK, native GBP. Two brands: "BrainMatter" (nootropic capsules — Cognitive + Calm, live
    since Sep 2025) and "WIRED" (sports nutrition — Creatine + 3 Electrolytes flavours + a Discovery
-   Pack — new line, first sale 29 Aug 2026). dataSource.type is 'static' (no project-tracker sheet
-   supplied yet — see config.js).
+   Pack — first sale 29 Aug 2026).
 
-   ✅ Oct 2026 revenue/units CROSS-CHECK: getSalesByPeriod (£1,063.11 / 34 u) AGREES exactly with the
-   summed getSalesByProduct rows (£1,063.11 / 34 u). Also reconciled for the 3m window (Aug–Oct: £3,873.77 /
-   155 u) and the 12m window (Nov 25–Oct 26: £14,419.98 / 440 u) — per-SKU sums = monthly getSalesByPeriod sums.
-   Revenue/units source this bake: getSalesByPeriod, confirmed by getSalesByProduct (third clean cycle in a
-   row — keep cross-checking each cycle). Ad spend/ad sales/sessions/Buy Box come from getSalesByPeriod
-   (monthly buckets need timezone GMT — Europe/London is rejected for interval 'M').
-   (Per-SKU ad spend sums to £598.61 for Oct on a Europe/London-bucketed pull vs channel £588.33 (GMT
-   buckets); over the 3m and 12m windows per-SKU and channel spend agree exactly (£946.64 / £3,724.07). The
-   Oct Advertising table therefore shows the per-SKU rows as pulled plus an "other / unattributed" row for
-   unallocated ad sales only; the headline uses the channel figure.)
+   ⚠️ SCOPE (from 22 Nov 2026): headline KPIs, mktRows, charts, campaign mix, Products sales/units/ad spend/
+   TACoS, prevMonth, the Last-Month / 3-month / MTD campaign lists, Ad Metrics tiles, Overview CVR and the whole
+   Inventory page are rebuilt DAILY by the WAREHOUSE block at the end of this file, which wins over anything
+   above it. The dateRanges headline fields below are the pre-warehouse October fallback and are deliberately
+   not rebuilt monthly (see tools/balance8-monthly-rebake.prompt.md). The Overview health/ads/logistics cards
+   are the weekly Notion routine's (config.overviewSource:'notion'). This November rebake refreshed only what it
+   owns: the Amazon P&L (Nov, Sep–Nov, Dec 25–Nov 26), per-product session CVR/OOS rate (by ASIN), the
+   12-month campaign list, the Buy Box bars/headline and this comment.
 
-   ⚠️ REAL FINDING — Balance 8 had ZERO sales Mar–Jul 2026 (5 months, confirmed via per-SKU pull, not
-   a reporting gap — every SKU shows totalSales:0 / unitsSold:0 in each of those months individually).
-   Cause is not visible in MerchantSpring data. Flagged as a task below; ask the client directly.
+   ✅ Nov 2026 revenue/units CROSS-CHECK: getSalesByPeriod (£2,752.57 / 99 u) AGREES exactly with the summed
+   getSalesByProduct rows (includeTax:true, FBA+FBM: £2,752.57 / 99 u) and with the warehouse (£2,753 / 99 u).
+   Fourth clean cycle in a row. trafficAndConversion per-SKU orderedRevenue also ties exactly for every window
+   (Sep–Nov £5,594.18 / 201 u; Dec 25–Nov 26 £14,713.85 / 477 u = the monthly getSalesByPeriod sum).
 
-   ⚠️ Oct 2026: revenue £1,063 (−40% vs Sep £1,779) while ad spend more than doubled (£261 → £588), so TACOS
-   jumped 14.6% → 55.3% and ROAS fell 1.38× → 0.93×. Cause is identifiable (not a data error): WIRED sales
-   collapsed (£1,344 in Sep → £50 in Oct; Berry Fusion/Melon Ice/Citrus Lime £0) while BrainMatter ads were
-   scaled up (BrainMatter revenue £435 → £1,013 but Calm ACOS 113%, Cognitive 105%).
-
-   October 2026 P&L (getStoreProfitAndLoss, SETTLED basis, includeTax:false): product sales £745, promotions
-   -£59, other income +£22 → net revenue £708 vs £964 of expenses (ad £575 + selling fees £287 + shipping/
-   fulfilment £101) = -£256 net loss (-36.2%). COGS is £0 (not configured in MerchantSpring), so true
-   profitability is lower once product cost is entered. Settled net loss flagged in the run log (#29).
-
-   Monthly actuals used to build every window (GBP; getSalesByPeriod, cross-checked vs per-SKU for Aug/Sep/Oct):
-     Nov 25  £2,458.70 · 62 u · 881 sess · BuyBox 94.3% · spend £692.70 · adSales £1,304.60 · ACOS 53.1% · TACOS 28.2%
+   Monthly actuals (getSalesByPeriod, interval M, GMT buckets — Europe/London is rejected for interval 'M'):
      Dec 25  £3,261.32 · 91 u · 1,105 sess · BuyBox 98.1% · spend £794.45 · adSales £1,486.80 · ACOS 53.4% · TACOS 24.4%
      Jan 26  £4,010.72 · 111 u · 1,543 sess · BuyBox 98.4% · spend £1,103.00 · adSales £2,438.13 · ACOS 45.2% · TACOS 27.5%
      Feb 26  £815.47 · 21 u · 286 sess · BuyBox 97.4% · spend £187.28 · adSales £432.25 · ACOS 43.3% · TACOS 23.0%
-     Mar–Jul 26  £0 every month, all SKUs — confirmed dead period (see finding above)
+     Mar–Jul 26  £0 every month, all SKUs — confirmed dead period (5 months; cause not visible in MerchantSpring)
      Aug 26  £1,032.16 · 53 u · 448 sess · BuyBox 92.0% · spend £97.77 · adSales £71.64 · ACOS 136.5% · TACOS 9.5%
      Sep 26  £1,778.50 · 68 u · 1,340 sess · BuyBox 93.8% · spend £260.54 · adSales £359.31 · ACOS 72.5% · TACOS 14.6%
      Oct 26  £1,063.11 · 34 u · 680 sess · BuyBox 94.7% · spend £588.33 · adSales £549.20 · ACOS 107.1% · TACOS 55.3%
-   (Oct 25 £746.62 / 17 u dropped out of the rolling 12m window this bake.)
-   12m window Nov 25–Oct 26: £14,419.98 · 440 u · spend £3,724.07 · adSales £6,641.93 · 6,283 sessions.
+     Nov 26  £2,752.57 · 99 u · 784 sess · BuyBox 96.4% · spend £616.37 · adSales £309.78 · ACOS 199.0% · TACOS 22.4%
+   (Nov 25 £2,458.70 / 62 u dropped out of the rolling 12m window this bake.)
+
+   Nov 2026 read: revenue ▲159% MoM (£1,063 → £2,753) but £1,679 / 60 u of it is WIRED Electrolytes Melon Ice +
+   Citrus Lime (30 u each, FBA) — Vine units per the 30 Nov Account Health Review, settled with −£1,747 of
+   promotions. Excluding them, revenue was £1,073 / 39 u (flat vs Oct). Ad efficiency worsened: spend £616 for
+   £310 attributed sales (ACOS 199%, ROAS 0.50×); BrainMatter Calm £427 spend → £203 ad sales (ACOS 210%) and
+   Creatine £111 → £60. Berry Fusion: £0 sales again (last sale 17 Sep) on £23 of spend. Buy Box 96.4% (Oct 94.7%).
+   P&L Nov (settled): net rev £802 · expenses £1,178 · profit −£376 (−46.9%; Oct −£256) — third settled loss month.
 
    NOTE: the shared app.js trend-chart axis formatter (moneyK) hardcodes '€' — KPI cards/tables here
    are all in £, but the two trend-chart Y-axes will display '€' until the template adds a currency
    option (same known limitation noted in NKV's/Abimax's data.js).
 
-   No project-tracker Google Sheet has been supplied for Balance 8, so the Overview tasks/flags/
-   completed below are a placeholder scope board built from what MerchantSpring shows (not a real
-   client-side tracker) — replace once tools/balance8-sheet-proxy.gs goes live (see config.js). No ad
-   budget has been set either, so the Advertising budgets/forecast cards are omitted (not fabricated)
-   and the market-spend table shows "No budget set" rather than an invented target. */
+   No ad budget/forecast sheet exists for Balance 8, so the Advertising budgets/forecast cards are omitted (not
+   fabricated) and the market-spend table shows "No budget set" rather than an invented target. */
 window.DASHBOARD_DATA = {
   dateRanges: {
-  // ===== Last Month = October 2026 =====
+  // ===== Last Month — pre-warehouse October 2026 fallback (the WAREHOUSE block overrides it with November) =====
   'may': {
     label: 'October 2026', shortLabel: 'Oct 2026',
     rev: '£1,063', revD: '▼ 40.2% vs Sep', revC: 'dd', revS: 'vs £1,779 Sep · WIRED sales slowed to £50',
@@ -79,7 +70,7 @@ window.DASHBOARD_DATA = {
       legend:[ {name:'Revenue',color:'#404935'}, {name:'Ad Spend',color:'#a7ab90'} ] },
     campaignMix: { slices:[ {name:'Sponsored Products',color:'#404935',pct:100,sales:'£549',acos:'107.1%'} ] },
   },
-  // ===== Last 3 Months = Aug–Oct 2026 =====
+  // ===== Last 3 Months — headline fields are the pre-warehouse Aug–Oct fallback; sec.pnl below is Sep–Nov =====
   '3m': {
     label: 'Aug–Oct 2026', shortLabel: 'Aug–Oct 2026',
     rev: '£3,874', revD: '3-month total', revC: 'df', revS: 'Aug £1,032 · Sep £1,779 · Oct £1,063',
@@ -104,49 +95,49 @@ window.DASHBOARD_DATA = {
       series:[ {color:'#404935',values:[1032,1779,1063],main:true,area:true}, {color:'#a7ab90',values:[98,261,588],dash:true} ],
       legend:[ {name:'Revenue',color:'#404935'}, {name:'Ad Spend',color:'#a7ab90'} ] },
     campaignMix: { slices:[ {name:'Sponsored Products',color:'#404935',pct:100,sales:'£980',acos:'96.6%'} ] },
-    // Amazon P&L for this window (settled, summed per month — see sections.pnl note on basis).
+    // Amazon P&L for this window (Sep+Oct+Nov settled, each pulled 5 Dec 2026 and summed — see sections.pnl note on basis).
     sec: { pnl: {
-      summary: [ {val:'£1,311',lbl:'Net Revenue',color:'brand'}, {val:'£1,828',lbl:'Total Costs',color:'red'}, {val:'-£517',lbl:'Net Profit',color:'red'} ],
-      margin: { pct:'-39.4%', pctColor:'red', note:'Aug–Oct 2026 (3-month) · financial basis (MerchantSpring, settled) · UK channel · COGS not configured', rows:[
-        {lbl:'Net Revenue', val:'£1,311'},
-        {lbl:'Advertising', val:'-£674', color:'red'},
-        {lbl:'Selling & Shipping Fees', val:'-£1,154', color:'red'},
-        {lbl:'COGS (not yet configured)', val:'£0', color:'red'},
-        {lbl:'Net Profit', val:'-£517', color:'red', strong:true}
+      summary: [{val:'£2,041',lbl:'Net Revenue',color:'brand'},{val:'£2,933',lbl:'Total Costs',color:'red'},{val:'-£892',lbl:'Net Profit',color:'red'}],
+      margin: { pct:'-43.7%', pctColor:'red', note:'Sep–Nov 2026 (3-month) · financial basis (MerchantSpring, settled) · UK channel · COGS not configured', rows:[
+        {lbl:'Net Revenue',val:'£2,041'},
+        {lbl:'Advertising',val:'-£1,295',color:'red'},
+        {lbl:'Selling & Shipping Fees',val:'-£1,639',color:'red'},
+        {lbl:'COGS (not yet configured)',val:'£0',color:'red'},
+        {lbl:'Net Profit',val:'-£892',color:'red',strong:true}
       ] },
       mkt: [
-        {name:'United Kingdom',flag:'gb',revenue:'£1,311',adspend:'£674',net:'-£517',netColor:'red',margin:'-39.4%',marginCls:'br'}
+        {name:'United Kingdom',flag:'gb',revenue:'£2,041',adspend:'£1,295',net:'-£892',netColor:'red',margin:'-43.7%',marginCls:'br'}
       ],
       statement: {
-        fixedLabel: 'Aug–Oct 2026 (3-month) · financial basis (MerchantSpring, settled)',
-        caveat: 'Settled (cash) basis — Amazon settles orders on a ~2-week lag and bills ad spend in arrears, so the latest weeks are understated until settlement completes (settled ad spend £674 vs £947 in the ad console). COGS is not configured in MerchantSpring (£0 shown), so real profit is lower once product cost is entered.',
+        fixedLabel: 'Sep–Nov 2026 (3-month) · financial basis (MerchantSpring, settled)',
+        caveat: 'Settled (cash) basis — Amazon settles orders on a ~2-week lag and bills ad spend in arrears, so the latest weeks are understated until settlement completes (settled ad spend £1,295 vs £1,467 in the ad console). COGS is not configured in MerchantSpring (£0 shown), so real profit is lower once product cost is entered.',
         groups:[
-          { header:'Income', rows:[
-            {lbl:'Product sales (ex-VAT)', amount:'£3,298', pct:'251.6%', unit:'£21.28'},
-            {lbl:'Promotions & discounts', amount:'-£2,032', pct:'-155.0%', unit:'-£13.11'},
-            {lbl:'Reimbursements & other income', amount:'£45', pct:'3.4%', unit:'£0.29'},
-            {lbl:'Net revenue', amount:'£1,311', pct:'100.0%', unit:'£8.46',total:true}
-          ] },
-          { header:'Expenses', rows:[
-            {lbl:'Advertising (settlement)', amount:'£674', pct:'51.4%', unit:'£4.35'},
-            {lbl:'Selling fees', amount:'£680', pct:'51.9%', unit:'£4.39'},
-            {lbl:'Shipping & fulfilment fees', amount:'£474', pct:'36.1%', unit:'£3.06'},
-            {lbl:'Cost of goods (not configured)', amount:'£0', pct:'0.0%', unit:'£0.00'},
-            {lbl:'Total expenses', amount:'£1,828', pct:'139.4%', unit:'£11.79',total:true}
-          ] },
-          { header:'Profit', rows:[
-            {lbl:'PROFIT', amount:'-£517', pct:'-39.4%', unit:'-£3.34', total:true, profit:true},
-            {lbl:'Profit %', amount:'-39.4%', accent:'red'}
-          ] },
-          { header:'Metrics', rows:[
-            {lbl:'TACOS % (console)', amount:'24.4%'},
-            {lbl:'Ad spend (console)', amount:'£947'}
-          ] }
+            { header:'Income', rows:[
+              {lbl:'Product sales (ex-VAT)',amount:'£5,753',pct:'281.9%',unit:'£28.62'},
+              {lbl:'Promotions & discounts',amount:'-£3,775',pct:'-185.0%',unit:'-£18.78'},
+              {lbl:'Reimbursements & other income',amount:'£62',pct:'3.1%',unit:'£0.31'},
+              {lbl:'Net revenue',amount:'£2,041',pct:'100.0%',unit:'£10.15',total:true}
+            ] },
+            { header:'Expenses', rows:[
+              {lbl:'Advertising (settlement)',amount:'£1,295',pct:'63.4%',unit:'£6.44'},
+              {lbl:'Selling fees',amount:'£866',pct:'42.5%',unit:'£4.31'},
+              {lbl:'Shipping & fulfilment fees',amount:'£772',pct:'37.8%',unit:'£3.84'},
+              {lbl:'Cost of goods (not configured)',amount:'£0',pct:'0.0%',unit:'£0.00'},
+              {lbl:'Total expenses',amount:'£2,933',pct:'143.7%',unit:'£14.59',total:true}
+            ] },
+            { header:'Profit', rows:[
+              {lbl:'PROFIT',amount:'-£892',pct:'-43.7%',unit:'-£4.44',total:true,profit:true},
+              {lbl:'Profit %',amount:'-43.7%',accent:'red'}
+            ] },
+            { header:'Metrics', rows:[
+              {lbl:'TACOS % (console)',amount:'26.2%'},
+              {lbl:'Ad spend (console)',amount:'£1,467'}
+            ] }
         ]
       }
     } },
   },
-  // ===== Last 12 Months = Nov 2025–Oct 2026 =====
+  // ===== Last 12 Months — headline fields are the pre-warehouse Nov 25–Oct 26 fallback; sec.pnl below is Dec 25–Nov 26 =====
   '12m': {
     label: 'Nov 2025 – Oct 2026', shortLabel: 'Last 12 Months',
     rev: '£14,420', revD: '12-month total', revC: 'df', revS: 'Jan 26 peak £4,011 · Mar–Jul 26 £0',
@@ -171,54 +162,54 @@ window.DASHBOARD_DATA = {
       series:[ {color:'#404935',values:[2459,3261,4011,815,0,0,0,0,0,1032,1779,1063],main:true,area:true}, {color:'#a7ab90',values:[693,794,1103,187,0,0,0,0,0,98,261,588],dash:true} ],
       legend:[ {name:'Revenue',color:'#404935'}, {name:'Ad Spend',color:'#a7ab90'} ] },
     campaignMix: { slices:[ {name:'Sponsored Products',color:'#404935',pct:100,sales:'£6.6k',acos:'56.1%'} ] },
-    // Amazon P&L for this window (settled, summed per month — see sections.pnl note on basis).
+    // Amazon P&L for this window (Dec 2025–Nov 2026 settled, each month pulled 5 Dec 2026 and summed — see sections.pnl note on basis).
     sec: { pnl: {
-      summary: [ {val:'£10,185',lbl:'Net Revenue',color:'brand'}, {val:'£6,841',lbl:'Total Costs',color:'red'}, {val:'£3,344',lbl:'Net Profit',color:'green'} ],
-      margin: { pct:'32.8%', pctColor:'green', note:'Nov 2025 – Oct 2026 (12-month) · financial basis (MerchantSpring, settled) · UK channel · COGS not configured', rows:[
-        {lbl:'Net Revenue', val:'£10,185'},
-        {lbl:'Advertising', val:'-£3,550', color:'red'},
-        {lbl:'Selling & Shipping Fees', val:'-£3,286', color:'red'},
-        {lbl:'COGS (not yet configured)', val:'£0', color:'red'},
-        {lbl:'Other adjustments', val:'-£5', color:'red'},
-        {lbl:'Net Profit', val:'£3,344', color:'green', strong:true}
+      summary: [{val:'£9,302',lbl:'Net Revenue',color:'brand'},{val:'£7,183',lbl:'Total Costs',color:'red'},{val:'£2,120',lbl:'Net Profit',color:'green'}],
+      margin: { pct:'22.8%', pctColor:'amber', note:'Dec 2025 – Nov 2026 (12-month) · financial basis (MerchantSpring, settled) · UK channel · COGS not configured', rows:[
+        {lbl:'Net Revenue',val:'£9,302'},
+        {lbl:'Advertising',val:'-£3,744',color:'red'},
+        {lbl:'Selling & Shipping Fees',val:'-£3,433',color:'red'},
+        {lbl:'COGS (not yet configured)',val:'£0',color:'red'},
+        {lbl:'Other adjustments',val:'-£5',color:'red'},
+        {lbl:'Net Profit',val:'£2,120',color:'green',strong:true}
       ] },
       mkt: [
-        {name:'United Kingdom',flag:'gb',revenue:'£10,185',adspend:'£3,550',net:'£3,344',netColor:'green',margin:'32.8%',marginCls:'bg'}
+        {name:'United Kingdom',flag:'gb',revenue:'£9,302',adspend:'£3,744',net:'£2,120',netColor:'green',margin:'22.8%',marginCls:'ba'}
       ],
       statement: {
-        fixedLabel: 'Nov 2025 – Oct 2026 (12-month) · financial basis (MerchantSpring, settled)',
-        caveat: 'Settled (cash) basis — Amazon settles orders on a ~2-week lag and bills ad spend in arrears, so the latest weeks are understated until settlement completes (settled ad spend £3,550 vs £3,724 in the ad console). COGS is not configured in MerchantSpring (£0 shown), so real profit is lower once product cost is entered.',
+        fixedLabel: 'Dec 2025 – Nov 2026 (12-month) · financial basis (MerchantSpring, settled)',
+        caveat: 'Settled (cash) basis — Amazon settles orders on a ~2-week lag and bills ad spend in arrears, so the latest weeks are understated until settlement completes (settled ad spend £3,744 vs £3,648 in the ad console). COGS is not configured in MerchantSpring (£0 shown), so real profit is lower once product cost is entered.',
         groups:[
-          { header:'Income', rows:[
-            {lbl:'Product sales (ex-VAT)', amount:'£12,615', pct:'123.9%', unit:'£28.67'},
-            {lbl:'Refunds & returns', amount:'-£276', pct:'-2.7%', unit:'-£0.63'},
-            {lbl:'Promotions & discounts', amount:'-£2,543', pct:'-25.0%', unit:'-£5.78'},
-            {lbl:'Reimbursements & other income', amount:'£389', pct:'3.8%', unit:'£0.88'},
-            {lbl:'Net revenue', amount:'£10,185', pct:'100.0%', unit:'£23.15',total:true}
-          ] },
-          { header:'Expenses', rows:[
-            {lbl:'Advertising (settlement)', amount:'£3,550', pct:'34.9%', unit:'£8.07'},
-            {lbl:'Selling fees', amount:'£1,825', pct:'17.9%', unit:'£4.15'},
-            {lbl:'Shipping & fulfilment fees', amount:'£1,460', pct:'14.3%', unit:'£3.32'},
-            {lbl:'Cost of goods (not configured)', amount:'£0', pct:'0.0%', unit:'£0.00'},
-            {lbl:'Refund/return handling', amount:'£5', pct:'0.1%', unit:'£0.01'},
-            {lbl:'Total expenses', amount:'£6,841', pct:'67.2%', unit:'£15.55',total:true}
-          ] },
-          { header:'Profit', rows:[
-            {lbl:'PROFIT', amount:'£3,344', pct:'32.8%', unit:'£7.60', total:true, profit:true},
-            {lbl:'Profit %', amount:'32.8%', accent:'green'}
-          ] },
-          { header:'Metrics', rows:[
-            {lbl:'TACOS % (console)', amount:'25.8%'},
-            {lbl:'Ad spend (console)', amount:'£3,724'}
-          ] }
+            { header:'Income', rows:[
+              {lbl:'Product sales (ex-VAT)',amount:'£13,425',pct:'144.3%',unit:'£28.14'},
+              {lbl:'Refunds & returns',amount:'-£276',pct:'-3.0%',unit:'-£0.58'},
+              {lbl:'Promotions & discounts',amount:'-£4,209',pct:'-45.2%',unit:'-£8.82'},
+              {lbl:'Reimbursements & other income',amount:'£363',pct:'3.9%',unit:'£0.76'},
+              {lbl:'Net revenue',amount:'£9,302',pct:'100.0%',unit:'£19.50',total:true}
+            ] },
+            { header:'Expenses', rows:[
+              {lbl:'Advertising (settlement)',amount:'£3,744',pct:'40.2%',unit:'£7.85'},
+              {lbl:'Selling fees',amount:'£1,788',pct:'19.2%',unit:'£3.75'},
+              {lbl:'Shipping & fulfilment fees',amount:'£1,646',pct:'17.7%',unit:'£3.45'},
+              {lbl:'Cost of goods (not configured)',amount:'£0',pct:'0.0%',unit:'£0.00'},
+              {lbl:'Refund/return handling',amount:'£5',pct:'0.1%',unit:'£0.01'},
+              {lbl:'Total expenses',amount:'£7,183',pct:'77.2%',unit:'£15.06',total:true}
+            ] },
+            { header:'Profit', rows:[
+              {lbl:'PROFIT',amount:'£2,120',pct:'22.8%',unit:'£4.44',total:true,profit:true},
+              {lbl:'Profit %',amount:'22.8%',accent:'green'}
+            ] },
+            { header:'Metrics', rows:[
+              {lbl:'TACOS % (console)',amount:'24.8%'},
+              {lbl:'Ad spend (console)',amount:'£3,648'}
+            ] }
         ]
       }
     } },
   },
   },
 
-  // ---- Deep-page content (rendered once at boot; October 2026 snapshot) ----
+  // ---- Deep-page content (rendered once at boot; rebake-owned parts = November 2026 snapshot, 5 Dec 2026) ----
   sections: {
     overview: {
       // Placeholder scope board — no project-tracker Google Sheet supplied yet for Balance 8 (see
@@ -240,37 +231,28 @@ window.DASHBOARD_DATA = {
         {text:'Sep revenue £1,779 — up 72% on Aug', sub:'Completed · Sep 2026'},
         {text:'7 ASINs live, 0 suppressed / 0 OOS', sub:'Completed'}
       ] },
-      // No per-ASIN Buy Box rows are baked — each group shown at ~the Oct 2026 channel rate (94.7%),
-      // same limitation noted in Abimax's data.js.
+      // Buy Box (rebake-owned). Headline % = MerchantSpring getSalesByPeriod buyboxWinPercentage (GMT monthly buckets;
+      // 3m/12m session-weighted across the window's trading months). Per-brand bars are now REAL per-ASIN Buy Box %s from
+      // the trafficAndConversion report (view 'skus', pulled 5 Dec 2026), session-weighted within each brand group.
+      // The stale month-to-date entry ("vs 1–28 Oct") was removed this bake: MTD now falls back to the static November
+      // bars below until a month-to-date Buy Box source exists (the warehouse doesn't build one for Balance 8).
       buyBox: [
-        {label:'BrainMatter Cognitive', pct:95, color:'green'},
-        {label:'BrainMatter Calm', pct:95, color:'green'},
-        {label:'WIRED Electrolytes', pct:95, color:'green'},
-        {label:'WIRED Creatine + Discovery Pack', pct:95, color:'green'}
+        {label:'BrainMatter Cognitive',pct:98,color:'green'},
+        {label:'BrainMatter Calm',pct:99,color:'green'},
+        {label:'WIRED Electrolytes',pct:97,color:'green'},
+        {label:'WIRED Creatine + Discovery Pack',pct:94,color:'green'}
       ],
-      buyBoxHeadline: { pctTxt:'94.7%', delta:'▲ 0.9pp vs Sep', deltaCls:'du' },
-      // Period-aware Buy Box (app.js renderBuyBox): single UK market, so each period cell carries its own
-      // named per-brand bars (cell.bars) rather than AMACX's per-country breakdown. Source: MerchantSpring
-      // getSalesByPeriod buyboxWinPercentage, session-weighted across the window's months (05 Nov pull basis
-      // carried forward; 29 Nov MerchantSpring pull for the actual %s) — not real per-ASIN, same channel-rate-
-      // for-every-bar simplification as the static buyBox above. 3m/12m have no clean prior-window comparison
-      // (Mar–Jul 2026 was a confirmed £0 dead period) so delta is omitted rather than invented.
+      buyBoxHeadline: { pctTxt:'96.4%', delta:'▲ 1.7pp vs Oct', deltaCls:'du' },
+      // 3m/12m have no clean prior-window comparison (Mar–Jul 2026 was a confirmed £0 dead period) so delta is omitted.
       buyBoxByPeriod: {
-        mtd: { all: { pct:96.5, pctTxt:'96.5%', delta:'▲ 1.7pp vs 1–28 Oct', deltaCls:'du', bars:[
-          {label:'BrainMatter Cognitive', pct:97, color:'green'}, {label:'BrainMatter Calm', pct:97, color:'green'},
-          {label:'WIRED Electrolytes', pct:97, color:'green'}, {label:'WIRED Creatine + Discovery Pack', pct:97, color:'green'}
+        may: { all: { pct:96.4, pctTxt:'96.4%', delta:'▲ 1.7pp vs Oct', deltaCls:'du', bars:[
+          {label:'BrainMatter Cognitive',pct:98,color:'green'}, {label:'BrainMatter Calm',pct:99,color:'green'}, {label:'WIRED Electrolytes',pct:97,color:'green'}, {label:'WIRED Creatine + Discovery Pack',pct:94,color:'green'}
         ] } },
-        may: { all: { pct:94.7, pctTxt:'94.7%', delta:'▲ 0.9pp vs Sep', deltaCls:'du', bars:[
-          {label:'BrainMatter Cognitive', pct:95, color:'green'}, {label:'BrainMatter Calm', pct:95, color:'green'},
-          {label:'WIRED Electrolytes', pct:95, color:'green'}, {label:'WIRED Creatine + Discovery Pack', pct:95, color:'green'}
+        '3m': { all: { pct:94.7, pctTxt:'94.7%', bars:[
+          {label:'BrainMatter Cognitive',pct:97,color:'green'}, {label:'BrainMatter Calm',pct:98,color:'green'}, {label:'WIRED Electrolytes',pct:93,color:'green'}, {label:'WIRED Creatine + Discovery Pack',pct:94,color:'green'}
         ] } },
-        '3m': { all: { pct:93.7, pctTxt:'93.7%', bars:[
-          {label:'BrainMatter Cognitive', pct:94, color:'green'}, {label:'BrainMatter Calm', pct:94, color:'green'},
-          {label:'WIRED Electrolytes', pct:94, color:'green'}, {label:'WIRED Creatine + Discovery Pack', pct:94, color:'green'}
-        ] } },
-        '12m': { all: { pct:95.9, pctTxt:'95.9%', bars:[
-          {label:'BrainMatter Cognitive', pct:96, color:'green'}, {label:'BrainMatter Calm', pct:96, color:'green'},
-          {label:'WIRED Electrolytes', pct:96, color:'green'}, {label:'WIRED Creatine + Discovery Pack', pct:96, color:'green'}
+        '12m': { all: { pct:96.2, pctTxt:'96.2%', bars:[
+          {label:'BrainMatter Cognitive',pct:97,color:'green'}, {label:'BrainMatter Calm',pct:98,color:'green'}, {label:'WIRED Electrolytes',pct:92,color:'green'}, {label:'WIRED Creatine + Discovery Pack',pct:94,color:'green'}
         ] } }
       },
       cvr: { val:'5.0%', note:'October 2026 · 680 sessions', sub:'UK · session conversion' },
@@ -303,50 +285,50 @@ window.DASHBOARD_DATA = {
     },
     // Amazon P&L — ACTIVE (un-gated Oct 2026, see config.js hiddenPages). Basis: getStoreProfitAndLoss,
     // profitabilityView 'settled', includeTax:false (so Product sales is ex-VAT and the Income lines
-    // foot exactly to Net revenue), pulled per month (endpoint is ~31-day capped) and summed for the
-    // multi-month windows. sections.pnl = Last Month (Oct 2026); dateRanges['3m'|'12m'].sec.pnl = the
-    // other windows. COGS is NOT configured in MerchantSpring (£0) so profit/margin are overstated vs
-    // true profit. Settled timing: Sep orders settle into Oct, and ad spend is billed in arrears
-    // (settled Oct ad £575 vs £588 console), so single-month figures swing — read the 12-month view.
-    // Monthly settled net (rev − exp): Nov +849 · Dec +1,175 · Jan +1,000 · Feb +914 · Mar −142 ·
-    // Apr +67 · May–Jul ~£0 · Aug −1 · Sep −260 · Oct −256 (Oct: settled net LOSS — ad £575 vs net revenue £708).
+    // foot exactly to Net revenue — asserted for every month this bake), pulled per month (endpoint is ~31-day
+    // capped, Europe/London) and summed for the multi-month windows. sections.pnl = Last Month (Nov 2026);
+    // dateRanges['3m'|'12m'].sec.pnl = the other windows. COGS is NOT configured in MerchantSpring (£0) so
+    // profit/margin are overstated vs true profit. Per-unit figures divide by order-date units (Nov 99 · 3m 201 · 12m 477).
+    // Monthly settled net (rev − exp), pulled 5 Dec 2026: Dec +1,175 · Jan +1,000 · Feb +914 · Mar −142 · Apr +67 ·
+    // May–Jul ~£0 · Aug −1 · Sep −260 · Oct −256 · Nov −376 (Nov: settled net LOSS — promotions −£1,747 on £2,527 of
+    // ex-VAT sales, i.e. the 60 Vine units, plus £620 ad spend).
     pnl: {
-      summary: [ {val:'£708',lbl:'Net Revenue',color:'brand'}, {val:'£964',lbl:'Total Costs',color:'red'}, {val:'-£256',lbl:'Net Profit',color:'red'} ],
-      margin: { pct:'-36.2%', pctColor:'red', note:'October 2026 (31-day) · financial basis (MerchantSpring, settled) · UK channel · COGS not configured', rows:[
-        {lbl:'Net Revenue', val:'£708'},
-        {lbl:'Advertising', val:'-£575', color:'red'},
-        {lbl:'Selling & Shipping Fees', val:'-£389', color:'red'},
-        {lbl:'COGS (not yet configured)', val:'£0', color:'red'},
-        {lbl:'Net Profit', val:'-£256', color:'red', strong:true}
+      summary: [{val:'£802',lbl:'Net Revenue',color:'brand'},{val:'£1,178',lbl:'Total Costs',color:'red'},{val:'-£376',lbl:'Net Profit',color:'red'}],
+      margin: { pct:'-46.9%', pctColor:'red', note:'November 2026 (30-day) · financial basis (MerchantSpring, settled) · UK channel · COGS not configured', rows:[
+        {lbl:'Net Revenue',val:'£802'},
+        {lbl:'Advertising',val:'-£620',color:'red'},
+        {lbl:'Selling & Shipping Fees',val:'-£557',color:'red'},
+        {lbl:'COGS (not yet configured)',val:'£0',color:'red'},
+        {lbl:'Net Profit',val:'-£376',color:'red',strong:true}
       ] },
       mkt: [
-        {name:'United Kingdom',flag:'gb',revenue:'£708',adspend:'£575',net:'-£256',netColor:'red',margin:'-36.2%',marginCls:'br'}
+        {name:'United Kingdom',flag:'gb',revenue:'£802',adspend:'£620',net:'-£376',netColor:'red',margin:'-46.9%',marginCls:'br'}
       ],
       statement: {
-        fixedLabel: 'October 2026 (1–31) · financial basis (MerchantSpring, settled)',
-        caveat: 'Settled (cash) basis — Amazon settles orders on a ~2-week lag and bills ad spend in arrears, so the latest weeks are understated until settlement completes (settled ad spend £575 vs £588 in the ad console). COGS is not configured in MerchantSpring (£0 shown), so real profit is lower once product cost is entered.',
+        fixedLabel: 'November 2026 (1–30) · financial basis (MerchantSpring, settled)',
+        caveat: 'Settled (cash) basis — Amazon settles orders on a ~2-week lag and bills ad spend in arrears, so the latest weeks are understated until settlement completes (settled ad spend £620 vs £616 in the ad console). COGS is not configured in MerchantSpring (£0 shown), so real profit is lower once product cost is entered.',
         groups:[
-          { header:'Income', rows:[
-            {lbl:'Product sales (ex-VAT)', amount:'£745', pct:'105.2%', unit:'£21.90'},
-            {lbl:'Promotions & discounts', amount:'-£59', pct:'-8.3%', unit:'-£1.73'},
-            {lbl:'Reimbursements & other income', amount:'£22', pct:'3.1%', unit:'£0.65'},
-            {lbl:'Net revenue', amount:'£708', pct:'100.0%', unit:'£20.82',total:true}
-          ] },
-          { header:'Expenses', rows:[
-            {lbl:'Advertising (settlement)', amount:'£575', pct:'81.2%', unit:'£16.92'},
-            {lbl:'Selling fees', amount:'£287', pct:'40.6%', unit:'£8.45'},
-            {lbl:'Shipping & fulfilment fees', amount:'£101', pct:'14.3%', unit:'£2.98'},
-            {lbl:'Cost of goods (not configured)', amount:'£0', pct:'0.0%', unit:'£0.00'},
-            {lbl:'Total expenses', amount:'£964', pct:'136.2%', unit:'£28.35',total:true}
-          ] },
-          { header:'Profit', rows:[
-            {lbl:'PROFIT', amount:'-£256', pct:'-36.2%', unit:'-£7.53', total:true, profit:true},
-            {lbl:'Profit %', amount:'-36.2%', accent:'red'}
-          ] },
-          { header:'Metrics', rows:[
-            {lbl:'TACOS % (console)', amount:'55.3%'},
-            {lbl:'Ad spend (console)', amount:'£588'}
-          ] }
+            { header:'Income', rows:[
+              {lbl:'Product sales (ex-VAT)',amount:'£2,527',pct:'315.3%',unit:'£25.53'},
+              {lbl:'Promotions & discounts',amount:'-£1,747',pct:'-218.0%',unit:'-£17.65'},
+              {lbl:'Reimbursements & other income',amount:'£21',pct:'2.7%',unit:'£0.22'},
+              {lbl:'Net revenue',amount:'£802',pct:'100.0%',unit:'£8.10',total:true}
+            ] },
+            { header:'Expenses', rows:[
+              {lbl:'Advertising (settlement)',amount:'£620',pct:'77.4%',unit:'£6.26'},
+              {lbl:'Selling fees',amount:'£212',pct:'26.4%',unit:'£2.14'},
+              {lbl:'Shipping & fulfilment fees',amount:'£346',pct:'43.1%',unit:'£3.49'},
+              {lbl:'Cost of goods (not configured)',amount:'£0',pct:'0.0%',unit:'£0.00'},
+              {lbl:'Total expenses',amount:'£1,178',pct:'146.9%',unit:'£11.89',total:true}
+            ] },
+            { header:'Profit', rows:[
+              {lbl:'PROFIT',amount:'-£376',pct:'-46.9%',unit:'-£3.80',total:true,profit:true},
+              {lbl:'Profit %',amount:'-46.9%',accent:'red'}
+            ] },
+            { header:'Metrics', rows:[
+              {lbl:'TACOS % (console)',amount:'22.4%'},
+              {lbl:'Ad spend (console)',amount:'£616'}
+            ] }
         ]
       }
     },
@@ -358,10 +340,12 @@ window.DASHBOARD_DATA = {
       // 3m/12m the two agree exactly). The "other / unattributed" row therefore carries only the ad sales
       // not attributed to a SKU (£54.92), with £0 spend. WIRED ran £52 of spend with £0 attributed sales.
       //
-      // campaignsByPeriod: period-aware (app.js checks campaignsByPeriod[currentPeriod] first).
-      //   may: Oct per-SKU. 3m: Aug–Oct per-SKU pulled as one window (spend £946.64 = channel exactly;
-      //   other row = remaining channel ad sales £175.42). 12m: one aggregate row —
-      //   per-SKU ad detail was not pulled per month, so a split would be invented.
+      // campaignsByPeriod: period-aware (app.js checks campaignsByPeriod[currentPeriod] first). may/3m/mtd are built
+      //   daily by the WAREHOUSE block (Ads API history from mid-Aug 2026). 12m (Dec 2025–Nov 2026) is rebake-owned:
+      //   MerchantSpring getAdvertisingCampaigns (GBP), pulled in three windows (6-month cap; Apr–Jul returned no
+      //   campaigns), merged by campaign ID (the two Auto campaigns were renamed from "… - TDS - SP - Auto - …").
+      //   Spend £3,647.74 / ad sales £5,647.11 = MerchantSpring channel totals for the window exactly. "- XCTD" suffix dropped.
+      //   (The metrics/campaigns flat fields above are the pre-warehouse October fallback.)
       metrics: [
         {lbl:'Total Spend',  val:'£588', id:'a-spend'},
         {lbl:'Ad Sales',     val:'£549', color:'brand'},
@@ -396,7 +380,18 @@ window.DASHBOARD_DATA = {
           {name:'UK · Other / unattributed (channel remainder)',type:'Sponsored Products',spend:'£0',sales:'£175',acos:'—',acosCls:'bg',roas:'—',cpc:'—',status:'Active',statusCls:'bg'}
         ],
         '12m': [
-          {name:'UK · All Sponsored Products (12-month)',type:'Sponsored Products',spend:'£3,724',sales:'£6,642',acos:'56.1%',acosCls:'ba',roas:'1.78×',cpc:'—',status:'Active',statusCls:'bg'}
+          {name:'BM Cognitive - SP - Auto',type:'Sponsored Products',spend:'£1,263',sales:'£2,206',acos:'57.3%',acosCls:'ba',roas:'1.75×',cpc:'£1.00',status:'Active',statusCls:'bg'},
+          {name:'BM Calm - SP - Auto',type:'Sponsored Products',spend:'£1,179',sales:'£2,476',acos:'47.6%',acosCls:'ba',roas:'2.10×',cpc:'£1.08',status:'Active',statusCls:'bg'},
+          {name:'BM Calm - SP - Manual',type:'Sponsored Products',spend:'£733',sales:'£560',acos:'130.8%',acosCls:'br',roas:'0.76×',cpc:'£2.93',status:'Active',statusCls:'bg'},
+          {name:'BM Cognitive - SP - PAT',type:'Sponsored Products',spend:'£237',sales:'£345',acos:'68.7%',acosCls:'br',roas:'1.46×',cpc:'£2.18',status:'Active',statusCls:'bg'},
+          {name:'Creatine Push - SP - KB_0 Manual',type:'Sponsored Products',spend:'£90',sales:'£60',acos:'150.9%',acosCls:'br',roas:'0.66×',cpc:'£2.38',status:'Active',statusCls:'bg'},
+          {name:'WRD 3in1 Electrolytes (multi) - SP - Auto',type:'Sponsored Products',spend:'£65',sales:'£0',acos:'—',acosCls:'bb',roas:'0.00×',cpc:'£1.28',status:'Active',statusCls:'bg'},
+          {name:'WRD Creatine Sachets - SP - Auto',type:'Sponsored Products',spend:'£58',sales:'£0',acos:'—',acosCls:'bb',roas:'0.00×',cpc:'£1.58',status:'Active',statusCls:'bg'},
+          {name:'WRD Creatine Sachets - SP - Manual',type:'Sponsored Products',spend:'£10',sales:'£0',acos:'—',acosCls:'bb',roas:'0.00×',cpc:'£1.45',status:'Active',statusCls:'bg'},
+          {name:'BM WIRED Brand Defence - SP - Default Manual',type:'Sponsored Products',spend:'£4',sales:'£0',acos:'—',acosCls:'bb',roas:'0.00×',cpc:'£0.87',status:'Active',statusCls:'bg'},
+          {name:'BM Cognitive - SP - Manual',type:'Sponsored Products',spend:'£4',sales:'£0',acos:'—',acosCls:'bb',roas:'0.00×',cpc:'£0.89',status:'Active',statusCls:'bg'},
+          {name:'WRD 3in1 Electrolytes (multi) - SP - Manual',type:'Sponsored Products',spend:'£2',sales:'£0',acos:'—',acosCls:'bb',roas:'0.00×',cpc:'£1.98',status:'Active',statusCls:'bg'},
+          {name:'WRD 3in1 Electrolytes (multi) - SP - PAT',type:'Sponsored Products',spend:'£1',sales:'£0',acos:'—',acosCls:'bb',roas:'0.00×',cpc:'£1.10',status:'Active',statusCls:'bg'}
         ]
       }
     },
@@ -464,49 +459,46 @@ window.DASHBOARD_DATA = {
         // 448 Aug + 1,340 Sep + 680 Oct = 6,283); CVR = units/sessions (440/6,283).
         '12m': [ {name:'United Kingdom',flag:'gb',revenue:'£14,420',units:'440',orders:'~440*',cvr:'7.0%',cvrCls:'ba',aov:'£32.77'} ]
       },
-      // October 2026 sales by product (real MerchantSpring product report, UK, FBA+FBM combined per
-      // ASIN). Whole-£ values use largest-remainder rounding so the group sum equals the table total.
-      // cvr (per-SKU, session-based — units ÷ sessions) pulled 05 Nov 2026 via
-      // generateReport(report_type:'trafficAndConversion', view:'skus') per window (CSV unitsPerSession);
-      // getSalesByProduct has no per-SKU session count. cvrCls thresholds: ≥10% green, 4–9.99% amber, <4% red.
+      // November 2026 rows (flat fallback = the may period below).
       groups: [
-        {name:'BrainMatter Calm',sales:'£524',units:16,pct:'49%',adSpend:'£374',tacos:'71.4%',tacosCls:'br',cvr:'7.3%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-        {name:'BrainMatter Cognitive',sales:'£489',units:15,pct:'46%',adSpend:'£173',tacos:'35.3%',tacosCls:'br',cvr:'8.3%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-        {name:'WIRED Pure Creatine Monohydrate',sales:'£41',units:2,pct:'4%',adSpend:'£25',tacos:'62.3%',tacosCls:'br',cvr:'2.4%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-        {name:'WIRED Electrolytes Discovery Pack',sales:'£9',units:1,pct:'1%',adSpend:'£9',tacos:'98.4%',tacosCls:'br',cvr:'1.2%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-        {name:'WIRED Electrolytes — Berry Fusion',sales:'£0',units:0,pct:'0%',adSpend:'£18',tacos:'—',tacosCls:'br',cvr:'0.0%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-        {name:'WIRED Electrolytes — Melon Ice',sales:'£0',units:0,pct:'0%',adSpend:'£0',tacos:'—',tacosCls:'bg',cvr:'0.0%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-        {name:'WIRED Electrolytes — Citrus Lime',sales:'£0',units:0,pct:'0%',adSpend:'£0',tacos:'—',tacosCls:'bg',cvr:'0.0%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
+        {name:'WIRED Electrolytes Melon Ice',asin:'B0HD7JBLVY',sales:'£840',units:30,pct:'30%',adSpend:'£0',tacos:'0.0%',tacosCls:'bg',cvr:'24.4%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+        {name:'WIRED Electrolytes Citrus Lime',asin:'B0HD7WP7VT',sales:'£840',units:30,pct:'30%',adSpend:'£0',tacos:'0.0%',tacosCls:'bg',cvr:'28.9%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+        {name:'BrainMatter Calm',asin:'B0DS8X7RH8',sales:'£693',units:22,pct:'25%',adSpend:'£427',tacos:'61.6%',tacosCls:'br',cvr:'9.7%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+        {name:'BrainMatter Cognitive',asin:'B0DS8V2T97',sales:'£242',units:8,pct:'9%',adSpend:'£54',tacos:'22.3%',tacosCls:'ba',cvr:'6.4%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+        {name:'WIRED Creatine Sachets',asin:'B0HD7ZKMZZ',sales:'£122',units:7,pct:'4%',adSpend:'£111',tacos:'90.9%',tacosCls:'br',cvr:'7.5%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+        {name:'WIRED Discovery Pack',asin:'B0HD7XTQ3H',sales:'£17',units:2,pct:'1%',adSpend:'£1',tacos:'7.0%',tacosCls:'bg',cvr:'3.2%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
       ],
+      // groupsByPeriod (rebake-owned fields: cvr/cvrCls/oosRate/oosCls, carried by the warehouse build by ASIN). Sales,
+      // units, ad spend and TACoS are the warehouse's (they're overwritten daily); copied here as of the 3 Dec build.
+      // cvr = trafficAndConversion (view 'skus') unitsPerSession per window, pulled 5 Dec 2026 (Nov / Sep–Nov /
+      // Dec 25–Nov 26). Σ orderedRevenue ties to the headline exactly: £2,752.57 / £5,594.18 / £14,713.85 (99/201/477 u).
+      // oosRate 0% everywhere: no ASIN has a noQuantitySinceTime in MerchantSpring and every listing had stock all month.
       groupsByPeriod: {
         may: { all: [
-          {name:'BrainMatter Calm',sales:'£524',units:16,pct:'49%',adSpend:'£374',tacos:'71.4%',tacosCls:'br',cvr:'7.3%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'BrainMatter Cognitive',sales:'£489',units:15,pct:'46%',adSpend:'£173',tacos:'35.3%',tacosCls:'br',cvr:'8.3%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Pure Creatine Monohydrate',sales:'£41',units:2,pct:'4%',adSpend:'£25',tacos:'62.3%',tacosCls:'br',cvr:'2.4%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Electrolytes Discovery Pack',sales:'£9',units:1,pct:'1%',adSpend:'£9',tacos:'98.4%',tacosCls:'br',cvr:'1.2%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Electrolytes — Berry Fusion',sales:'£0',units:0,pct:'0%',adSpend:'£18',tacos:'—',tacosCls:'br',cvr:'0.0%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Electrolytes — Melon Ice',sales:'£0',units:0,pct:'0%',adSpend:'£0',tacos:'—',tacosCls:'bg',cvr:'0.0%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Electrolytes — Citrus Lime',sales:'£0',units:0,pct:'0%',adSpend:'£0',tacos:'—',tacosCls:'bg',cvr:'0.0%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
+          {name:'WIRED Electrolytes Melon Ice',asin:'B0HD7JBLVY',sales:'£840',units:30,pct:'30%',adSpend:'£0',tacos:'0.0%',tacosCls:'bg',cvr:'24.4%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Electrolytes Citrus Lime',asin:'B0HD7WP7VT',sales:'£840',units:30,pct:'30%',adSpend:'£0',tacos:'0.0%',tacosCls:'bg',cvr:'28.9%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+          {name:'BrainMatter Calm',asin:'B0DS8X7RH8',sales:'£693',units:22,pct:'25%',adSpend:'£427',tacos:'61.6%',tacosCls:'br',cvr:'9.7%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'BrainMatter Cognitive',asin:'B0DS8V2T97',sales:'£242',units:8,pct:'9%',adSpend:'£54',tacos:'22.3%',tacosCls:'ba',cvr:'6.4%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Creatine Sachets',asin:'B0HD7ZKMZZ',sales:'£122',units:7,pct:'4%',adSpend:'£111',tacos:'90.9%',tacosCls:'br',cvr:'7.5%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Discovery Pack',asin:'B0HD7XTQ3H',sales:'£17',units:2,pct:'1%',adSpend:'£1',tacos:'7.0%',tacosCls:'bg',cvr:'3.2%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
         ] },
         '3m': { all: [
-          {name:'WIRED Electrolytes — Berry Fusion',sales:'£975',units:31,pct:'25%',adSpend:'£30',tacos:'3.0%',tacosCls:'bg',cvr:'15.6%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
-          {name:'BrainMatter Calm',sales:'£838',units:24,pct:'22%',adSpend:'£543',tacos:'64.7%',tacosCls:'br',cvr:'5.4%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Pure Creatine Monohydrate',sales:'£783',units:35,pct:'20%',adSpend:'£48',tacos:'6.1%',tacosCls:'bg',cvr:'10.2%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
-          {name:'BrainMatter Cognitive',sales:'£778',units:23,pct:'20%',adSpend:'£311',tacos:'39.9%',tacosCls:'br',cvr:'5.3%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Electrolytes Discovery Pack',sales:'£377',units:38,pct:'10%',adSpend:'£16',tacos:'4.2%',tacosCls:'bg',cvr:'4.3%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Electrolytes — Melon Ice',sales:'£62',units:2,pct:'2%',adSpend:'£0',tacos:'0.0%',tacosCls:'bg',cvr:'2.4%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Electrolytes — Citrus Lime',sales:'£61',units:2,pct:'2%',adSpend:'£0',tacos:'0.0%',tacosCls:'bg',cvr:'3.3%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
+          {name:'BrainMatter Calm',asin:'B0DS8X7RH8',sales:'£1,403',units:43,pct:'25%',adSpend:'£904',tacos:'64.4%',tacosCls:'br',cvr:'7.3%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'BrainMatter Cognitive',asin:'B0DS8V2T97',sales:'£981',units:30,pct:'18%',adSpend:'£335',tacos:'34.2%',tacosCls:'br',cvr:'6.5%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Electrolytes Berry Fusion',asin:'B0HD7RFZN4',sales:'£975',units:31,pct:'17%',adSpend:'£53',tacos:'5.4%',tacosCls:'bg',cvr:'13.1%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Electrolytes Melon Ice',asin:'B0HD7JBLVY',sales:'£901',units:32,pct:'16%',adSpend:'£0',tacos:'0.0%',tacosCls:'bg',cvr:'16.6%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Electrolytes Citrus Lime',asin:'B0HD7WP7VT',sales:'£901',units:32,pct:'16%',adSpend:'£0',tacos:'0.0%',tacosCls:'bg',cvr:'20.3%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Creatine Sachets',asin:'B0HD7ZKMZZ',sales:'£230',units:12,pct:'4%',adSpend:'£159',tacos:'69.2%',tacosCls:'br',cvr:'4.0%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Discovery Pack',asin:'B0HD7XTQ3H',sales:'£205',units:21,pct:'4%',adSpend:'£17',tacos:'8.3%',tacosCls:'bg',cvr:'2.5%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
         ] },
-        // Real per-SKU 12m split (same trafficAndConversion pull as CVR; window Nov 2025–Oct 2026).
-        // Reconciles exactly to the 12m table total (£14,420 / 440 units).
         '12m': { all: [
-          {name:'BrainMatter Cognitive',sales:'£6,841',units:187,pct:'47%',cvr:'7.3%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'BrainMatter Calm',sales:'£5,321',units:145,pct:'37%',cvr:'6.8%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Electrolytes — Berry Fusion',sales:'£975',units:31,pct:'7%',cvr:'15.6%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Pure Creatine Monohydrate',sales:'£783',units:35,pct:'5%',cvr:'10.2%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Electrolytes Discovery Pack',sales:'£377',units:38,pct:'3%',cvr:'4.3%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Electrolytes — Melon Ice',sales:'£62',units:2,pct:'0%',cvr:'2.4%',cvrCls:'br',oosRate:'0%',oosCls:'bg'},
-          {name:'WIRED Electrolytes — Citrus Lime',sales:'£61',units:2,pct:'0%',cvr:'3.3%',cvrCls:'br',oosRate:'0%',oosCls:'bg'}
+          {name:'BrainMatter Cognitive',asin:'B0DS8V2T97',sales:'£5,731',units:161,pct:'39%',adSpend:'—',tacos:'—',tacosCls:'bb',cvr:'7.3%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'BrainMatter Calm',asin:'B0DS8X7RH8',sales:'£4,907',units:139,pct:'33%',adSpend:'—',tacos:'—',tacosCls:'bb',cvr:'7.0%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Electrolytes Berry Fusion',asin:'B0HD7RFZN4',sales:'£975',units:31,pct:'7%',adSpend:'—',tacos:'—',tacosCls:'bb',cvr:'12.7%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Creatine Sachets',asin:'B0HD7ZKMZZ',sales:'£904',units:42,pct:'6%',adSpend:'—',tacos:'—',tacosCls:'bb',cvr:'9.6%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Electrolytes Melon Ice',asin:'B0HD7JBLVY',sales:'£901',units:32,pct:'6%',adSpend:'—',tacos:'—',tacosCls:'bb',cvr:'15.6%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Electrolytes Citrus Lime',asin:'B0HD7WP7VT',sales:'£901',units:32,pct:'6%',adSpend:'—',tacos:'—',tacosCls:'bb',cvr:'19.4%',cvrCls:'bg',oosRate:'0%',oosCls:'bg'},
+          {name:'WIRED Discovery Pack',asin:'B0HD7XTQ3H',sales:'£395',units:40,pct:'3%',adSpend:'—',tacos:'—',tacosCls:'bb',cvr:'4.2%',cvrCls:'ba',oosRate:'0%',oosCls:'bg'}
         ] }
       }
     }
