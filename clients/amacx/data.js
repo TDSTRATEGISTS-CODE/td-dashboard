@@ -293,36 +293,30 @@ window.DASHBOARD_DATA = {
       buyBoxLosses: [{"name":"Turbo Energy Gel – Blackcurrant/Caffeine","asin":"B0C9R21RSR","ean":"8714411000529","market":"de","reason":"No Winner","rc":"ba","your":"€42.95","winner":"n/a","gap":""},{"name":"Turbo Energy Gel – Cola Lime","asin":"B0D2Y3PZTR","ean":"8714411002288","market":"de","reason":"No Winner","rc":"ba","your":"€42.95","winner":"n/a","gap":""},{"name":"Turbo Energy Gel – Citrus","asin":"B0C9MZVSZW","ean":"8714411000536","market":"de","reason":"No Winner","rc":"ba","your":"€42.95","winner":"n/a","gap":""},{"name":"Energy Ice Gel 12x77ml – Lemon-Lime","asin":"B0F332LV9B","ean":"8714411002912","market":"fr","reason":"No Winner","rc":"ba","your":"€59.95","winner":"n/a","gap":""},{"name":"Turbo Ice Gel 12x77ml – Cola Lime","asin":"B0F331SKR5","ean":"8714411002929","market":"fr","reason":"No Winner","rc":"ba","your":"€79.95","winner":"n/a","gap":""},{"name":"Energy Ice Gel 12x77ml – Lemon-Lime","asin":"B0F332LV9B","ean":"8714411002912","market":"es","reason":"No Winner","rc":"ba","your":"€59.95","winner":"n/a","gap":""},{"name":"Turbo Ice Gel 12x77ml – Cola Lime","asin":"B0F331SKR5","ean":"8714411002929","market":"es","reason":"No Winner","rc":"ba","your":"€79.95","winner":"n/a","gap":""},{"name":"Turbo Ice Gel 12x77ml – Cola Lime","asin":"B0F331SKR5","ean":"8714411002929","market":"it","reason":"No Winner","rc":"ba","your":"€79.95","winner":"n/a","gap":""}],
       cvr: {"val":"4.0%","note":"Nov 2026 · 2,116 sessions","sub":"All EU · session conversion"},
       // ---- Overview cards — baked WEEKLY (config.overviewSource:'notion'; runbook tools/weekly-overview.routine.md) ----
-      // healthMgmtSpec ← "AMACX — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 3 Dec 2026; based on the 30 Nov 2026 Account Health Review);
-      //                  includes ✅ Healthy lines for FR and DE (SOP rule).
+      // healthMgmtSpec ← "AMACX — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 9 Dec 2026; based on the 07 Dec 2026 Account Health Review).
+      //                  10 Dec run: 5 open (max 5); ✅ FR Healthy line dropped by the 7-item limit (5 open + 2 Done).
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
-      //                  No AMACX deal content (AMACX does not run deals).
-      // stockWarn      ← warehouse stock (sections.inventory.restock, product_catalog_daily, stock as of 3 Dec 2026); OOS only (FBM). Runbook change 3 Dec 2026.
-      //                  3 Dec override (Ryan): 12-pack Forest Fruit (8714411002400 / B0GM18VPRQ) in stock on Seller Central; the warehouse
-      //                  snapshot still had it at 0 (MerchantSpring lag). Next Thursday run rebuilds this card from the warehouse.
-      //                  320g Lemon / Forest Fruit back in stock on new SKUs 8714411002981 / 8714411002974 (old SKUs De-Listed).
-      //                  3 Dec correction (Ryan): the 30 Nov sync showed 12-pack Lemon / Forest Fruit and both Ice Gels at 0 since 23 Nov
-      //                  (MerchantSpring stale after the 23 Nov stock-sync fault). Ryan confirmed 8714411002394 in stock on Seller Central;
-      //                  the 3 Dec warehouse snapshot (product_catalog_daily) has only 12-pack Forest Fruit at 0 (since 1 Dec). Card follows it.
-      //                  One pooled stock → every OOS SKU is OOS in all markets.
+      //                  No AMACX deal content (AMACX does not run deals). Badge: DE and FR under the 20% goal; ES 20.1%, IT 23.1% above.
+      // stockWarn      ← warehouse stock (sections.inventory.restock, product_catalog_daily, stock as of 9 Dec 2026); OOS only (FBM). Runbook change 3 Dec 2026.
+      //                  10 Dec run: no OOS or Inactive items. One pooled stock → every OOS SKU is OOS in all markets.
       //                  Discontinued / superseded SKUs (Hydro Tabs 3×20, Beet Shot, Energy Drink Grape,
-      //                  Cherry Juice Booster 6×500, Fast Bar Lemon — now De-Listed in the SKU List) are left off.
+      //                  Cherry Juice Booster 6×500, Fast Bar Lemon — De-Listed in the SKU List) are left off.
       // Item levels: red/amber = open issue · green = done · muted = next up. Client-facing wording only.
-      healthMgmtSpec: { badge:'3 open', subLabel:'Weekly review · 30 Nov 2026', items:[
-        {level:'red',title:'Spain — EPR',sub:'In progress · Spanish packaging EPR registration is overdue for 54 products; please send your EPR number'},
-        {level:'red',title:'Italy — Account Health',sub:'In progress · tracking (84.21%, 30 days) and on-time delivery (80%, 14 days) are below Amazon\'s targets; please upload tracking for every order'},
-        {level:'amber',title:'Germany — Buy Box',sub:'In progress · the Buy Box is won on about 58% of German visits (week 22–28 Nov); competing offers are under review'},
-        {level:'green',title:'France — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'},
-        {level:'green',title:'Germany — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'},
-        {level:'green',title:'All markets — tiered promotions renewed',sub:'Done 30 Nov · France, Germany, Spain and Italy, 14 Dec 2026 – 14 Mar 2027'},
-        {level:'green',title:'Italy — Energy Drink 320g Forest Fruit listing active again',sub:'Done 30 Nov'}
+      healthMgmtSpec: { badge:'5 open', subLabel:'Weekly review · 7 Dec 2026', items:[
+        {level:'red',title:'Spain — EPR',sub:'In progress · Spanish packaging EPR registration is overdue for 54 products'},
+        {level:'red',title:'Italy — Compliance',sub:'In progress · Amazon removed the Hydro Tabs Lime listing for a restricted-product review; requirements are under review'},
+        {level:'amber',title:'Italy — Account Health',sub:'In progress · valid tracking (90.91%, 30 days) is just below Amazon\'s 95% target; please upload tracking for every order'},
+        {level:'amber',title:'Germany — Buy Box',sub:'In progress · the Buy Box is won on about 72% of German visits (week 29 Nov–5 Dec); competing offers are under review'},
+        {level:'amber',title:'Germany — Account Health',sub:'In progress · on-time delivery (83.33%, 14 days) is below Amazon\'s 90% target on recent orders; monitored weekly'},
+        {level:'green',title:'Italy — on-time delivery back to 100%',sub:'Done 7 Dec · 7 of 7 units, 14 days'},
+        {level:'green',title:'France — sales recovered',sub:'Done 7 Dec · up 39% on the November weekly average (29 Nov–5 Dec)'}
       ] },
-      adsStrategySpec: { badge:'3 of 4 on goal', subLabel:'Weekly review · 1 Dec 2026', items:[
-        {level:'amber',title:'All markets — Flags',sub:'In progress · Spain TACoS (23.6%, 4 weeks to 17 Nov) is above the 20% goal. Cherry Juice+ ads in Italy and France had no ad sales in November; under review'},
-        {level:'muted',title:'All markets — Overall',sub:'TACoS, 4 weeks to 17 Nov: Germany 15.5%, Italy 20.3%, Spain 23.6%, France 12.0%. Goal 20%'},
-        {level:'muted',title:'All markets — Best seller',sub:'Cherry Juice+ 12×500ml, €832 from 12 units (31 Oct–29 Nov, incl. VAT)'},
+      adsStrategySpec: { badge:'2 of 4 on goal', subLabel:'Weekly review · 8 Dec 2026', items:[
+        {level:'amber',title:'All markets — Flags',sub:'In progress · Italy TACoS (23.1%, 4 weeks to 24 Nov) is above the 20% goal. Cherry Juice+ ads in Germany, France and Italy have no ad sales yet; under review'},
+        {level:'muted',title:'All markets — Overall',sub:'TACoS, 4 weeks to 24 Nov: Germany 18.3%, Italy 23.1%, Spain 20.1%, France 14.7%. Goal 20%'},
+        {level:'muted',title:'All markets — Best seller',sub:'Cherry Juice+ 12×500ml, €692 from 10 units (7 Nov–6 Dec, incl. VAT)'},
         {level:'muted',title:'All markets — Conversion',sub:'4.5% across the EU (latest month, 2,472 sessions)'},
-        {level:'muted',title:'All markets — Budget',sub:'November budget €1,450 across four markets (DE €850, FR €200, IT €250, ES €150); €617 spent in November (1 Dec check, final days still updating)'},
+        {level:'muted',title:'All markets — Budget',sub:'December budget €1,350 across four markets (DE €750, FR €200, IT €250, ES €150); €150 spent 1–7 Dec'},
         {level:'green',title:'Spain — brand banner on "amacx" searches given more visibility',sub:'Done 22 Nov'},
         {level:'green',title:'France — brand-protection ads on the Cherry Juice+ page strengthened',sub:'Done 19 Nov'}
       ] },
@@ -337,8 +331,8 @@ window.DASHBOARD_DATA = {
       stockWarn: { shipping: { label:'Avg shipping per order', note:'Jul–Sep 2026 baseline · charged to customer', target:6.95,
           targetTxt:'Target €6.95 per order in every market · being raised gradually to protect the Buy Box', items:[
           {flag:'de',label:'DE',val:'€5.95',num:5.95}, {flag:'fr',label:'FR',val:'€4.13',num:4.13}, {flag:'es',label:'ES',val:'€3.70',num:3.70}, {flag:'it',label:'IT',val:'€3.41',num:3.41} ] },
-        title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'Stock · pooled EU stock · 3 Dec 2026', items:[
-        {level:'green',title:'All products in stock',sub:'stock as of 3 Dec'}
+        title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'Stock · pooled EU stock · 9 Dec 2026', items:[
+        {level:'green',title:'All products in stock',sub:'stock as of 9 Dec'}
       ] }
     },
     pnl: {

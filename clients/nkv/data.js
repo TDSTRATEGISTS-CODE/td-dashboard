@@ -239,36 +239,36 @@ campaigns: [
       // ---- Overview cards — baked WEEKLY (config.overviewSource:'notion'; runbook tools/weekly-overview.routine.md) ----
       // First baked 12 Oct 2026 (review used as approved for this run by Ryan's instruction). The sheet-era
       // tasksSpec / flagsSpec / completedSpec above are ignored while overviewSource is 'notion'.
-      // healthMgmtSpec ← "NKV — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 3 Dec 2026; based on the 30 Nov 2026 Account Health Review);
-      //                  includes the ✅ Healthy line for UK (SOP rule). ⚠️ UK Nero Black inventory line (now OOS: warehouse stock 0 since 2 Dec) folded into stockWarn;
-      //                  UK GrowPod back-in-stock Done line moved to stockWarn. Ads Flags: internal "[TO CONFIRM: marketplace]" tag removed from the approved text.
+      // healthMgmtSpec ← "NKV — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 9 Dec 2026; based on the 07 Dec 2026 Account Health Review);
+      //                  ✅ Healthy lines for UK and US (SOP rule). 🔴 UK Nero Black and ⚠️ UK GrowPod inventory notes moved to stockWarn.
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
-      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 2 Dec 2026; thresholds < 14 / < 30 days). Runbook change 3 Dec 2026.
-      //                  Nero Black approved note folded in. Approved "UK GrowPod back in stock (30 Nov)" Done line left off: warehouse has it OOS since 1 Dec.
-      //                  3 Dec run: Serum Bundle (37 units) and GrowPod Device (5 units) back in stock. Brow & Lash Serum (0 since 17 Nov)
-      //                  left off: no sale since 30 Jul (120-day rule). US: nothing hit.
-      //                  Left off: dormant Girlactik long-tail (no sale in 120+ days); Girlactik Pure Black and Lilibeth Pink/Purple
-      //                  GB 2-packs (De-Listed per the SKU List, 9 Nov); 0-stock FBM duplicate offers of FBA-stocked Newnique ASINs.
+      //                  Flags: internal "[TO CONFIRM: marketplace]" tag removed; "HYDRTE Black bottle is out of stock" sentence folded into stockWarn (names an OOS SKU).
+      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 8 Dec 2026; thresholds < 14 / < 30 days). Runbook change 3 Dec 2026.
+      //                  Nero Black approved note + ads note folded in. Approved ⚠️ UK GrowPod OOS note added as its own item: the warehouse
+      //                  build has no GrowPod (B0F8QKKZMQ) row at all (left out, not shown in stock), so the approved note is the only source.
+      //                  Left off: dormant Girlactik long-tail; De-Listed Girlactik / Lilibeth GB 2-packs; 0-stock FBM duplicates of FBA-stocked Newnique ASINs.
       //                  Card title/sub come from config.layout.relabel.
-      healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 30 Nov 2026', items:[
-        {level:'red',title:'US — Compliance',sub:'In progress · the GrowPod listing remains removed following Amazon\'s completed review'},
+      healthMgmtSpec: { badge:'All healthy', subLabel:'Weekly review · 7 Dec 2026', items:[
         {level:'green',title:'UK — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'},
+        {level:'green',title:'US — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'},
+        {level:'green',title:'US — GrowPod stock returned from Amazon',sub:'Done 7 Dec · no further action on the US listing'},
         {level:'green',title:'US — Scalp Renewal Exfoliant listing reinstated',sub:'Done 26 Nov · selling again'}
       ] },
-      adsStrategySpec: { badge:'UK TACoS on goal', subLabel:'Weekly review · 1 Dec 2026', items:[
-        {level:'amber',title:'UK and US — Flags',sub:'In progress · UK: Whitening Kit and Newnique serum ads cost more than they return during the planned December pushes; HYDRTE bottle ads more efficient since 22 Nov (55p per £1 of sales, 24–30 Nov, from 77p). US: Newnique serum ads brought 3 orders (24–30 Nov); each sale still costs more in advertising than it earns. Newnique: all three serums live; Organic serum picking up organic sales'},
-        {level:'muted',title:'UK — Overall',sub:'TACoS 16.5% (4 weeks to 17 Nov) against a 20% goal; down from 18.5% the 4 weeks before'},
-        {level:'muted',title:'UK — Best seller',sub:'Lids by Design Assortment Pack, £2,555 from 80 units (31 Oct–29 Nov, incl. VAT)'},
+      adsStrategySpec: { badge:'UK TACoS on goal', subLabel:'Weekly review · 8 Dec 2026', items:[
+        {level:'amber',title:'UK and US — Flags',sub:'In progress · UK: Whitening Kit push continues to 31 Dec at a higher ad cost (54p per £1 of Kit sales, 7 Nov–7 Dec); hair-serum push runs to the 15 Dec review. US: Newnique ads are paused ($7 spent 1–7 Dec); under review. Newnique: all three serums live; Organic serum picking up organic sales'},
+        {level:'muted',title:'UK — Overall',sub:'TACoS 16.8% (4 weeks to 24 Nov) against a 20% goal; down from 18.9% the 4 weeks before'},
+        {level:'muted',title:'UK — Best seller',sub:'Lids by Design Assortment Pack, £2,838 from 92 units (7 Nov–6 Dec, incl. VAT)'},
         {level:'muted',title:'UK — Conversion',sub:'8.8% UK session conversion (October 2026, 5,282 sessions)'},
-        {level:'muted',title:'UK and US — Budget',sub:'UK November budget £3,000; £2,337 spent (1–30 Nov); December budget being confirmed. US November budget $200; $212 spent (1–30 Nov)'},
-        {level:'green',title:'UK — extra Black Friday budget behind branded Lids by Design searches',sub:'Done 25 Nov'},
-        {level:'green',title:'UK — HYDRTE bottle ads restructured to lower the cost per click',sub:'Done 22 Nov'}
+        {level:'muted',title:'UK and US — Budget',sub:'UK December budget £3,000; £545 spent (1–7 Dec). US monthly budget $200; $7 spent (1–7 Dec)'},
+        {level:'green',title:'UK — Lids by Design bids raised on the best-selling searches',sub:'Done 2 Dec'},
+        {level:'green',title:'UK — Whitening Kit, hair-serum and HYDRTE bids lowered on searches that don\'t convert',sub:'Done 2 Dec'}
       ] },
-      stockWarn: { badge:'2 stock-up · 2 OOS', subLabel:'Stock · per market (FBA) · 2 Dec 2026', items:[
-        {level:'red',title:'Hydrte Bottle Black — UK IRL — stock-up now',sub:'B0CHYNZMXR · out of stock since 2 Dec · sold 51 in the 90 days before · a stock-up is being prepared'},
-        {level:'red',title:'Newnique GrowPod — UK IRL — stock-up now',sub:'B0F8QKKZMQ · out of stock since 1 Dec · sold 5 in the 90 days before'},
+      stockWarn: { badge:'3 stock-up · 2 OOS', subLabel:'Stock · per market (FBA) · 8 Dec 2026', items:[
+        {level:'red',title:'Hydrte Bottle Black — UK IRL — stock-up now',sub:'B0CHYNZMXR · out of stock since 2 Dec · sold 51 in the 90 days before · a stock-up is being prepared, moving 144 units already held at Beckdale into Amazon · bottle ads focus on the Grey bottle meanwhile'},
+        {level:'amber',title:'UK — GrowPod device',sub:'In progress · temporarily out of stock at Amazon (since 1 Dec); a stock-up is being prepared'},
         {level:'amber',title:'Lids by Design 6mm-2pack — UK IRL — stock-up soon',sub:'B0C12KT8L6 · ~18 days cover · 3 units · selling 5/30 days'},
-        {level:'amber',title:'Lids by Design 8mm — UK IRL — stock-up soon',sub:'B07Y2P3THB · ~28 days cover · 18 units · selling 19/30 days'}
+        {level:'amber',title:'Lids by Design 8mm — UK IRL — stock-up soon',sub:'B07Y2P3THB · ~18 days cover · 12 units · selling 20/30 days'},
+        {level:'amber',title:'Lids by Design 5mm — UK IRL — stock-up soon',sub:'B018EHTG5K · ~24 days cover · 27 units · selling 34/30 days'}
       ] }
       // Account Health (strategy/performance alerts) card removed from the NKV Overview per client request.
     },

@@ -259,28 +259,30 @@ window.DASHBOARD_DATA = {
       // ---- Overview cards — baked WEEKLY (config.overviewSource:'notion'; runbook tools/weekly-overview.routine.md) ----
       // First baked 12 Oct 2026 (review used as approved for this run by Ryan's instruction). The sheet-era
       // tasksSpec / flagsSpec / completedSpec above are ignored while overviewSource is 'notion'.
-      // healthMgmtSpec ← "Balance 8 — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 3 Dec 2026; based on the 30 Nov 2026 Account Health Review);
+      // healthMgmtSpec ← "Balance 8 — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 9 Dec 2026; based on the 07 Dec 2026 Account Health Review);
       //                  includes the ✅ Healthy line for UK (SOP rule).
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
-      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 3 Dec 2026; thresholds < 14 / < 30 days). Runbook change 3 Dec 2026.
-      //                  3 Dec run: nothing under 45 days (lowest WIRED Melon Ice / Citrus Lime FBA, 76 days); no OOS.
-      healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 30 Nov 2026', items:[
-        {level:'amber',title:'UK — Sales',sub:'In progress · Berry Fusion still has no sales since September; potential next fix is an image refresh. Discovery Pack made 1 sale'},
+      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 9 Dec 2026; thresholds < 14 / < 30 days). Runbook change 3 Dec 2026.
+      //                  10 Dec run: no OOS, nothing under 30 days cover.
+      healthMgmtSpec: { badge:'3 open', subLabel:'Weekly review · 7 Dec 2026', items:[
+        {level:'amber',title:'UK — Sales',sub:'In progress · Berry Fusion still has no sales since September; an image refresh is next'},
+        {level:'amber',title:'UK — Sales',sub:'In progress · sales were quiet in the first week of December (2 units, 29 Nov–5 Dec); ads and promotions are under review'},
+        {level:'amber',title:'UK — Deals',sub:'In progress · Amazon has recommended a Best Deal on BrainMatter Calm and Cognitive; under review'},
         {level:'green',title:'UK — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'},
-        {level:'green',title:'UK — November\'s two high sales weeks explained',sub:'Done 30 Nov · confirmed as Vine units, not customer orders'},
-        {level:'green',title:'UK — Amazon support case on the BrainMatter Cognitive title closed',sub:'Done 30 Nov'}
+        {level:'green',title:'UK — WIRED Creatine back at its £17.99 sale price',sub:'Done 7 Dec'},
+        {level:'green',title:'UK — Black Friday deals ended',sub:'Done 30 Nov'}
       ] },
-      adsStrategySpec: { badge:'Launch phase', subLabel:'Weekly review · 1 Dec 2026', items:[
-        {level:'amber',title:'UK — Flags',sub:'In progress · BrainMatter Calm ad spend is above sales from ads (148%, 4 weeks to 17 Nov; 112% 24–30 Nov, early data). WIRED ads stay on to 31 Dec, as agreed'},
-        {level:'muted',title:'UK — Overall',sub:'TACoS 32% (4 weeks to 17 Nov) against a 30% launch ceiling (to 31 Jan); lifted by fully discounted WIRED electrolyte units in November'},
-        {level:'muted',title:'UK — Best seller',sub:'BrainMatter Calm, £629 from 20 units (31 Oct–29 Nov, incl. VAT)'},
+      adsStrategySpec: { badge:'Launch phase', subLabel:'Weekly review · 8 Dec 2026', items:[
+        {level:'amber',title:'UK — Flags',sub:'In progress · BrainMatter Calm ad spend is above sales from ads (206%, 4 weeks to 24 Nov). WIRED ads stay on to 31 Dec, as agreed'},
+        {level:'muted',title:'UK — Overall',sub:'TACoS 22.4% (4 weeks to 24 Nov) against a 30% launch ceiling (to 31 Jan); kept low by fully discounted WIRED electrolyte orders on 11–12 Nov'},
+        {level:'muted',title:'UK — Best seller',sub:'BrainMatter Calm, £563 from 18 units (7 Nov–6 Dec, incl. VAT)'},
         {level:'muted',title:'UK — Conversion',sub:'5.0% UK session conversion (October 2026, 680 sessions)'},
-        {level:'muted',title:'UK — Budget',sub:'November budget £700; £616 spent (1–30 Nov)'},
-        {level:'green',title:'UK — BrainMatter bids lowered on main search terms',sub:'Done 26 Nov'},
-        {level:'green',title:'UK — BrainMatter Calm bids lowered and daily budgets trimmed',sub:'Done 19 Nov'}
+        {level:'muted',title:'UK — Budget',sub:'December budget £450; £60 spent (1–7 Dec)'},
+        {level:'green',title:'UK — WIRED Creatine ads given a lower cost target',sub:'Done 4 Dec'},
+        {level:'green',title:'UK — WIRED Creatine bid lowered on its main search term',sub:'Done 3 Dec'}
       ] },
-      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'Stock · UK FBA stock · 3 Dec 2026', items:[
-        {level:'green',title:'No stock-up needed',sub:'every selling product has 30+ days of cover · stock as of 3 Dec'}
+      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'Stock · UK FBA stock · 9 Dec 2026', items:[
+        {level:'green',title:'No stock-up needed',sub:'every selling product has 30+ days of cover · stock as of 9 Dec'}
       ] }
     },
     // Amazon P&L — ACTIVE (un-gated Oct 2026, see config.js hiddenPages). Basis: getStoreProfitAndLoss,
