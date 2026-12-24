@@ -262,8 +262,9 @@ window.DASHBOARD_DATA = {
       // healthMgmtSpec ← "Balance 8 — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 16 Dec 2026; based on the 14 Dec 2026 Account Health Review);
       //                  no ✅ Healthy line this week (removed in the approved notes: UK on-time delivery 🔴).
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
-      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 16 Dec 2026; thresholds < 14 / < 30 days). Runbook change 3 Dec 2026.
-      //                  17 Dec run: no OOS, nothing under 30 days cover.
+      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 23 Dec 2026; thresholds < 14 / < 30 days). Runbook change 3 Dec 2026.
+      //                  24 Dec run: Client Notes Awaiting Solei → health and ads cards unchanged (last approved 16 Dec).
+      //                  24 Dec run: no OOS, nothing under 30 days cover.
       healthMgmtSpec: { badge:'2 open', subLabel:'Weekly review · 14 Dec 2026', items:[
         {level:'red',title:'UK — Account Health',sub:'In progress · on-time delivery on seller-shipped orders is 50% (4 of 8 units, 14 days), below Amazon\'s 90% target; these orders are under review'},
         {level:'amber',title:'UK — Sales',sub:'In progress · Berry Fusion still has no sales since September; an image refresh is next'},
@@ -279,8 +280,8 @@ window.DASHBOARD_DATA = {
         {level:'green',title:'UK — WIRED Creatine ads given a lower cost target',sub:'Done 4 Dec'},
         {level:'green',title:'UK — WIRED Creatine bid lowered on its main search term',sub:'Done 3 Dec'}
       ] },
-      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'Stock · UK FBA stock · 16 Dec 2026', items:[
-        {level:'green',title:'No stock-up needed',sub:'every selling product has 30+ days of cover · stock as of 16 Dec'}
+      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'Stock · UK FBA stock · 23 Dec 2026', items:[
+        {level:'green',title:'No stock-up needed',sub:'every selling product has 30+ days of cover · stock as of 23 Dec'}
       ] }
     },
     // Amazon P&L — ACTIVE (un-gated Oct 2026, see config.js hiddenPages). Basis: getStoreProfitAndLoss,

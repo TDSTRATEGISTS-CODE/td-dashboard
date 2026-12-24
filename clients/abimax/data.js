@@ -255,8 +255,9 @@ window.DASHBOARD_DATA = {
       // healthMgmtSpec ← "Abimax — Client Notes (dashboard & reports)" task › Account Health (Approved — Solei, 16 Dec 2026; based on the 14 Dec 2026 Account Health Review, still pending);
       //                  includes the ✅ Healthy line for US (SOP rule). ⚠️ US Inventory note (Pack of 1 / Pro cover) folded into stockWarn.
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
-      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 15 Dec 2026; thresholds < 30 / < 60 days). Runbook change 3 Dec 2026.
-      //                  Approved inventory note ("the next stock-up is under review (first week of Jan if urgent)") folded into both items.
+      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 22 Dec 2026; thresholds < 30 / < 60 days). Runbook change 3 Dec 2026.
+      //                  24 Dec run: Client Notes Awaiting Solei → health and ads cards unchanged (last approved 16 Dec).
+      //                  No inventory note folded in (the 22 Dec draft note is not approved).
       //                  Magno-PRO-002 (0 stock since 19 Feb, no sales) and the Bundle (no sale since 20 Sep) left off.
       healthMgmtSpec: { badge:'1 open', subLabel:'Weekly review · 14 Dec 2026', items:[
         {level:'amber',title:'US — Sales',sub:'In progress · sales eased after the Black Friday weeks (−31% vs the 4-week average, 6–12 Dec); traffic is monitored weekly'},
@@ -273,9 +274,8 @@ window.DASHBOARD_DATA = {
         {level:'green',title:'US — brand-defence bid lowered on a target that had not sold',sub:'Done 12 Dec'},
         {level:'green',title:'US — non-selling search blocked on Magnostream ads',sub:'Done 4 Dec'}
       ] },
-      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'2 stock-up · 0 OOS', subLabel:'Stock · US FBA stock · 15 Dec 2026', items:[
-        {level:'amber',title:'Magnostream Pro Magnetic Water Softener System — stock-up soon',sub:'B0GGRJKS2D · ~43 days cover · 13 units · selling 9/30 days · the next stock-up is under review (first week of Jan if urgent)'},
-        {level:'amber',title:'Magnostream Magnetic Water Descaler · Pack of 1 — stock-up soon',sub:'B0GLT2LYKY · ~53 days cover · 51 units · selling 29/30 days · the next stock-up is under review (first week of Jan if urgent)'}
+      stockWarn: { title:'&#128230; Logistics &amp; Operations', badge:'1 stock-up · 0 OOS', subLabel:'Stock · US FBA stock · 22 Dec 2026', items:[
+        {level:'amber',title:'Magnostream Pro Magnetic Water Softener System — stock-up soon',sub:'B0GGRJKS2D · ~40 days cover · 12 units · selling 9/30 days'}
       ] }
     },
     // P&L is ACTIVE for Abimax (Executive tier, Sep 2026) — full MerchantSpring financial P&L, built

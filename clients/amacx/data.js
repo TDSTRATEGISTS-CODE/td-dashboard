@@ -297,8 +297,9 @@ window.DASHBOARD_DATA = {
       //                  17 Dec run: 3 open (all 🔴) + ✅ DE and FR Healthy lines + 2 Done (14 Dec).
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
       //                  No AMACX deal content (AMACX does not run deals). Badge: only DE under the 20% goal; IT 26.6%, FR 22.6%, ES 22.3% above.
-      // stockWarn      ← warehouse stock (sections.inventory.restock, product_catalog_daily, stock as of 16 Dec 2026); OOS only (FBM). Runbook change 3 Dec 2026.
-      //                  17 Dec run: no OOS or Inactive items. One pooled stock → every OOS SKU is OOS in all markets.
+      // stockWarn      ← warehouse stock (sections.inventory.restock, product_catalog_daily, stock as of 23 Dec 2026); OOS only (FBM). Runbook change 3 Dec 2026.
+      //                  24 Dec run: Client Notes Awaiting Solei → health and ads cards unchanged (last approved 16 Dec).
+      //                  24 Dec run: no OOS or Inactive items. One pooled stock → every OOS SKU is OOS in all markets.
       //                  Discontinued / superseded SKUs (Hydro Tabs 3×20, Beet Shot, Energy Drink Grape,
       //                  Cherry Juice Booster 6×500, Fast Bar Lemon — De-Listed in the SKU List) are left off.
       // Item levels: red/amber = open issue · green = done · muted = next up. Client-facing wording only.
@@ -331,8 +332,8 @@ window.DASHBOARD_DATA = {
       stockWarn: { shipping: { label:'Avg shipping per order', note:'Jul–Sep 2026 baseline · charged to customer', target:6.95,
           targetTxt:'Target €6.95 per order in every market · being raised gradually to protect the Buy Box', items:[
           {flag:'de',label:'DE',val:'€5.95',num:5.95}, {flag:'fr',label:'FR',val:'€4.13',num:4.13}, {flag:'es',label:'ES',val:'€3.70',num:3.70}, {flag:'it',label:'IT',val:'€3.41',num:3.41} ] },
-        title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'Stock · pooled EU stock · 16 Dec 2026', items:[
-        {level:'green',title:'All products in stock',sub:'stock as of 16 Dec'}
+        title:'&#128230; Logistics &amp; Operations', badge:'All in stock', subLabel:'Stock · pooled EU stock · 23 Dec 2026', items:[
+        {level:'green',title:'All products in stock',sub:'stock as of 23 Dec'}
       ] }
     },
     pnl: {
