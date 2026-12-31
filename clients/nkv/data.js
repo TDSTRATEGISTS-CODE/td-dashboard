@@ -243,10 +243,9 @@ campaigns: [
       //                  ✅ Healthy lines for UK and US (SOP rule). 🔴 UK Nero Black and ⚠️ UK Lids 6mm 2-pack inventory notes moved to stockWarn.
       // adsStrategySpec ← same task › Advertising (fixed format: Overall, Best seller, Conversion, Flags, Budget + 2 Done).
       //                  Flags: internal "[TO CONFIRM: marketplace]" tag removed; "HYDRTE Black bottle is out of stock" sentence folded into stockWarn (names an OOS SKU).
-      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 22 Dec 2026; thresholds < 14 / < 30 days). Runbook change 3 Dec 2026.
-      //                  24 Dec run: Client Notes Awaiting Solei → health and ads cards unchanged (last approved 16 Dec).
-      //                  No inventory notes folded in (the 22 Dec draft is not approved; the 15 Dec collection wording has expired).
-      //                  7-item limit: Lids by Design 8mm (~28 days, amber) left off.
+      // stockWarn      ← warehouse stock (sections.inventory.restock, stock as of 29 Dec 2026; thresholds < 14 / < 30 days). Runbook change 3 Dec 2026.
+      //                  24 & 31 Dec runs: Client Notes Awaiting Solei → health and ads cards unchanged (last approved 16 Dec).
+      //                  No inventory notes folded in (the 29 Dec draft is not approved).
       //                  Card title/sub come from config.layout.relabel.
       healthMgmtSpec: { badge:'All healthy', subLabel:'Weekly review · 14 Dec 2026', items:[
         {level:'green',title:'UK — Account Health',sub:'Healthy · all metrics within Amazon\'s targets'},
@@ -263,14 +262,11 @@ campaigns: [
         {level:'green',title:'UK — HYDRTE bottle bids moved towards the product targets that sell',sub:'Done 10 Dec'},
         {level:'green',title:'UK — Lids by Design unbranded bids adjusted: one costly product target lowered, one converting search raised',sub:'Done 10 Dec'}
       ] },
-      stockWarn: { badge:'7 stock-up · 1 OOS', subLabel:'Stock · per market (FBA) · 22 Dec 2026', items:[
-        {level:'red',title:'Lids by Design 6mm-2pack — UK IRL — stock-up now',sub:'B0C12KT8L6 · out of stock since 11 Dec · sold 15 in the 90 days before'},
-        {level:'red',title:'Whitening Kit — UK IRL — stock-up this week',sub:'B08SCS43Q1 · ~4 days cover · 10 units · selling 73/30 days'},
-        {level:'red',title:'Newnique Organic Hair Oil — UK IRL — stock-up this week',sub:'B0F8QQ4M2G · ~11 days cover · 26 units · selling 72/30 days'},
-        {level:'red',title:'Newnique Hair Loss Serum — UK IRL — stock-up this week',sub:'B0F8QQGM8Y · ~11 days cover · 9 units · selling 24/30 days'},
-        {level:'amber',title:'Lilibeth 2 Pack Aqua — UK IRL — stock-up soon',sub:'B00NNPLTBI · ~14 days cover · 10 units · selling 21/30 days'},
-        {level:'amber',title:'Lilibeth 2 Pack Purple — UK IRL — stock-up soon',sub:'B00Y4O7BR8 · ~24 days cover · 8 units · selling 10/30 days'},
-        {level:'amber',title:'Lids by Design Assortment — UK IRL — stock-up soon',sub:'B0FYR8DQ2G · ~26 days cover · 82 units · selling 95/30 days'}
+      stockWarn: { badge:'4 stock-up · 0 OOS', subLabel:'Stock · per market (FBA) · 29 Dec 2026', items:[
+        {level:'red',title:'Hydrte Bottle Grey — UK IRL — stock-up this week',sub:'B0CHYT2KTC · ~2 days cover · 2 units · selling 32/30 days'},
+        {level:'red',title:'Whitening Kit — UK IRL — stock-up this week',sub:'B08SCS43Q1 · ~2 days cover · 5 units · selling 75/30 days'},
+        {level:'amber',title:'Newnique Organic Hair Oil — UK IRL — stock-up soon',sub:'B0F8QQ4M2G · ~22 days cover · 50 units · selling 69/30 days'},
+        {level:'amber',title:'Newnique Hair Loss Serum — UK IRL — stock-up soon',sub:'B0F8QQGM8Y · ~26 days cover · 24 units · selling 28/30 days'}
       ] }
       // Account Health (strategy/performance alerts) card removed from the NKV Overview per client request.
     },
