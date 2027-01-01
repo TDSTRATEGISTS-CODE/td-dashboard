@@ -1,20 +1,19 @@
 /* NKV Beauty — client data (window.DASHBOARD_DATA).
-   ACTUALS: MerchantSpring MCP + GA4 (Reporting Ninja), pulled 1 Dec 2026 (UK channel 71662311, seller A1SNRD9T28Z9ZM), native GBP.
+   ACTUALS: MerchantSpring MCP + GA4 (Reporting Ninja), pulled 1 Jan 2027 (UK channel 71662311, seller A1SNRD9T28Z9ZM), native GBP.
    UK is the live market. Ireland is early-stage and EUR-native — £ = € × 0.855. USA (Newnique-only seller) — £ = $ × 0.78.
    SCOPE (from 29 Nov 2026): the TDS Data Warehouse block at the END of this file rebuilds dateRanges.* (incl. mtd, yoy,
-   marketKpis, mktRows, revenue/ad charts), sections.chartsByPeriod, products.tableByPeriod + prevMonth.table and the
-   in-Ads-API-history campaign tables/mix DAILY and wins over anything above it — the dateRanges blocks below are the
-   hand-baked October fallback and are NOT refreshed by the monthly rebake.
-   November 2026 monthly rebake (this file, 1 Dec 2026) refreshed: the Amazon P&L (Nov, accrual), inventory/stock (1 Dec
-   snapshot; stockWarn is owned by the weekly Overview routine), Products brand cards + groups for may = Nov, 3m = Sep–Nov,
-   6m = YEAR TO DATE (Jan–Nov) and 12m = Dec 2025–Nov 2026, the 6m/12m campaign lists + campaign-type mix (before the Ads API
-   history), Overview CVR, advertising budgets (budget figures still unverified [TO CONFIRM]) and the whole Shopify page.
-   Nov review notes: Amazon UK revenue ▲22.0% MoM (£11,287 restated Oct → £13,773); UK ad spend £2,335 (campaigns report,
-   ▲9.1% vs £2,141 restated Oct); UK TACOS 17.0%. US ads not paying back: $217.90 spend vs $117.47 sales (TACOS 185%).
-   Hydrte Nov CVR 1.4% on 3,384 sessions — flagged. Shopify (Contours Rx, inc. VAT) ▲3.1% MoM (£1,341 → £1,382); GA4 sessions
-   halved (1,251 → 618) as paid Cross-network traffic fell from 646 to 15 sessions [TO CONFIRM — paid campaign paused?].
-   Still carried / unavailable (flagged): ad budget/forecast (tracker has no budget row), supplier POs (live proxy), Shopify
-   Returning-Customer rate (GA4 unreliable → '—'), Nov Shopify 'Reached Checkout' (GA4 checkouts > carts → '—').
+   marketKpis, mktRows, revenue/ad charts), sections.chartsByPeriod, products.tableByPeriod + prevMonth.table, inventory and the
+   in-Ads-API-history campaign tables/mix DAILY and wins over anything above it — the dateRanges, charts and inventory blocks
+   below are older hand-baked fallbacks and are NOT refreshed by the monthly rebake.
+   December 2026 monthly rebake (this file, 1 Jan 2027) refreshed: the Amazon P&L (Dec, accrual), Products brand cards + groups for
+   may = Dec, 3m = Oct–Dec, 6m = YEAR TO DATE (Jan–Dec) and 12m = Jan–Dec 2026 (the same window as YTD this month), the 6m/12m
+   campaign lists + campaign-type mix, Overview CVR, advertising budget vs actual and the whole Shopify page.
+   Dec review notes: Amazon UK revenue ▲13.8% MoM (£13,714 restated Nov → £15,606); UK ad spend £2,687 (▲15.3% vs £2,330); UK TACOS
+   17.2%; ROAS 2.21×. 31 Dec is provisional: pulled 06:20 UTC on 1 Jan, no sessions yet for that day and its ad data may still be
+   filling in. Hydrte Dec CVR 1.9% on 2,114 sessions — still flagged. Shopify (Contours Rx, inc. VAT) ▼12.8% MoM (£1,382 → £1,205)
+   while GA4 sessions doubled (619 → 1,273) because paid Cross-network traffic resumed (15 → 559 sessions).
+   Still carried / unavailable (flagged): forward ad forecast £3,500 [TO CONFIRM], supplier POs (live proxy), Shopify Returning-Customer
+   rate (GA4 unreliable → '—'), Shopify 'Reached Checkout' for Dec and Oct–Dec (GA4 checkouts > carts → '—').
    NOTE: the shared app.js trend-chart axis formatter honours client.currencyIcon ('£' set in config.js).
    dataSource.type is 'static' (no Sheet/Apps Script proxy for NKV yet). */
 window.DASHBOARD_DATA = {
@@ -230,8 +229,9 @@ campaigns: [
       ] },
       // Buy Box widget removed from the NKV Overview (config.layout.hide: sec-buybox-card); the Stock
       // Warnings card takes that slot. UK 99.3% / IE 99.8% featured-offer rate retained here for reference.
-      // UK session conversion, November 2026 (MerchantSpring: 499 ordered units ÷ 7,800 sessions). October restated to 8.1% / 5,799 sessions.
-      cvr: { val:'6.4%', note:'November 2026 · 7,800 sessions', sub:'UK · session conversion' },
+      // UK session conversion, December 2026 (MerchantSpring: 613 units ÷ 7,395 sessions, 1–30 Dec; 31 Dec sessions not reported yet at the
+      // 1 Jan pull). November restated to 6.3% / 8,181 sessions.
+      cvr: { val:'8.3%', note:'December 2026 · 7,395 sessions', sub:'UK · session conversion' },
       // FBA Stock Warnings = Amazon FBA low-stock / availability only (real, MerchantSpring UK 5 Nov 2026).
       // 21 of the 74 UK listings are at 0 stock (out of stock / suppressed) — 20 dormant Girlactik
       // long-tail SKUs plus Lilibeth Pink GB 2-Pack (OOS since 3 Oct); 42 listings sold in October.
@@ -271,136 +271,134 @@ campaigns: [
       // Account Health (strategy/performance alerts) card removed from the NKV Overview per client request.
     },
     pnl: {
-      // Nov 2026 UK channel P&L, accrual basis (MerchantSpring getStoreProfitAndLoss, GMT, pulled 1 Dec 2026). 'Product sales'
-      // is derived (net revenue minus the other income lines) so the rows foot — the report's ex-VAT product sales line is
-      // £10,907.90 (£101.74 gap vs the derived figure) — review. Per-unit uses 515 UK units sold in Nov (getSalesByPeriod).
-      // Late fees/refunds may still post (October's re-pull moved +£135 net revenue after its bake). TACOS = ad spend ÷ gross sales inc. VAT (£13,108).
+      // Dec 2026 UK channel P&L, accrual basis (MerchantSpring getStoreProfitAndLoss, GMT, pulled 1 Jan 2027). 'Product sales' is the
+      // report's ex-VAT item price (OurPricePrincipal), so the income rows foot to net revenue exactly. Per-unit uses 620 UK units sold in
+      // Dec (getSalesByPeriod). Late fees/refunds may still post (November's re-pull moved net revenue +£206 to £10,807 and profit +£60 to
+      // £1,741 after its bake). Ad spend here (£2,644) trails the campaigns report (£2,687). TACOS = ad spend ÷ gross sales inc. VAT (£15,726).
       statement: {
-        fixedLabel: 'November 2026 (1–30) · financial basis (MerchantSpring)',
-        summary: [ {val:'£10,601',lbl:'Net Revenue',color:'brand'}, {val:'£8,920',lbl:'Total Costs',color:'red'}, {val:'£1,681',lbl:'Net Profit',color:'amber'} ],
-        margin: { pct:'15.9%', pctColor:'amber', note:'November 2026 (30-day) · financial basis (MerchantSpring) · UK channel', rows:[
-          {lbl:'Net Revenue', val:'£10,601'},
-          {lbl:'Advertising', val:'-£2,310', color:'red'},
-          {lbl:'Selling & Shipping Fees', val:'-£3,059', color:'red'},
-          {lbl:'COGS', val:'-£3,543', color:'red'},
-          {lbl:'Net Profit', val:'£1,681', color:'amber', strong:true}
+        fixedLabel: 'December 2026 (1–31) · financial basis (MerchantSpring)',
+        summary: [ {val:'£12,623',lbl:'Net Revenue',color:'brand'}, {val:'£10,564',lbl:'Total Costs',color:'red'}, {val:'£2,060',lbl:'Net Profit',color:'amber'} ],
+        margin: { pct:'16.3%', pctColor:'amber', note:'December 2026 (31-day) · financial basis (MerchantSpring) · UK channel', rows:[
+          {lbl:'Net Revenue', val:'£12,623'},
+          {lbl:'Advertising', val:'-£2,644', color:'red'},
+          {lbl:'Selling & Shipping Fees', val:'-£3,756', color:'red'},
+          {lbl:'COGS', val:'-£4,151', color:'red'},
+          {lbl:'Net Profit', val:'£2,060', color:'amber', strong:true}
         ] },
         mkt: [
-          {name:'United Kingdom',flag:'gb',revenue:'£10,601',adspend:'£2,310',net:'£1,681',netColor:'amber',margin:'15.9%',marginCls:'ba'}
+          {name:'United Kingdom',flag:'gb',revenue:'£12,623',adspend:'£2,644',net:'£2,060',netColor:'amber',margin:'16.3%',marginCls:'ba'}
         ],
         groups:[
           { header:'Income', rows:[
-            {lbl:'Product sales', amount:'£11,010', pct:'103.9%', unit:'£21.38'},
-            {lbl:'Refunds', amount:'-£237', pct:'-2.2%', unit:'-£0.46'},
-            {lbl:'Reimbursements', amount:'£39', pct:'0.4%', unit:'£0.08'},
-            {lbl:'Promotions', amount:'-£404', pct:'-3.8%', unit:'-£0.78'},
-            {lbl:'Other income', amount:'£194', pct:'1.8%', unit:'£0.38'},
-            {lbl:'Net revenue', amount:'£10,601', pct:'100.0%', unit:'£20.59', total:true}
+            {lbl:'Product sales', amount:'£13,225', pct:'104.8%', unit:'£21.33'},
+            {lbl:'Refunds', amount:'-£368', pct:'-2.9%', unit:'-£0.59'},
+            {lbl:'Reimbursements', amount:'£68', pct:'0.5%', unit:'£0.11'},
+            {lbl:'Promotions', amount:'-£493', pct:'-3.9%', unit:'-£0.79'},
+            {lbl:'Other income', amount:'£191', pct:'1.5%', unit:'£0.31'},
+            {lbl:'Net revenue', amount:'£12,623', pct:'100.0%', unit:'£20.36', total:true}
           ] },
           { header:'Expenses', rows:[
-            {lbl:'Advertising', amount:'£2,310', pct:'21.8%', unit:'£4.48'},
-            {lbl:'Selling fees', amount:'£1,888', pct:'17.8%', unit:'£3.67'},
-            {lbl:'Shipping & fulfilment fees', amount:'£1,171', pct:'11.0%', unit:'£2.27'},
-            {lbl:'Cost of goods', amount:'£3,543', pct:'33.4%', unit:'£6.88'},
-            {lbl:'Refunds & returns overheads', amount:'£8', pct:'0.1%', unit:'£0.02'},
+            {lbl:'Advertising', amount:'£2,644', pct:'20.9%', unit:'£4.26'},
+            {lbl:'Selling fees', amount:'£2,287', pct:'18.1%', unit:'£3.69'},
+            {lbl:'Shipping & fulfilment fees', amount:'£1,469', pct:'11.6%', unit:'£2.37'},
+            {lbl:'Cost of goods', amount:'£4,151', pct:'32.9%', unit:'£6.70'},
+            {lbl:'Refunds & returns overheads', amount:'£13', pct:'0.1%', unit:'£0.02'},
             {lbl:'Other', amount:'£0', pct:'0.0%', unit:'£0.00'},
-            {lbl:'Total expenses', amount:'£8,920', pct:'84.1%', unit:'£17.32', total:true}
+            {lbl:'Total expenses', amount:'£10,564', pct:'83.7%', unit:'£17.04', total:true}
           ] },
           { header:'Profit', rows:[
-            {lbl:'PROFIT', amount:'£1,681', pct:'15.9%', unit:'£3.26', total:true, profit:true},
-            {lbl:'Profit %', amount:'15.9%', accent:'amber'}
+            {lbl:'PROFIT', amount:'£2,060', pct:'16.3%', unit:'£3.32', total:true, profit:true},
+            {lbl:'Profit %', amount:'16.3%', accent:'amber'}
           ] },
           { header:'Metrics', rows:[
-            {lbl:'TACOS %', amount:'17.6%'},
-            {lbl:'Ad spend', amount:'£2,310'}
+            {lbl:'TACOS %', amount:'16.8%'},
+            {lbl:'Ad spend', amount:'£2,644'}
           ] }
         ]
       }
     },
     advertising: {
-      // Real November 2026 UK ad totals (MerchantSpring generated 'campaigns' report, UK channel, GBP) — £2,335.06 spend /
-      // £4,989.85 ad sales (getAdvertisingByChannels £2,334.54 / £4,989.85). Fallback only: the warehouse block supplies the
-      // per-period Ad Metrics tiles. New-to-Brand not pulled this run → '—'.
+      // Real December 2026 UK ad totals (MerchantSpring generated 'campaigns' report, UK channel, GBP) — £2,687.22 spend /
+      // £5,937.69 ad sales (getAdvertisingByChannels identical). Fallback only: the warehouse block supplies the per-period
+      // Ad Metrics tiles. New-to-Brand = share of ad orders.
       metrics: [
-      {lbl:'Total Spend',  val:'£2,335', id:'a-spend'},
-      {lbl:'Ad Sales',     val:'£4,990', color:'brand'},
-      {lbl:'ACOS',         val:'46.8%', color:'amber'},
+      {lbl:'Total Spend',  val:'£2,687', id:'a-spend'},
+      {lbl:'Ad Sales',     val:'£5,938', color:'brand'},
+      {lbl:'ACOS',         val:'45.3%', color:'amber'},
       {lbl:'Avg. CPC',     val:'£0.60'},
-      {lbl:'Impressions',  val:'741K'},
-      {lbl:'New-to-Brand', val:'—', color:'green'}
+      {lbl:'Impressions',  val:'981K'},
+      {lbl:'New-to-Brand', val:'6.6%', color:'green'}
     ],
-      // Ad budget = £3,000/mo (NKV tracker · Marketing Activity sheet) vs real actual spend (MerchantSpring, UK Nov 2026 = £2,335.06).
-      // The tracker was read in full on 1 Dec 2026: its Amazon Marketing Metrics block holds actuals only (to Oct 2026) — no budget or
-      // forecast row exists, so the £3,000 budget and flat £3,500/mo forward forecast remain carried from earlier bakes [TO CONFIRM].
+      // Ad budget = £3,000 for December (approved Client Notes, 16 Dec 2026 — see adsStrategySpec) vs real actual spend (MerchantSpring,
+      // UK Dec 2026 = £2,687.22). The flat £3,500/mo forward forecast is carried from earlier bakes [TO CONFIRM].
       budgets: {
-        subLabel: 'November 2026 · budget vs actual',
-        headers: ['Monthly Budget','November Actual','Variance','Utilisation'],
+        subLabel: 'December 2026 · budget vs actual',
+        headers: ['Monthly Budget','December Actual','Variance','Utilisation'],
         rows: [
-          {name:'United Kingdom', flag:'gb', cells:['£3,000','£2,335','▼ £665 under','78%']},
-          {name:'Total', total:true,         cells:['£3,000','£2,335','▼ £665 under','78%']}
+          {name:'United Kingdom', flag:'gb', cells:['£3,000','£2,687','▼ £313 under','90%']},
+          {name:'Total', total:true,         cells:['£3,000','£2,687','▼ £313 under','90%']}
         ]
       },
       forecast: [
-        {month:'Dec', budget:'£3,500', pct:100, tacos:'<20%', tacosColor:'amber', roas:'—', opacity:0.7},
-        {month:'Jan', budget:'£3,500', pct:100, tacos:'<20%', tacosColor:'amber', roas:'—', opacity:0.6}
+        {month:'Jan', budget:'£3,500', pct:100, tacos:'<20%', tacosColor:'amber', roas:'—', opacity:0.7},
+        {month:'Feb', budget:'£3,500', pct:100, tacos:'<20%', tacosColor:'amber', roas:'—', opacity:0.6}
       ],
-      // Real per-campaign actuals (MerchantSpring generated campaigns report, UK + US channels, Dec 2025–Nov 2026, top 13 by spend;
+      // Real per-campaign actuals (MerchantSpring generated campaigns reports, UK + US channels, Jan–Dec 2026, top 13 by spend;
       // status as of the latest report). Fallback list only — campaignsByPeriod below (6m/12m, baked) and the warehouse block
       // (mtd/may/3m, inside the Ads API history) supply the per-period tables.
       campaigns: [
-        {name:"UK · Lids by Design - SP - Manual - XCTD",type:'Sponsored Products',spend:'£8,624',sales:'£22,603',acos:'38.2%',acosCls:'ba',roas:'2.62×',cpc:'£1.00',status:'Active',statusCls:'bg'},
-        {name:"UK · Whitening Kits - SP - Manual - XCTD",type:'Sponsored Products',spend:'£5,526',sales:'£9,609',acos:'57.5%',acosCls:'ba',roas:'1.74×',cpc:'£0.90',status:'Active',statusCls:'bg'},
-        {name:"UK · Contours Rx Brand Banner",type:'Sponsored Brands',spend:'£2,703',sales:'£9,918',acos:'27.3%',acosCls:'bg',roas:'3.67×',cpc:'£0.54',status:'Active',statusCls:'bg'},
-        {name:"UK · Lids by Design - SP - PAT - XCTD",type:'Sponsored Products',spend:'£2,210',sales:'£5,695',acos:'38.8%',acosCls:'ba',roas:'2.58×',cpc:'£0.81',status:'Active',statusCls:'bg'},
-        {name:"UK · Eye-Liners - TDS - SP - Manual - b6trau91",type:'Sponsored Products',spend:'£1,380',sales:'£2,977',acos:'46.4%',acosCls:'ba',roas:'2.16×',cpc:'£1.09',status:'Paused',statusCls:'ba'},
-        {name:"UK · Lids by Design - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£1,323',sales:'£15,213',acos:'8.7%',acosCls:'bg',roas:'11.50×',cpc:'£0.72',status:'Active',statusCls:'bg'},
-        {name:"UK · NWN - Grow Bundle - TDS - SP - Manual - f1gc7tup",type:'Sponsored Products',spend:'£1,044',sales:'£859',acos:'121.5%',acosCls:'br',roas:'0.82×',cpc:'£0.82',status:'Paused',statusCls:'ba'},
-        {name:"UK · NWN - Grow Bundle - TDS - SP - Auto - f1gc7tup",type:'Sponsored Products',spend:'£1,033',sales:'£1,101',acos:'93.8%',acosCls:'br',roas:'1.07×',cpc:'£0.75',status:'Paused',statusCls:'ba'},
-        {name:"UK · HYDRTE Travel Bottles - SP - Auto - XCTD",type:'Sponsored Products',spend:'£969',sales:'£1,271',acos:'76.2%',acosCls:'br',roas:'1.31×',cpc:'£0.31',status:'Active',statusCls:'bg'},
-        {name:"UK · Newnique Brand Defense - SP - Default Manual - XCTD",type:'Sponsored Products',spend:'£856',sales:'£1,778',acos:'48.1%',acosCls:'ba',roas:'2.08×',cpc:'£0.94',status:'Active',statusCls:'bg'},
-        {name:"UK · Research - Universal Campaign - SP - Auto - XCTD",type:'Sponsored Products',spend:'£708',sales:'£806',acos:'87.7%',acosCls:'br',roas:'1.14×',cpc:'£0.67',status:'Active',statusCls:'bg'},
-        {name:"UK · Lilibeth Brow Shapers - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£511',sales:'£1,874',acos:'27.3%',acosCls:'bg',roas:'3.67×',cpc:'£0.83',status:'Active',statusCls:'bg'},
-        {name:"UK · HYDRTE Travel Bottles - SP - Manual - XCTD",type:'Sponsored Products',spend:'£483',sales:'£764',acos:'63.2%',acosCls:'br',roas:'1.58×',cpc:'£0.35',status:'Active',statusCls:'bg'}
-      
+        {name:"UK · Lids by Design - SP - Manual - XCTD",type:'Sponsored Products',spend:'£8,382',sales:'£21,817',acos:'38.4%',acosCls:'ba',roas:'2.60×',cpc:'£0.99',status:'Active',statusCls:'bg'},
+        {name:"UK · Whitening Kits - SP - Manual - XCTD",type:'Sponsored Products',spend:'£6,026',sales:'£11,208',acos:'53.8%',acosCls:'ba',roas:'1.86×',cpc:'£0.90',status:'Paused',statusCls:'ba'},
+        {name:"UK · Contours Rx Brand Banner",type:'Sponsored Brands',spend:'£2,722',sales:'£9,633',acos:'28.3%',acosCls:'bg',roas:'3.54×',cpc:'£0.52',status:'Active',statusCls:'bg'},
+        {name:"UK · Lids by Design - SP - PAT - XCTD",type:'Sponsored Products',spend:'£2,218',sales:'£5,690',acos:'39.0%',acosCls:'ba',roas:'2.57×',cpc:'£0.80',status:'Active',statusCls:'bg'},
+        {name:"UK · Lids by Design - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£1,267',sales:'£14,048',acos:'9.0%',acosCls:'bg',roas:'11.09×',cpc:'£0.73',status:'Active',statusCls:'bg'},
+        {name:"UK · Eye-Liners - TDS - SP - Manual - b6trau91",type:'Sponsored Products',spend:'£1,247',sales:'£2,580',acos:'48.3%',acosCls:'ba',roas:'2.07×',cpc:'£1.12',status:'Paused',statusCls:'ba'},
+        {name:"UK · NWN - Grow Bundle - TDS - SP - Manual - f1gc7tup",type:'Sponsored Products',spend:'£1,026',sales:'£859',acos:'119.4%',acosCls:'br',roas:'0.84×',cpc:'£0.83',status:'Paused',statusCls:'ba'},
+        {name:"UK · HYDRTE Travel Bottles - SP - Auto - XCTD",type:'Sponsored Products',spend:'£1,016',sales:'£1,304',acos:'77.9%',acosCls:'br',roas:'1.28×',cpc:'£0.32',status:'Active',statusCls:'bg'},
+        {name:"UK · NWN - Grow Bundle - TDS - SP - Auto - f1gc7tup",type:'Sponsored Products',spend:'£964',sales:'£983',acos:'98.1%',acosCls:'br',roas:'1.02×',cpc:'£0.73',status:'Paused',statusCls:'ba'},
+        {name:"UK · Newnique Brand Defense - SP - Default Manual - XCTD",type:'Sponsored Products',spend:'£833',sales:'£1,578',acos:'52.8%',acosCls:'ba',roas:'1.89×',cpc:'£0.86',status:'Active',statusCls:'bg'},
+        {name:"UK · HYDRTE Travel Bottles - SP - Manual - XCTD",type:'Sponsored Products',spend:'£628',sales:'£984',acos:'63.8%',acosCls:'br',roas:'1.57×',cpc:'£0.30',status:'Active',statusCls:'bg'},
+        {name:"UK · Research - Universal Campaign - SP - Auto - XCTD",type:'Sponsored Products',spend:'£622',sales:'£619',acos:'100.5%',acosCls:'br',roas:'0.99×',cpc:'£0.64',status:'Active',statusCls:'bg'},
+        {name:"UK · Lilibeth Brow Shapers - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£521',sales:'£1,896',acos:'27.5%',acosCls:'bg',roas:'3.64×',cpc:'£0.83',status:'Active',statusCls:'bg'}
       ],
-      // 6m (Year to Date, Jan–Nov 2026) and 12m (Dec 2025–Nov 2026) start before the Ads API history (26 Jul 2026), so the
-      // warehouse doesn't build them — baked here from generated campaigns reports (UK + US, $→£ at 0.78). All top-13 rows are UK.
+      // 6m (Year to Date, Jan–Dec 2026) and 12m (also Jan–Dec 2026 this month, so the two lists are identical) start before the Ads API
+      // history (26 Jul 2026), so the warehouse doesn't build them — baked here from generated campaigns reports (UK + US, $→£ at 0.78).
       campaignsByPeriod: {
       '6m': [
-        {name:"UK · Lids by Design - SP - Manual - XCTD",type:'Sponsored Products',spend:'£7,939',sales:'£20,884',acos:'38.0%',acosCls:'ba',roas:'2.63×',cpc:'£1.00',status:'Active',statusCls:'bg'},
-        {name:"UK · Whitening Kits - SP - Manual - XCTD",type:'Sponsored Products',spend:'£5,516',sales:'£9,609',acos:'57.4%',acosCls:'ba',roas:'1.74×',cpc:'£0.90',status:'Active',statusCls:'bg'},
-        {name:"UK · Contours Rx Brand Banner",type:'Sponsored Brands',spend:'£2,496',sales:'£8,993',acos:'27.8%',acosCls:'bg',roas:'3.60×',cpc:'£0.53',status:'Active',statusCls:'bg'},
-        {name:"UK · Lids by Design - SP - PAT - XCTD",type:'Sponsored Products',spend:'£2,074',sales:'£5,389',acos:'38.5%',acosCls:'ba',roas:'2.60×',cpc:'£0.81',status:'Active',statusCls:'bg'},
+        {name:"UK · Lids by Design - SP - Manual - XCTD",type:'Sponsored Products',spend:'£8,382',sales:'£21,817',acos:'38.4%',acosCls:'ba',roas:'2.60×',cpc:'£0.99',status:'Active',statusCls:'bg'},
+        {name:"UK · Whitening Kits - SP - Manual - XCTD",type:'Sponsored Products',spend:'£6,026',sales:'£11,208',acos:'53.8%',acosCls:'ba',roas:'1.86×',cpc:'£0.90',status:'Paused',statusCls:'ba'},
+        {name:"UK · Contours Rx Brand Banner",type:'Sponsored Brands',spend:'£2,722',sales:'£9,633',acos:'28.3%',acosCls:'bg',roas:'3.54×',cpc:'£0.52',status:'Active',statusCls:'bg'},
+        {name:"UK · Lids by Design - SP - PAT - XCTD",type:'Sponsored Products',spend:'£2,218',sales:'£5,690',acos:'39.0%',acosCls:'ba',roas:'2.57×',cpc:'£0.80',status:'Active',statusCls:'bg'},
+        {name:"UK · Lids by Design - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£1,267',sales:'£14,048',acos:'9.0%',acosCls:'bg',roas:'11.09×',cpc:'£0.73',status:'Active',statusCls:'bg'},
         {name:"UK · Eye-Liners - TDS - SP - Manual - b6trau91",type:'Sponsored Products',spend:'£1,247',sales:'£2,580',acos:'48.3%',acosCls:'ba',roas:'2.07×',cpc:'£1.12',status:'Paused',statusCls:'ba'},
-        {name:"UK · Lids by Design - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£1,169',sales:'£13,247',acos:'8.8%',acosCls:'bg',roas:'11.33×',cpc:'£0.72',status:'Active',statusCls:'bg'},
         {name:"UK · NWN - Grow Bundle - TDS - SP - Manual - f1gc7tup",type:'Sponsored Products',spend:'£1,026',sales:'£859',acos:'119.4%',acosCls:'br',roas:'0.84×',cpc:'£0.83',status:'Paused',statusCls:'ba'},
-        {name:"UK · HYDRTE Travel Bottles - SP - Auto - XCTD",type:'Sponsored Products',spend:'£969',sales:'£1,271',acos:'76.2%',acosCls:'br',roas:'1.31×',cpc:'£0.31',status:'Active',statusCls:'bg'},
+        {name:"UK · HYDRTE Travel Bottles - SP - Auto - XCTD",type:'Sponsored Products',spend:'£1,016',sales:'£1,304',acos:'77.9%',acosCls:'br',roas:'1.28×',cpc:'£0.32',status:'Active',statusCls:'bg'},
         {name:"UK · NWN - Grow Bundle - TDS - SP - Auto - f1gc7tup",type:'Sponsored Products',spend:'£964',sales:'£983',acos:'98.1%',acosCls:'br',roas:'1.02×',cpc:'£0.73',status:'Paused',statusCls:'ba'},
-        {name:"UK · Newnique Brand Defense - SP - Default Manual - XCTD",type:'Sponsored Products',spend:'£668',sales:'£1,491',acos:'44.8%',acosCls:'ba',roas:'2.23×',cpc:'£0.83',status:'Active',statusCls:'bg'},
-        {name:"UK · Research - Universal Campaign - SP - Auto - XCTD",type:'Sponsored Products',spend:'£570',sales:'£562',acos:'101.5%',acosCls:'br',roas:'0.98×',cpc:'£0.66',status:'Active',statusCls:'bg'},
-        {name:"UK · Lilibeth Brow Shapers - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£511',sales:'£1,874',acos:'27.3%',acosCls:'bg',roas:'3.67×',cpc:'£0.83',status:'Active',statusCls:'bg'},
-        {name:"UK · HYDRTE Travel Bottles - SP - Manual - XCTD",type:'Sponsored Products',spend:'£483',sales:'£764',acos:'63.2%',acosCls:'br',roas:'1.58×',cpc:'£0.35',status:'Active',statusCls:'bg'}
+        {name:"UK · Newnique Brand Defense - SP - Default Manual - XCTD",type:'Sponsored Products',spend:'£833',sales:'£1,578',acos:'52.8%',acosCls:'ba',roas:'1.89×',cpc:'£0.86',status:'Active',statusCls:'bg'},
+        {name:"UK · HYDRTE Travel Bottles - SP - Manual - XCTD",type:'Sponsored Products',spend:'£628',sales:'£984',acos:'63.8%',acosCls:'br',roas:'1.57×',cpc:'£0.30',status:'Active',statusCls:'bg'},
+        {name:"UK · Research - Universal Campaign - SP - Auto - XCTD",type:'Sponsored Products',spend:'£622',sales:'£619',acos:'100.5%',acosCls:'br',roas:'0.99×',cpc:'£0.64',status:'Active',statusCls:'bg'},
+        {name:"UK · Lilibeth Brow Shapers - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£521',sales:'£1,896',acos:'27.5%',acosCls:'bg',roas:'3.64×',cpc:'£0.83',status:'Active',statusCls:'bg'}
       ],
 '12m': [
-        {name:"UK · Lids by Design - SP - Manual - XCTD",type:'Sponsored Products',spend:'£8,624',sales:'£22,603',acos:'38.2%',acosCls:'ba',roas:'2.62×',cpc:'£1.00',status:'Active',statusCls:'bg'},
-        {name:"UK · Whitening Kits - SP - Manual - XCTD",type:'Sponsored Products',spend:'£5,526',sales:'£9,609',acos:'57.5%',acosCls:'ba',roas:'1.74×',cpc:'£0.90',status:'Active',statusCls:'bg'},
-        {name:"UK · Contours Rx Brand Banner",type:'Sponsored Brands',spend:'£2,703',sales:'£9,918',acos:'27.3%',acosCls:'bg',roas:'3.67×',cpc:'£0.54',status:'Active',statusCls:'bg'},
-        {name:"UK · Lids by Design - SP - PAT - XCTD",type:'Sponsored Products',spend:'£2,210',sales:'£5,695',acos:'38.8%',acosCls:'ba',roas:'2.58×',cpc:'£0.81',status:'Active',statusCls:'bg'},
-        {name:"UK · Eye-Liners - TDS - SP - Manual - b6trau91",type:'Sponsored Products',spend:'£1,380',sales:'£2,977',acos:'46.4%',acosCls:'ba',roas:'2.16×',cpc:'£1.09',status:'Paused',statusCls:'ba'},
-        {name:"UK · Lids by Design - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£1,323',sales:'£15,213',acos:'8.7%',acosCls:'bg',roas:'11.50×',cpc:'£0.72',status:'Active',statusCls:'bg'},
-        {name:"UK · NWN - Grow Bundle - TDS - SP - Manual - f1gc7tup",type:'Sponsored Products',spend:'£1,044',sales:'£859',acos:'121.5%',acosCls:'br',roas:'0.82×',cpc:'£0.82',status:'Paused',statusCls:'ba'},
-        {name:"UK · NWN - Grow Bundle - TDS - SP - Auto - f1gc7tup",type:'Sponsored Products',spend:'£1,033',sales:'£1,101',acos:'93.8%',acosCls:'br',roas:'1.07×',cpc:'£0.75',status:'Paused',statusCls:'ba'},
-        {name:"UK · HYDRTE Travel Bottles - SP - Auto - XCTD",type:'Sponsored Products',spend:'£969',sales:'£1,271',acos:'76.2%',acosCls:'br',roas:'1.31×',cpc:'£0.31',status:'Active',statusCls:'bg'},
-        {name:"UK · Newnique Brand Defense - SP - Default Manual - XCTD",type:'Sponsored Products',spend:'£856',sales:'£1,778',acos:'48.1%',acosCls:'ba',roas:'2.08×',cpc:'£0.94',status:'Active',statusCls:'bg'},
-        {name:"UK · Research - Universal Campaign - SP - Auto - XCTD",type:'Sponsored Products',spend:'£708',sales:'£806',acos:'87.7%',acosCls:'br',roas:'1.14×',cpc:'£0.67',status:'Active',statusCls:'bg'},
-        {name:"UK · Lilibeth Brow Shapers - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£511',sales:'£1,874',acos:'27.3%',acosCls:'bg',roas:'3.67×',cpc:'£0.83',status:'Active',statusCls:'bg'},
-        {name:"UK · HYDRTE Travel Bottles - SP - Manual - XCTD",type:'Sponsored Products',spend:'£483',sales:'£764',acos:'63.2%',acosCls:'br',roas:'1.58×',cpc:'£0.35',status:'Active',statusCls:'bg'}
+        {name:"UK · Lids by Design - SP - Manual - XCTD",type:'Sponsored Products',spend:'£8,382',sales:'£21,817',acos:'38.4%',acosCls:'ba',roas:'2.60×',cpc:'£0.99',status:'Active',statusCls:'bg'},
+        {name:"UK · Whitening Kits - SP - Manual - XCTD",type:'Sponsored Products',spend:'£6,026',sales:'£11,208',acos:'53.8%',acosCls:'ba',roas:'1.86×',cpc:'£0.90',status:'Paused',statusCls:'ba'},
+        {name:"UK · Contours Rx Brand Banner",type:'Sponsored Brands',spend:'£2,722',sales:'£9,633',acos:'28.3%',acosCls:'bg',roas:'3.54×',cpc:'£0.52',status:'Active',statusCls:'bg'},
+        {name:"UK · Lids by Design - SP - PAT - XCTD",type:'Sponsored Products',spend:'£2,218',sales:'£5,690',acos:'39.0%',acosCls:'ba',roas:'2.57×',cpc:'£0.80',status:'Active',statusCls:'bg'},
+        {name:"UK · Lids by Design - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£1,267',sales:'£14,048',acos:'9.0%',acosCls:'bg',roas:'11.09×',cpc:'£0.73',status:'Active',statusCls:'bg'},
+        {name:"UK · Eye-Liners - TDS - SP - Manual - b6trau91",type:'Sponsored Products',spend:'£1,247',sales:'£2,580',acos:'48.3%',acosCls:'ba',roas:'2.07×',cpc:'£1.12',status:'Paused',statusCls:'ba'},
+        {name:"UK · NWN - Grow Bundle - TDS - SP - Manual - f1gc7tup",type:'Sponsored Products',spend:'£1,026',sales:'£859',acos:'119.4%',acosCls:'br',roas:'0.84×',cpc:'£0.83',status:'Paused',statusCls:'ba'},
+        {name:"UK · HYDRTE Travel Bottles - SP - Auto - XCTD",type:'Sponsored Products',spend:'£1,016',sales:'£1,304',acos:'77.9%',acosCls:'br',roas:'1.28×',cpc:'£0.32',status:'Active',statusCls:'bg'},
+        {name:"UK · NWN - Grow Bundle - TDS - SP - Auto - f1gc7tup",type:'Sponsored Products',spend:'£964',sales:'£983',acos:'98.1%',acosCls:'br',roas:'1.02×',cpc:'£0.73',status:'Paused',statusCls:'ba'},
+        {name:"UK · Newnique Brand Defense - SP - Default Manual - XCTD",type:'Sponsored Products',spend:'£833',sales:'£1,578',acos:'52.8%',acosCls:'ba',roas:'1.89×',cpc:'£0.86',status:'Active',statusCls:'bg'},
+        {name:"UK · HYDRTE Travel Bottles - SP - Manual - XCTD",type:'Sponsored Products',spend:'£628',sales:'£984',acos:'63.8%',acosCls:'br',roas:'1.57×',cpc:'£0.30',status:'Active',statusCls:'bg'},
+        {name:"UK · Research - Universal Campaign - SP - Auto - XCTD",type:'Sponsored Products',spend:'£622',sales:'£619',acos:'100.5%',acosCls:'br',roas:'0.99×',cpc:'£0.64',status:'Active',statusCls:'bg'},
+        {name:"UK · Lilibeth Brow Shapers - SP - Branded Manual - XCTD",type:'Sponsored Products',spend:'£521',sales:'£1,896',acos:'27.5%',acosCls:'bg',roas:'3.64×',cpc:'£0.83',status:'Active',statusCls:'bg'}
       ]
       },
-      // Campaign-type pie for the same two windows (UK + US campaigns reports; SP #404935 / SB #9caf78 / SD #e8a87c).
+      // Campaign-type pie for the same windows (UK + US campaigns reports; SP #404935 / SB #9caf78 / SD #e8a87c).
       campaignMixByPeriod: {
-      '6m': { all:{slices:[{name:'Sponsored Products',color:'#404935',pct:87.8,sales:'£66.6k',acos:'42.2%'},{name:'Sponsored Brands',color:'#9caf78',pct:11.9,sales:'£9.0k',acos:'28.7%'},{name:'Sponsored Display',color:'#e8a87c',pct:0.3,sales:'£0.2k',acos:'154.3%'}]}, uk:{slices:[{name:'Sponsored Products',color:'#404935',pct:87.8,sales:'£66.4k',acos:'41.6%'},{name:'Sponsored Brands',color:'#9caf78',pct:11.9,sales:'£9.0k',acos:'28.7%'},{name:'Sponsored Display',color:'#e8a87c',pct:0.3,sales:'£0.2k',acos:'154.3%'}]}, usa:{slices:[{name:'Sponsored Products',color:'#404935',pct:100.0,sales:'£0.2k',acos:'225.1%'}]} },
-'12m': { all:{slices:[{name:'Sponsored Products',color:'#404935',pct:87.7,sales:'£72.3k',acos:'41.5%'},{name:'Sponsored Brands',color:'#9caf78',pct:12.1,sales:'£10.0k',acos:'28.1%'},{name:'Sponsored Display',color:'#e8a87c',pct:0.3,sales:'£0.2k',acos:'154.3%'}]}, uk:{slices:[{name:'Sponsored Products',color:'#404935',pct:87.6,sales:'£72.0k',acos:'41.0%'},{name:'Sponsored Brands',color:'#9caf78',pct:12.1,sales:'£10.0k',acos:'28.1%'},{name:'Sponsored Display',color:'#e8a87c',pct:0.3,sales:'£0.2k',acos:'154.3%'}]}, usa:{slices:[{name:'Sponsored Products',color:'#404935',pct:100.0,sales:'£0.2k',acos:'225.1%'}]} }
+      '6m': { all:{slices:[{name:'Sponsored Products',color:'#404935',pct:87.9,sales:'£72.0k',acos:'42.5%'},{name:'Sponsored Brands',color:'#9caf78',pct:11.8,sales:'£9.7k',acos:'29.1%'},{name:'Sponsored Display',color:'#e8a87c',pct:0.3,sales:'£0.2k',acos:'154.3%'}]}, uk:{slices:[{name:'Sponsored Products',color:'#404935',pct:87.9,sales:'£71.8k',acos:'41.9%'},{name:'Sponsored Brands',color:'#9caf78',pct:11.8,sales:'£9.7k',acos:'29.1%'},{name:'Sponsored Display',color:'#e8a87c',pct:0.3,sales:'£0.2k',acos:'154.3%'}]}, usa:{slices:[{name:'Sponsored Products',color:'#404935',pct:100.0,sales:'£0.2k',acos:'222.4%'}]} },
+'12m': { all:{slices:[{name:'Sponsored Products',color:'#404935',pct:87.9,sales:'£72.0k',acos:'42.5%'},{name:'Sponsored Brands',color:'#9caf78',pct:11.8,sales:'£9.7k',acos:'29.1%'},{name:'Sponsored Display',color:'#e8a87c',pct:0.3,sales:'£0.2k',acos:'154.3%'}]}, uk:{slices:[{name:'Sponsored Products',color:'#404935',pct:87.9,sales:'£71.8k',acos:'41.9%'},{name:'Sponsored Brands',color:'#9caf78',pct:11.8,sales:'£9.7k',acos:'29.1%'},{name:'Sponsored Display',color:'#e8a87c',pct:0.3,sales:'£0.2k',acos:'154.3%'}]}, usa:{slices:[{name:'Sponsored Products',color:'#404935',pct:100.0,sales:'£0.2k',acos:'222.4%'}]} }
       }
     },
     inventory: {
@@ -528,49 +526,49 @@ campaigns: [
   }
 };
 
-/* Products page — period + MARKET aware (MerchantSpring, pulled 1 Dec 2026). The KPI row and the Sales-by-Brand
-   groups follow the date selector (and the market chip). Windows: may = Nov 2026, 3m = Sep–Nov, 6m = YEAR TO DATE
-   (Jan–Nov 2026, matching the dropdown), 12m = Dec 2025–Nov 2026. UK = channel actuals (getSalesByPeriod monthly
-   buckets, GMT, includeTax:true; orders from getSalesByChannels); brand splits / Top Brand Rev from generated
+/* Products page — period + MARKET aware (MerchantSpring, pulled 1 Jan 2027). The KPI row and the Sales-by-Brand
+   groups follow the date selector (and the market chip). Windows: may = Dec 2026, 3m = Oct–Dec, 6m = YEAR TO DATE
+   (Jan–Dec 2026, matching the dropdown), 12m = Jan–Dec 2026 (same window as YTD this month). UK = channel actuals (getSalesByPeriod
+   monthly buckets, GMT, includeTax:true; orders from getSalesByChannels); brand splits / Top Brand Rev from generated
    salesByProduct reports (includeNoInventory:true) — brand sums equal the channel totals exactly in every window.
    Ireland €-converted at 0.855; USA $-converted at 0.78. The Performance-by-Market table (tableByPeriod) is owned by the
    warehouse block at the end of the file. */
 (function () {
   var P = window.DASHBOARD_DATA.sections.products;
-  var LBL = { may: 'Nov', '3m': '3-mo', '6m': 'YTD', '12m': '12-mo' };
+  var LBL = { may: 'Dec', '3m': '3-mo', '6m': 'YTD', '12m': '12-mo' };
   var UK = {
-    may: { rev:'£13,773', units:515, orders:471, aov:'£29.24', cvr:'6.4%', asp:'£26.74', topRev:'£9,459', topPct:'69%', sold:40 },
-    '3m': { rev:'£37,375', units:1429, orders:1335, aov:'£28.00', cvr:'7.2%', asp:'£26.15', topRev:'£26,358', topPct:'71%', sold:48 },
-    '6m': { rev:'£157,933', units:6000, orders:5621, aov:'£28.10', cvr:'8.1%', asp:'£26.32', topRev:'£111,983', topPct:'71%', sold:76 },
-    '12m': { rev:'£172,652', units:6560, orders:6139, aov:'£28.12', cvr:'8.2%', asp:'£26.32', topRev:'£120,528', topPct:'70%', sold:77 }
+    may: { rev:'£15,606', units:620, orders:566, aov:'£27.57', cvr:'8.3%', asp:'£25.17', topRev:'£9,153', topPct:'59%', sold:38 },
+    '3m': { rev:'£40,606', units:1600, orders:1477, aov:'£27.49', cvr:'7.5%', asp:'£25.38', topRev:'£26,656', topPct:'66%', sold:44 },
+    '6m': { rev:'£173,480', units:6619, orders:6186, aov:'£28.04', cvr:'8.1%', asp:'£26.21', topRev:'£121,122', topPct:'70%', sold:76 },
+    '12m': { rev:'£173,480', units:6619, orders:6186, aov:'£28.04', cvr:'8.1%', asp:'£26.21', topRev:'£121,122', topPct:'70%', sold:76 }
   };
   var IRL = {
-    may: { rev:'£216', units:6, orders:6, aov:'£35.98', cvr:'2.8%' },
-    '3m': { rev:'£535', units:15, orders:14, aov:'£38.20', cvr:'2.9%' },
-    '6m': { rev:'£3,007', units:92, orders:87, aov:'£34.56', cvr:'3.2%' },
-    '12m': { rev:'£3,339', units:103, orders:98, aov:'£34.07', cvr:'3.3%' }
+    may: { rev:'£401', units:10, orders:9, aov:'£44.55', cvr:'6.2%' },
+    '3m': { rev:'£722', units:19, orders:18, aov:'£40.11', cvr:'3.8%' },
+    '6m': { rev:'£3,408', units:102, orders:96, aov:'£35.50', cvr:'3.4%' },
+    '12m': { rev:'£3,408', units:102, orders:96, aov:'£35.50', cvr:'3.4%' }
   };
   var GROUPS = {
     // [name, sales, units, %share, adSpend, TACOS, tacosCls, CVR, cvrCls] — all four periods re-baked
-    // 1 Dec 2026 from generated salesByProduct reports (GMT, includeTax:true, includeNoInventory:true — without it delisted/OOS
-    // SKUs drop out and YTD reads £22k short), grouped by brand; brand totals equal the channel totals in every window
-    // (Nov £13,772.69 exact). CVR = ordered units ÷ sessions from generated trafficAndConversion (view:'skus') reports summed
-    // by brand ('—' under 50 sessions). Product-level ad spend excludes unallocated campaign spend (Nov £2,121 vs channel
-    // £2,335), so TACOS is a floor. Girlactik: no Nov sales → row kept at £0 with '—'. While and Wonder shown only where it sold.
-    // Hydrte Nov CVR 1.4% on 3,384 sessions — flagged for a listing/ads check.
+    // 1 Jan 2027 from generated salesByProduct reports (GMT, includeTax:true, includeNoInventory:true — without it delisted/OOS
+    // SKUs drop out), grouped by brand; brand totals equal the channel totals in every window (Dec £15,605.62 exact). CVR = ordered
+    // units ÷ sessions from generated trafficAndConversion (view:'skus') reports summed by brand ('—' under 50 sessions; 31 Dec sessions
+    // had not landed, so Dec CVR reads slightly high). Product-level ad spend excludes unallocated campaign spend (Dec £2,448 vs channel
+    // £2,687), so TACOS is a floor. Girlactik: no sales since Sep → row kept at £0 with '—'. While and Wonder shown only where it sold.
+    // Hydrte Dec CVR 1.9% on 2,114 sessions — flagged for a listing/ads check.
     // bg <20% · ba 20–40% · br >40% (TACOS); CVR bg ≥8% · ba 3–8% · br <3%.
-    may:  [['Contours Rx — Eyelid Strips','£9,459',278,'69%','£649','6.9%','bg','11.4%','bg'],['White Luxe — Teeth Whitening','£1,368',40,'10%','£540','39.5%','ba','5.8%','ba'],['Newnique — Hair Growth','£1,240',75,'9%','£466','37.6%','ba','7.1%','ba'],['Hydrte — Travel Bottles','£1,036',51,'8%','£379','36.6%','ba','1.4%','br'],['Lilibeth — Brow & Dermaplaning','£670',71,'5%','£86','12.8%','bg','19.4%','bg'],['Girlactik — Eyeliner','£0',0,'0%','£0','—','bb','—','bb']],
-    '3m':  [['Contours Rx — Eyelid Strips','£26,358',791,'71%','£1,950','7.4%','bg','11.0%','bg'],['White Luxe — Teeth Whitening','£3,393',112,'9%','£1,671','49.2%','br','5.1%','ba'],['Newnique — Hair Growth','£3,360',194,'9%','£1,793','53.4%','br','5.1%','ba'],['Lilibeth — Brow & Dermaplaning','£2,211',234,'6%','£329','14.9%','bg','16.5%','bg'],['Hydrte — Travel Bottles','£1,931',91,'5%','£927','48.0%','br','1.6%','br'],['Girlactik — Eyeliner','£122',7,'0%','£0','0.0%','bg','—','bb']],
-    '6m':  [['Contours Rx — Eyelid Strips','£111,983',3324,'71%','£11,426','10.2%','bg','9.3%','bg'],['White Luxe — Teeth Whitening','£16,733',536,'11%','£6,619','39.6%','ba','5.2%','ba'],['Newnique — Hair Growth','£10,135',539,'6%','£4,946','48.8%','br','5.1%','ba'],['Lilibeth — Brow & Dermaplaning','£10,024',1072,'6%','£1,726','17.2%','bg','17.6%','bg'],['Girlactik — Eyeliner','£5,522',364,'3%','£1,747','31.6%','ba','10.8%','bg'],['Hydrte — Travel Bottles','£3,458',161,'2%','£1,512','43.7%','br','2.1%','br'],['While and Wonder — Tummy Time Play Mat','£78',4,'0%','£0','0.0%','bg','3.2%','ba']],
-    '12m':  [['Contours Rx — Eyelid Strips','£120,528',3581,'70%','£12,442','10.3%','bg','9.3%','bg'],['White Luxe — Teeth Whitening','£18,716',585,'11%','£6,655','35.6%','ba','5.3%','ba'],['Newnique — Hair Growth','£11,860',592,'7%','£5,397','45.5%','br','5.2%','ba'],['Lilibeth — Brow & Dermaplaning','£11,250',1194,'7%','£1,904','16.9%','bg','17.6%','bg'],['Girlactik — Eyeliner','£6,415',425,'4%','£1,927','30.0%','ba','10.5%','bg'],['Hydrte — Travel Bottles','£3,458',161,'2%','£1,512','43.7%','br','2.1%','br'],['While and Wonder — Tummy Time Play Mat','£426',22,'0%','£0','0.0%','bg','6.1%','ba']]
+    may:  [['Contours Rx — Eyelid Strips','£9,153',265,'59%','£688','7.5%','bg','10.2%','bg'],['White Luxe — Teeth Whitening','£3,438',85,'22%','£602','17.5%','bg','8.8%','bg'],['Newnique — Hair Growth','£1,362',140,'9%','£756','55.5%','br','10.2%','bg'],['Hydrte — Travel Bottles','£839',40,'5%','£302','36.0%','ba','1.9%','br'],['Lilibeth — Brow & Dermaplaning','£814',90,'5%','£100','12.3%','bg','26.1%','bg'],['Girlactik — Eyeliner','£0',0,'0%','£0','—','bb','—','bb']],
+    '3m':  [['Contours Rx — Eyelid Strips','£26,656',786,'66%','£1,961','7.4%','bg','10.6%','bg'],['White Luxe — Teeth Whitening','£5,680',162,'14%','£1,558','27.4%','ba','6.8%','ba'],['Newnique — Hair Growth','£3,518',282,'9%','£1,616','45.9%','br','8.1%','bg'],['Hydrte — Travel Bottles','£2,387',114,'6%','£999','41.8%','br','1.7%','br'],['Lilibeth — Brow & Dermaplaning','£2,365',256,'6%','£297','12.5%','bg','19.9%','bg'],['Girlactik — Eyeliner','£0',0,'0%','£0','—','bb','—','bb']],
+    '6m':  [['Contours Rx — Eyelid Strips','£121,122',3589,'70%','£12,115','10.0%','bg','9.4%','bg'],['White Luxe — Teeth Whitening','£20,128',620,'12%','£7,221','35.9%','ba','5.5%','ba'],['Newnique — Hair Growth','£11,494',679,'7%','£5,703','49.6%','br','5.7%','ba'],['Lilibeth — Brow & Dermaplaning','£10,839',1162,'6%','£1,828','16.9%','bg','18.0%','bg'],['Girlactik — Eyeliner','£5,522',364,'3%','£1,747','31.6%','ba','10.8%','bg'],['Hydrte — Travel Bottles','£4,297',201,'2%','£1,808','42.1%','br','2.0%','br'],['While and Wonder — Tummy Time Play Mat','£78',4,'0%','£0','0.0%','bg','3.3%','ba']],
+    '12m':  [['Contours Rx — Eyelid Strips','£121,122',3589,'70%','£12,115','10.0%','bg','9.4%','bg'],['White Luxe — Teeth Whitening','£20,128',620,'12%','£7,221','35.9%','ba','5.5%','ba'],['Newnique — Hair Growth','£11,494',679,'7%','£5,703','49.6%','br','5.7%','ba'],['Lilibeth — Brow & Dermaplaning','£10,839',1162,'6%','£1,828','16.9%','bg','18.0%','bg'],['Girlactik — Eyeliner','£5,522',364,'3%','£1,747','31.6%','ba','10.8%','bg'],['Hydrte — Travel Bottles','£4,297',201,'2%','£1,808','42.1%','br','2.0%','br'],['While and Wonder — Tummy Time Play Mat','£78',4,'0%','£0','0.0%','bg','3.3%','ba']]
   };
   function num(x) { return x.toLocaleString('en-GB'); }
   function gbp(s) { return Number(String(s).replace(/[^0-9.]/g, '')); }
   var USA = {
-    may: { rev:'£92', units:12, orders:11, aov:'£8.33', adSpend:'£170', tacos:'185.5%' },
-    '3m': { rev:'£388', units:45, orders:42, aov:'£9.23', adSpend:'£373', tacos:'96.1%' },
-    '6m': { rev:'£2,196', units:184, orders:180, aov:'£12.20', adSpend:'£479', tacos:'21.8%' },
-    '12m': { rev:'£2,196', units:184, orders:180, aov:'£12.20', adSpend:'£479', tacos:'21.8%' }
+    may: { rev:'£46', units:7, orders:5, aov:'£9.17', adSpend:'£5', tacos:'11.3%' },
+    '3m': { rev:'£238', units:30, orders:25, aov:'£9.51', adSpend:'£188', tacos:'79.0%' },
+    '6m': { rev:'£2,243', units:191, orders:185, aov:'£12.12', adSpend:'£486', tacos:'21.7%' },
+    '12m': { rev:'£2,243', units:191, orders:185, aov:'£12.12', adSpend:'£486', tacos:'21.7%' }
   };
   // 'All Markets' = UK + Ireland + USA combined (USA placed its first real orders in June 2026).
   // Ireland is ~100% Contours Rx, so it rolls into Top Brand; USA is 100% Newnique, so it doesn't.
@@ -578,14 +576,14 @@ campaigns: [
     var rev = gbp(u.rev) + gbp(r.rev) + gbp(a.rev), units = u.units + r.units + a.units, orders = u.orders + r.orders + a.orders;
     var topRev = gbp(u.topRev) + gbp(r.rev);
     return [
-      { bar:'#404935',      lbl:'Active SKUs',    val:'63',                                dCls:'df', d:'UK + IRL + USA',    s:u.sold + ' sold (' + lbl + ')' },
+      { bar:'#404935',      lbl:'Active SKUs',    val:'65',                                dCls:'df', d:'UK + IRL + USA',    s:u.sold + ' sold (' + lbl + ')' },
       { bar:'var(--green)', lbl:'Top Brand Rev.', val:'£' + num(Math.round(topRev)),       dCls:'du', d:'Contours Rx',       s:Math.round(topRev / rev * 100) + '% of ' + lbl + ' sales' },
       { bar:'var(--blue)',  lbl:'Orders',         val:num(orders),                         dCls:'df', d:lbl + ' · All Markets', s:'AOV £' + (rev / orders).toFixed(2) },
       { bar:'var(--amber)', lbl:'ASP',            val:'£' + (rev / units).toFixed(2),      dCls:'df', d:lbl + ' avg',        s:'per unit' }
     ];
   }
   function ukCards(u, lbl) { return [
-    { bar:'#404935',      lbl:'Active SKUs',    val:'63',          dCls:'df', d:'UK listings',  s:u.sold + ' sold (' + lbl + ')' },
+    { bar:'#404935',      lbl:'Active SKUs',    val:'65',          dCls:'df', d:'UK listings',  s:u.sold + ' sold (' + lbl + ')' },
     { bar:'var(--green)', lbl:'Top Brand Rev.', val:u.topRev,      dCls:'du', d:'Contours Rx',  s:u.topPct + ' of ' + lbl + ' sales' },
     { bar:'var(--blue)',  lbl:'Orders',         val:num(u.orders), dCls:'df', d:lbl + ' actuals', s:'AOV ' + u.aov },
     { bar:'var(--amber)', lbl:'ASP',            val:u.asp,         dCls:'df', d:lbl + ' avg',     s:'per unit' }
@@ -624,7 +622,7 @@ campaigns: [
     ];
   }
   // USA — Newnique only, 100% of USA. Ad spend per window from getSalesByPeriod / campaigns reports (US$, converted at 0.78):
-  // Nov $217.90 spend vs $117.47 sales (TACOS 185%) — ads not paying back, flagged.
+  // Dec $6.65 spend (ads paused) vs $58.79 sales; Nov was $220.60 vs $118.72 (TACOS 186%).
   function usaGroups(a, p) {
     var t = parseFloat(a.tacos);
     return [
@@ -644,25 +642,25 @@ campaigns: [
 /* ============================================================================================
    SHOPIFY (D2C) — sections.shopify  ·  brand-filtered: All / Newnique / Contours Rx (2 stores)
    --------------------------------------------------------------------------------------------
-   'may' (November 2026), '3m' (Sep–Nov), '6m' (Year to Date · Jan–Nov) and '12m' (Dec 2025–Nov 2026) re-baked 1 Dec 2026,
-   native GBP, Contours Rx order-side = TOTAL REVENUE INCLUDING VAT (includeTax:true; Nov £1,382.47 reconciles to the
-   penny between the monthly bucket and the per-product pull, and all four windows' product sums equal the
-   monthly-bucket sums). VAT only started appearing in the data mid-year; earlier months carry none.
+   'may' (December 2026), '3m' (Oct–Dec), '6m' (Year to Date · Jan–Dec) and '12m' (Jan–Dec 2026, same window as YTD this month) re-baked
+   1 Jan 2027, native GBP, Contours Rx order-side = TOTAL REVENUE INCLUDING VAT (includeTax:true; Dec £1,205.10 reconciles to the
+   penny between the monthly bucket and the per-product pull, and every window's product sum equals the
+   monthly-bucket sum). VAT only started appearing in the data mid-year; earlier months carry none.
    Pairs two sources, mirroring the Amazon side:
    • ORDER-SIDE (revenue, orders, AOV, units, product mix, stock-on-hand) → MerchantSpring's Shopify
      channels — Contours Rx ch 33616599, Newnique ch 110450469.
    • SESSION-SIDE (sessions, CVR, the cart→checkout→purchase funnel, traffic-by-channel) → GA4 via the
      Reporting Ninja connector (properties/394327082 Contours Rx, properties/506386258 Newnique).
-   Revenue rose 3.1% MoM in November (£1,341→£1,382). GA4 sessions halved (1,251→618): paid Cross-network traffic fell
-   from 646 sessions in Oct to 15 in Nov (paid campaign paused/ended? [TO CONFIRM]), organic/direct held.
-   November GA4 'Reached Checkout' (47) exceeds 'Added to Cart' (34) — a tracking gap (e.g. express checkout skips
-   add_to_cart), so the Nov checkout step is shown as unavailable rather than baked.
-   Per-product 'orders' show '—' (the product report has units, not orders). GA4 purchases (25 Nov) run below the
-   Orders KPI (43) — orders include repeat/manual/no-session orders; both valid, kept separate.
-   "Returning Cust." stays unavailable (GA4 records only ~58% of Shopify orders; purchaser split not trustworthy).
-   Newnique: MerchantSpring now shows partial order history (May–Oct 2026) but £0 / no orders in November — its
+   Revenue fell 12.8% MoM in December (£1,382→£1,205). GA4 sessions doubled (619→1,273): paid Cross-network traffic resumed
+   (15→559 sessions) without more orders (43→38), so conversion halved (4.0%→2.1%).
+   GA4 'Reached Checkout' exceeds 'Added to Cart' in December (45 vs 42) and Oct–Dec (131 vs 123) — a tracking gap (e.g. express
+   checkout skips add_to_cart), so the checkout step is shown as unavailable for those two windows.
+   Per-product 'orders' show '—' (the product report has units, not orders). GA4 purchases (27 Dec) run below the
+   Orders KPI (38) — orders include repeat/manual/no-session orders; both valid, kept separate.
+   "Returning Cust." stays unavailable (GA4 shows purchasers = first-time purchasers, 27 = 27; split not trustworthy).
+   Newnique: MerchantSpring shows partial order history (May–Oct 2026, £0 in Nov, 5 orders / £112.98 in Dec) — its
    ORDER-SIDE cards stay "pending Executive integration" until the feed is confirmed complete [TO CONFIRM]; its GA4
-   session-side IS live (103 sessions Nov). 'all' equals Contours Rx (see the derivation at the bottom).
+   session-side IS live (230 sessions Dec). 'all' equals Contours Rx (see the derivation at the bottom).
    Read by app.js → renderShopify() / renderShopBrands(); follows the shared date-range selector. */
 window.DASHBOARD_DATA.sections.shopify = {
   brands: [
@@ -673,126 +671,127 @@ window.DASHBOARD_DATA.sections.shopify = {
   data: {
     contoursrx: {
       label: 'Contours Rx UK', store: 'contours-rx.co.uk',
-      // 6-month revenue trend (Jun 2026 → Nov 2026), MerchantSpring Shopify channel 33616599, TOTAL REVENUE
-      // INCLUDING VAT (includeTax:true). Monthly buckets (GMT); Nov £1,382.47 ties to the penny with the per-product breakdown.
+      // 6-month revenue trend (Jul 2026 → Dec 2026), MerchantSpring Shopify channel 33616599, TOTAL REVENUE
+      // INCLUDING VAT (includeTax:true). Monthly buckets (GMT); Dec £1,205.10 ties to the penny with the per-product breakdown.
       chart: {
         max: 4000, yTicks: ['£4k', '£3k', '£2k', '£1k', '£0'],
-        xLabels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'], xHighlight: '#404935',
-        series: [ { values: [2783,2387,3919,1499,1341,1382], color: '#404935', area: true, main: true } ],
+        xLabels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], xHighlight: '#404935',
+        series: [ { values: [2387,3919,1499,1341,1382,1205], color: '#404935', area: true, main: true } ],
         legend: [ { name: 'Revenue (inc. VAT)', color: '#404935' } ]
       },
-      // Current on-hand snapshot from MerchantSpring (Shopify channel, 1 Dec 2026). Cover = vs Nov run-rate (46 Lids units).
-      // Lids 2,809 → 2,765 vs 1 Nov (46 sold; −2 net adjustment [TO CONFIRM]).
+      // Current on-hand snapshot from MerchantSpring (Shopify channel, 1 Jan 2027). Cover = vs Dec run-rate (42 Lids units).
+      // Lids 2,765 → 2,850 vs 1 Dec despite 42 sold (+127 net: stock-in or count adjustment [TO CONFIRM]).
       stock: [
-        { name: 'Lids by Design Eyelid Lift Strips', note: '7 size variants · all in stock', level: 'g', units: '2,765 units', cover: 'ample cover' },
+        { name: 'Lids by Design Eyelid Lift Strips', note: '7 size variants · all in stock', level: 'g', units: '2,850 units', cover: 'ample cover' },
         { name: 'Botanical Lash & Brow Serum',       note: 'SKU CR BLBS · Healthy',            level: 'g', units: '162 units',   cover: 'ample cover' },
         { name: 'Exfoliating B5 Prep Pads 30pk',     note: 'SKU CR B5PREP · Healthy',          level: 'g', units: '91 units',    cover: 'ample cover' },
         { name: 'Dermal Blade (3 pack)',             note: 'SKU CR DERMA · no sale since Nov 2025', level: 'g', units: '11 units',  cover: 'ample cover' }
       ],
-      // Traffic by GA4 default channel group (November 2026) via Reporting Ninja. Sum shown = 548 of 618 sessions
-      // (smaller channels omitted). Paid Cross-network fell to 15 sessions (646 in Oct).
+      // Traffic by GA4 default channel group (December 2026) via Reporting Ninja. Sum shown = 1,181 of 1,273 sessions
+      // (smaller channels omitted). Paid Cross-network back to 559 sessions (15 in Nov).
       traffic: [
-        { lbl: 'Organic Search', pct: 43, val: '267', color: 'brand' },
-        { lbl: 'Direct',         pct: 39, val: '244', color: 'blue' },
-        { lbl: 'AI Assistant',   pct: 6,  val: '37',  color: 'amber' }
+        { lbl: 'Cross-network (paid)', pct: 44, val: '559', color: 'brand' },
+        { lbl: 'Direct',         pct: 30, val: '380', color: 'blue' },
+        { lbl: 'Organic Search', pct: 15, val: '194', color: 'amber' },
+        { lbl: 'AI Assistant',   pct: 4,  val: '48',  color: 'green' }
       ],
       byPeriod: {
         may: {
           kpis1: [
-            { bar: '#404935',      lbl: 'Revenue (inc. VAT)', val: '£1,382',  dCls: 'du', d: '▲ 3.1% MoM',  s: 'vs £1,341 Oct (inc. VAT)' },
-            { bar: 'var(--blue)',  lbl: 'Orders',    val: '43',     dCls: 'dd', d: '▼ 2.3% MoM',  s: '44 orders Oct' },
-            { bar: 'var(--green)', lbl: 'AOV',       val: '£32.15',  dCls: 'du', d: '▲ £1.68 MoM',  s: '£30.47 Oct' },
-            { bar: 'var(--amber)', lbl: 'ASP',       val: '£29.41',  dCls: 'df', d: 'revenue ÷ units',  s: '47 units sold' }
+            { bar: '#404935',       lbl: 'Revenue (inc. VAT)', val: '£1,205', dCls: 'dd', d: '▼ 12.8% MoM', s: 'vs £1,382 Nov (inc. VAT)' },
+            { bar: 'var(--blue)',   lbl: 'Orders',          val: '38', dCls: 'dd', d: '▼ 11.6% MoM', s: '43 orders Nov' },
+            { bar: 'var(--green)',  lbl: 'AOV',             val: '£31.71', dCls: 'dd', d: '▼ £0.44 MoM', s: '£32.15 Nov' },
+            { bar: 'var(--amber)',  lbl: 'ASP',             val: '£28.69', dCls: 'df', d: 'revenue ÷ units', s: '42 units sold' }
           ],
           kpis2: [
-            { bar: '#404935',      lbl: 'Conversion Rate', val: '4.05%',  dCls: 'df', d: 'GA4 · sessions', s: '25 of 618 sessions' },
-            { bar: 'var(--blue)',  lbl: 'Sessions',        val: '618',  dCls: 'dd', d: '▼ 50.6% MoM', s: 'GA4 · vs 1,251 Oct' },
-            { bar: 'var(--green)', lbl: 'Units Sold',      val: '47',    dCls: 'df', d: 'Lids 46 · Other 1', s: '2 active SKUs' },
+            { bar: '#404935',       lbl: 'Conversion Rate', val: '2.12%', dCls: 'df', d: 'GA4 · sessions', s: '27 of 1,273 sessions' },
+            { bar: 'var(--blue)',   lbl: 'Sessions',        val: '1,273', dCls: 'du', d: '▲ 105.7% MoM', s: 'GA4 · vs 619 Nov · paid traffic resumed' },
+            { bar: 'var(--green)',  lbl: 'Units Sold',      val: '42', dCls: 'df', d: 'Lids 42 · Other 0', s: '1 active product' },
             { bar: 'var(--amber)', lbl: 'Returning Cust.', val: '—',      dCls: 'df', d: 'Data unavailable', s: 'GA4 purchaser split not reliable' }
           ],
           funnel: [
-            { lbl: 'Sessions',         val: '618', pct: '100%', w: 100 },
-            { lbl: 'Added to Cart',    val: '34',   pct: '5.5%', w: 5.5, sub: 'GA4 · 5.5% of sessions' },
-            { lbl: 'Reached Checkout', val: '—',   pct: '—', w: 0, sub: 'GA4 checkouts (47) exceed carts — tracking gap, not shown' },
-            { lbl: 'Purchased',        val: '25',   pct: '4.0%', w: 4.0, sub: '4.05% CVR' }
+            { lbl: 'Sessions',         val: '1,273', pct: '100%', w: 100 },
+            { lbl: 'Added to Cart',    val: '42',   pct: '3.3%', w: 3.3, sub: 'GA4 · 3.3% of sessions' },
+            { lbl: 'Reached Checkout', val: '—',   pct: '—', w: 0, sub: 'GA4 checkouts (45) exceed carts — tracking gap, not shown' },
+            { lbl: 'Purchased',        val: '27',   pct: '2.1%', w: 2.1, sub: '2.12% CVR' }
           ],
           products: [
-            { name: 'Lids by Design Eyelid Lift Strips', net: '£1,362', units: '46', asp: '£29.60', orders: '—', share: '98.5%', shareCls: 'bg' },
-            { name: 'Exfoliating B5 Prep Pads 30pk', net: '£21', units: '1', asp: '£20.67', orders: '—', share: '1.5%', shareCls: 'bb' },
+            { name: 'Lids by Design Eyelid Lift Strips', net: '£1,205', units: '42', asp: '£28.69', orders: '—', share: '100.0%', shareCls: 'bg' },
+            { name: 'Exfoliating B5 Prep Pads 30pk', net: '£0', units: '0', asp: '—', orders: '—', share: '—', shareCls: 'br' },
             { name: 'Botanical Lash & Brow Serum', net: '£0', units: '0', asp: '—', orders: '—', share: '—', shareCls: 'br' },
             { name: 'Dermal Blade (3 pack)', net: '£0', units: '0', asp: '—', orders: '—', share: '—', shareCls: 'br' }
           ]
         },
         '3m': {
           kpis1: [
-            { bar: '#404935',      lbl: 'Revenue (inc. VAT)', val: '£4,222',  dCls: 'df', d: '3-mo actuals',  s: 'Sep–Nov 2026' },
-            { bar: 'var(--blue)',  lbl: 'Orders',    val: '135',     dCls: 'df', d: '3-mo actuals',  s: 'AOV £31.27' },
-            { bar: 'var(--green)', lbl: 'AOV',       val: '£31.27',  dCls: 'df', d: '3-mo blended',  s: '' },
-            { bar: 'var(--amber)', lbl: 'ASP',       val: '£28.92',  dCls: 'df', d: 'revenue ÷ units',  s: '146 units sold' }
+            { bar: '#404935',       lbl: 'Revenue (inc. VAT)', val: '£3,928', dCls: 'df', d: '3-mo actuals', s: 'Oct–Dec 2026' },
+            { bar: 'var(--blue)',   lbl: 'Orders',          val: '125', dCls: 'df', d: '3-mo actuals', s: 'AOV £31.43' },
+            { bar: 'var(--green)',  lbl: 'AOV',             val: '£31.43', dCls: 'df', d: '3-mo blended', s: '' },
+            { bar: 'var(--amber)',  lbl: 'ASP',             val: '£28.88', dCls: 'df', d: 'revenue ÷ units', s: '136 units sold' }
           ],
           kpis2: [
-            { bar: '#404935',      lbl: 'Conversion Rate', val: '2.82%',  dCls: 'df', d: 'GA4 · sessions', s: '85 of 3,017 sessions' },
-            { bar: 'var(--blue)',  lbl: 'Sessions',        val: '3,017',  dCls: 'df', d: 'GA4 · Sep–Nov 2026', s: 'GA4 actuals' },
-            { bar: 'var(--green)', lbl: 'Units Sold',      val: '146',    dCls: 'df', d: 'Lids 144 · Other 2', s: 'Sep–Nov 2026' },
+            { bar: '#404935',       lbl: 'Conversion Rate', val: '2.62%', dCls: 'df', d: 'GA4 · sessions', s: '83 of 3,162 sessions' },
+            { bar: 'var(--blue)',   lbl: 'Sessions',        val: '3,162', dCls: 'df', d: 'GA4 · Oct–Dec 2026', s: 'GA4 actuals' },
+            { bar: 'var(--green)',  lbl: 'Units Sold',      val: '136', dCls: 'df', d: 'Lids 135 · Other 1', s: 'Oct–Dec 2026' },
             { bar: 'var(--amber)', lbl: 'Returning Cust.', val: '—',      dCls: 'df', d: 'Data unavailable', s: 'GA4 purchaser split not reliable' }
           ],
           funnel: [
-            { lbl: 'Sessions',         val: '3,017', pct: '100%', w: 100 },
-            { lbl: 'Added to Cart',    val: '127',   pct: '4.2%', w: 4.2, sub: 'GA4 · 4.2% of sessions' },
-            { lbl: 'Reached Checkout', val: '121',   pct: '4.0%', w: 4.0, sub: '95% of carts retained' },
-            { lbl: 'Purchased',        val: '85',   pct: '2.8%', w: 2.8, sub: '70% of checkouts · 2.82% CVR' }
+            { lbl: 'Sessions',         val: '3,162', pct: '100%', w: 100 },
+            { lbl: 'Added to Cart',    val: '123',   pct: '3.9%', w: 3.9, sub: 'GA4 · 3.9% of sessions' },
+            { lbl: 'Reached Checkout', val: '—',   pct: '—', w: 0, sub: 'GA4 checkouts (131) exceed carts — tracking gap, not shown' },
+            { lbl: 'Purchased',        val: '83',   pct: '2.6%', w: 2.6, sub: '2.62% CVR' }
           ],
           products: [
-            { name: 'Lids by Design Eyelid Lift Strips', net: '£4,178', units: '144', asp: '£29.02', orders: '—', share: '99.0%', shareCls: 'bg' },
-            { name: 'Other SKUs (B5 · Serum · Dermal · Tweezers)', net: '£44', units: '2', asp: '£21.82', orders: '—', share: '1.0%', shareCls: 'bb' }
+            { name: 'Lids by Design Eyelid Lift Strips', net: '£3,908', units: '135', asp: '£28.95', orders: '—', share: '99.5%', shareCls: 'bg' },
+            { name: 'Other SKUs (B5 · Serum · Dermal · Tweezers)', net: '£21', units: '1', asp: '£20.67', orders: '—', share: '0.5%', shareCls: 'bb' }
           ]
         },
         '6m': {
           kpis1: [
-            { bar: '#404935',      lbl: 'Revenue (inc. VAT)', val: '£26,625',  dCls: 'df', d: 'YTD actuals',  s: 'Jan–Nov 2026' },
-            { bar: 'var(--blue)',  lbl: 'Orders',    val: '921',     dCls: 'df', d: 'YTD actuals',  s: 'AOV £28.91' },
-            { bar: 'var(--green)', lbl: 'AOV',       val: '£28.91',  dCls: 'df', d: 'YTD blended',  s: '' },
-            { bar: 'var(--amber)', lbl: 'ASP',       val: '£26.89',  dCls: 'df', d: 'revenue ÷ units',  s: '990 units sold' }
+            { bar: '#404935',       lbl: 'Revenue (inc. VAT)', val: '£27,830', dCls: 'df', d: 'YTD actuals', s: 'Jan–Dec 2026' },
+            { bar: 'var(--blue)',   lbl: 'Orders',          val: '959', dCls: 'df', d: 'YTD actuals', s: 'AOV £29.02' },
+            { bar: 'var(--green)',  lbl: 'AOV',             val: '£29.02', dCls: 'df', d: 'YTD blended', s: '' },
+            { bar: 'var(--amber)',  lbl: 'ASP',             val: '£26.97', dCls: 'df', d: 'revenue ÷ units', s: '1,032 units sold' }
           ],
           kpis2: [
-            { bar: '#404935',      lbl: 'Conversion Rate', val: '2.60%',  dCls: 'df', d: 'GA4 · sessions', s: '572 of 22,002 sessions' },
-            { bar: 'var(--blue)',  lbl: 'Sessions',        val: '22,002',  dCls: 'df', d: 'GA4 · Jan–Nov 2026', s: 'GA4 actuals' },
-            { bar: 'var(--green)', lbl: 'Units Sold',      val: '990',    dCls: 'df', d: 'Lids 968 · Other 22', s: 'Jan–Nov 2026' },
+            { bar: '#404935',       lbl: 'Conversion Rate', val: '2.58%', dCls: 'df', d: 'GA4 · sessions', s: '599 of 23,185 sessions' },
+            { bar: 'var(--blue)',   lbl: 'Sessions',        val: '23,185', dCls: 'df', d: 'GA4 · Jan–Dec 2026', s: 'GA4 actuals' },
+            { bar: 'var(--green)',  lbl: 'Units Sold',      val: '1,032', dCls: 'df', d: 'Lids 1,010 · Other 22', s: 'Jan–Dec 2026' },
             { bar: 'var(--amber)', lbl: 'Returning Cust.', val: '—',      dCls: 'df', d: 'Data unavailable', s: 'GA4 purchaser split not reliable' }
           ],
           funnel: [
-            { lbl: 'Sessions',         val: '22,002', pct: '100%', w: 100 },
-            { lbl: 'Added to Cart',    val: '966',   pct: '4.4%', w: 4.4, sub: 'GA4 · 4.4% of sessions' },
-            { lbl: 'Reached Checkout', val: '612',   pct: '2.8%', w: 2.8, sub: '63% of carts retained' },
-            { lbl: 'Purchased',        val: '572',   pct: '2.6%', w: 2.6, sub: '93% of checkouts · 2.60% CVR' }
+            { lbl: 'Sessions',         val: '23,185', pct: '100%', w: 100 },
+            { lbl: 'Added to Cart',    val: '1,008',   pct: '4.3%', w: 4.3, sub: 'GA4 · 4.3% of sessions' },
+            { lbl: 'Reached Checkout', val: '657',   pct: '2.8%', w: 2.8, sub: '65% of carts retained' },
+            { lbl: 'Purchased',        val: '599',   pct: '2.6%', w: 2.6, sub: '91% of checkouts · 2.58% CVR' }
           ],
           products: [
-            { name: 'Lids by Design Eyelid Lift Strips', net: '£26,170', units: '968', asp: '£27.04', orders: '—', share: '98.3%', shareCls: 'bg' },
-            { name: 'Other SKUs (B5 · Serum · Dermal · Tweezers)', net: '£455', units: '22', asp: '£20.66', orders: '—', share: '1.7%', shareCls: 'bb' }
+            { name: 'Lids by Design Eyelid Lift Strips', net: '£27,376', units: '1,010', asp: '£27.10', orders: '—', share: '98.4%', shareCls: 'bg' },
+            { name: 'Other SKUs (B5 · Serum · Dermal · Tweezers)', net: '£455', units: '22', asp: '£20.66', orders: '—', share: '1.6%', shareCls: 'bb' }
           ]
         },
         '12m': {
           kpis1: [
-            { bar: '#404935',      lbl: 'Revenue (inc. VAT)', val: '£28,488',  dCls: 'df', d: '12-mo actuals',  s: 'Dec 25–Nov 26' },
-            { bar: 'var(--blue)',  lbl: 'Orders',    val: '987',     dCls: 'df', d: '12-mo actuals',  s: 'AOV £28.86' },
-            { bar: 'var(--green)', lbl: 'AOV',       val: '£28.86',  dCls: 'df', d: '12-mo blended',  s: '' },
-            { bar: 'var(--amber)', lbl: 'ASP',       val: '£26.93',  dCls: 'df', d: 'revenue ÷ units',  s: '1,058 units sold' }
+            { bar: '#404935',       lbl: 'Revenue (inc. VAT)', val: '£27,830', dCls: 'df', d: '12-mo actuals', s: 'Jan–Dec 2026' },
+            { bar: 'var(--blue)',   lbl: 'Orders',          val: '959', dCls: 'df', d: '12-mo actuals', s: 'AOV £29.02' },
+            { bar: 'var(--green)',  lbl: 'AOV',             val: '£29.02', dCls: 'df', d: '12-mo blended', s: '' },
+            { bar: 'var(--amber)',  lbl: 'ASP',             val: '£26.97', dCls: 'df', d: 'revenue ÷ units', s: '1,032 units sold' }
           ],
           kpis2: [
-            { bar: '#404935',      lbl: 'Conversion Rate', val: '2.49%',  dCls: 'df', d: 'GA4 · sessions', s: '611 of 24,511 sessions' },
-            { bar: 'var(--blue)',  lbl: 'Sessions',        val: '24,511',  dCls: 'df', d: 'GA4 · Dec 25–Nov 26', s: 'GA4 actuals' },
-            { bar: 'var(--green)', lbl: 'Units Sold',      val: '1,058',    dCls: 'df', d: 'Lids 1035 · Other 23', s: 'Dec 25–Nov 26' },
+            { bar: '#404935',       lbl: 'Conversion Rate', val: '2.58%', dCls: 'df', d: 'GA4 · sessions', s: '599 of 23,185 sessions' },
+            { bar: 'var(--blue)',   lbl: 'Sessions',        val: '23,185', dCls: 'df', d: 'GA4 · Jan–Dec 2026', s: 'GA4 actuals' },
+            { bar: 'var(--green)',  lbl: 'Units Sold',      val: '1,032', dCls: 'df', d: 'Lids 1,010 · Other 22', s: 'Jan–Dec 2026' },
             { bar: 'var(--amber)', lbl: 'Returning Cust.', val: '—',      dCls: 'df', d: 'Data unavailable', s: 'GA4 purchaser split not reliable' }
           ],
           funnel: [
-            { lbl: 'Sessions',         val: '24,511', pct: '100%', w: 100 },
-            { lbl: 'Added to Cart',    val: '1,043',   pct: '4.3%', w: 4.3, sub: 'GA4 · 4.3% of sessions' },
-            { lbl: 'Reached Checkout', val: '667',   pct: '2.7%', w: 2.7, sub: '64% of carts retained' },
-            { lbl: 'Purchased',        val: '611',   pct: '2.5%', w: 2.5, sub: '92% of checkouts · 2.49% CVR' }
+            { lbl: 'Sessions',         val: '23,185', pct: '100%', w: 100 },
+            { lbl: 'Added to Cart',    val: '1,008',   pct: '4.3%', w: 4.3, sub: 'GA4 · 4.3% of sessions' },
+            { lbl: 'Reached Checkout', val: '657',   pct: '2.8%', w: 2.8, sub: '65% of carts retained' },
+            { lbl: 'Purchased',        val: '599',   pct: '2.6%', w: 2.6, sub: '91% of checkouts · 2.58% CVR' }
           ],
           products: [
-            { name: 'Lids by Design Eyelid Lift Strips', net: '£28,013', units: '1035', asp: '£27.07', orders: '—', share: '98.3%', shareCls: 'bg' },
-            { name: 'Other SKUs (B5 · Serum · Dermal · Tweezers)', net: '£475', units: '23', asp: '£20.63', orders: '—', share: '1.7%', shareCls: 'bb' }
+            { name: 'Lids by Design Eyelid Lift Strips', net: '£27,376', units: '1,010', asp: '£27.10', orders: '—', share: '98.4%', shareCls: 'bg' },
+            { name: 'Other SKUs (B5 · Serum · Dermal · Tweezers)', net: '£455', units: '22', asp: '£20.66', orders: '—', share: '1.6%', shareCls: 'bb' }
           ]
         }
       }
@@ -800,12 +799,12 @@ window.DASHBOARD_DATA.sections.shopify = {
     newnique: {
       label: 'Newnique', store: 'newniquecare.com',
       chart: null, stock: [],
-      // Traffic by GA4 default channel group (November 2026) via Reporting Ninja. Sum = 97 of 103 sessions.
+      // Traffic by GA4 default channel group (December 2026) via Reporting Ninja. Sum = 224 of 230 sessions.
       traffic: [
-        { lbl: 'Direct',         pct: 46, val: '47', color: 'brand' },
-        { lbl: 'Organic Search', pct: 33, val: '34', color: 'blue' },
-        { lbl: 'Unassigned',     pct: 10, val: '10', color: 'amber' },
-        { lbl: 'Organic Social', pct: 6,  val: '6',  color: 'green' }
+        { lbl: 'Direct',         pct: 73, val: '167', color: 'brand' },
+        { lbl: 'Organic Search', pct: 20, val: '46', color: 'blue' },
+        { lbl: 'Organic Social', pct: 3,  val: '7', color: 'amber' },
+        { lbl: 'AI Assistant',   pct: 2,  val: '4',  color: 'green' }
       ],
       placeholder: 'Pending Executive integration — order data (sales / products / stock) populates once Newnique is connected; GA4 traffic is already live.',
       byPeriod: (function () {
@@ -833,11 +832,11 @@ window.DASHBOARD_DATA.sections.shopify = {
           };
         }
         return {
-          // Nov: GA4 begin_checkout (5) > add_to_cart (4) — tiny sample, shown as reported; 0 purchases in Nov.
-          may:  period(103,  4,   5,  0, '0.00%', 'Nov'),
-          '3m': period(331,  59,  15, 1, '0.30%', 'Sep–Nov'),
-          '6m': period(1890, 241, 49, 8, '0.42%', 'Jan–Nov'),
-          '12m':period(2022, 277, 59, 9, '0.45%', 'Dec 25–Nov 26')
+          // Dec: small sample (230 sessions, 2 purchases), shown as reported.
+          may:  period(230,  35,  6,  2,  '0.87%', 'Dec'),
+          '3m': period(424,  50,  14, 3,  '0.71%', 'Oct–Dec'),
+          '6m': period(2122, 276, 55, 10, '0.47%', 'Jan–Dec'),
+          '12m':period(2122, 276, 55, 10, '0.47%', 'Jan–Dec 26')
         };
       })()
     }
@@ -999,9 +998,9 @@ window.DASHBOARD_DATA.sections.shopify.data.all = (function () {
   window.DASHBOARD_DATA.sections.shopifypnl = { data: { contoursrx: contours, newnique: newnique, all: all } };
 })();
 
-/* PREV-MONTH-START — month-on-month comparison rows for the Products tables (October 2026); see tools/bake-prev-month.js */
+/* PREV-MONTH-START — month-on-month comparison rows for the Products tables (November 2026); see tools/bake-prev-month.js */
 (function () { var P = window.DASHBOARD_DATA && window.DASHBOARD_DATA.sections && window.DASHBOARD_DATA.sections.products;
-  if (P) P.prevMonth = {"table":[{"name":"United Kingdom","flag":"gb","revenue":"£11,287","units":"466","orders":"449","cvr":"8.0%","cvrCls":"ba","aov":"£25.14","asp":"£24.22"},{"name":"Ireland","flag":"ie","revenue":"£105","units":"3","orders":"3","cvr":"1.9%","cvrCls":"br","aov":"£35.04","asp":"£35.04"},{"name":"United States","flag":"us","revenue":"£99","units":"11","orders":"10","cvr":"5.7%","cvrCls":"ba","aov":"£9.93","asp":"£9.03"}],"groups":{"all":[{"name":"Contours Rx — Eyelid Strips","sales":"£8,132","units":"245","pct":"71%","adSpend":"£642","tacos":"7.9%","tacosCls":"bg","cvr":"11.2%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"Newnique — Hair Growth","sales":"£954","units":"70","pct":"8%","adSpend":"£420","tacos":"44.1%","tacosCls":"br","cvr":"7.1%","cvrCls":"ba","oosRate":"0%","oosCls":"bg"},{"name":"White Luxe — Teeth Whitening","sales":"£917","units":"38","pct":"8%","adSpend":"£436","tacos":"47.5%","tacosCls":"br","cvr":"5.6%","cvrCls":"ba","oosRate":"0%","oosCls":"bg"},{"name":"Lilibeth — Brow & Dermaplaning","sales":"£881","units":"95","pct":"8%","adSpend":"£109","tacos":"12.4%","tacosCls":"bg","cvr":"18.3%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte — Travel Bottles","sales":"£513","units":"23","pct":"4%","adSpend":"£334","tacos":"65.2%","tacosCls":"br","cvr":"2.4%","cvrCls":"br","oosRate":"0%","oosCls":"bg"},{"name":"Girlactik — Eyeliner","sales":"£0","units":"0","pct":"0%","adSpend":"£0","tacos":"—","tacosCls":"bb","cvr":"—","cvrCls":"bb","oosRate":"0%","oosCls":"bg"}],"uk":[{"name":"Contours Rx — Eyelid Strips","sales":"£8,132","units":"245","pct":"71%","adSpend":"£642","tacos":"7.9%","tacosCls":"bg","cvr":"11.2%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"Newnique — Hair Growth","sales":"£954","units":"70","pct":"8%","adSpend":"£420","tacos":"44.1%","tacosCls":"br","cvr":"7.1%","cvrCls":"ba","oosRate":"0%","oosCls":"bg"},{"name":"White Luxe — Teeth Whitening","sales":"£917","units":"38","pct":"8%","adSpend":"£436","tacos":"47.5%","tacosCls":"br","cvr":"5.6%","cvrCls":"ba","oosRate":"0%","oosCls":"bg"},{"name":"Lilibeth — Brow & Dermaplaning","sales":"£881","units":"95","pct":"8%","adSpend":"£109","tacos":"12.4%","tacosCls":"bg","cvr":"18.3%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte — Travel Bottles","sales":"£513","units":"23","pct":"4%","adSpend":"£334","tacos":"65.2%","tacosCls":"br","cvr":"2.4%","cvrCls":"br","oosRate":"0%","oosCls":"bg"},{"name":"Girlactik — Eyeliner","sales":"£0","units":"0","pct":"0%","adSpend":"£0","tacos":"—","tacosCls":"bb","cvr":"—","cvrCls":"bb","oosRate":"0%","oosCls":"bg"}],"irl":[{"name":"Contours Rx — Eyelid Strips","sales":"£86","adSpend":"£0","units":"2","pct":"82%","oosRate":"0%","oosCls":"bg"},{"name":"White Luxe — Teeth Whitening","sales":"£11","adSpend":"£0","units":"0","pct":"10%","oosRate":"0%","oosCls":"bg"},{"name":"Newnique — Hair Growth","sales":"£8","adSpend":"£0","units":"0","pct":"8%","oosRate":"0%","oosCls":"bg"}],"usa":[{"name":"Newnique — Hair Growth","sales":"£99","adSpend":"£11","tacos":"10.8%","tacosCls":"bg","units":"11","pct":"100%","oosRate":"0%","oosCls":"bg"}]}}; })();
+  if (P) P.prevMonth = {"table":[{"name":"United Kingdom","flag":"gb","revenue":"£13,764","units":"515","orders":"484","cvr":"6.3%","cvrCls":"ba","aov":"£28.44","asp":"£26.73"},{"name":"Ireland","flag":"ie","revenue":"£216","units":"6","orders":"6","cvr":"3.3%","cvrCls":"br","aov":"£35.98","asp":"£35.98"},{"name":"United States","flag":"us","revenue":"£99","units":"13","orders":"13","cvr":"3.9%","cvrCls":"br","aov":"£7.60","asp":"£7.60"}],"groups":{"all":[{"name":"Contours Rx — Eyelid Strips","sales":"£9,459","units":"278","pct":"69%","adSpend":"£649","tacos":"6.9%","tacosCls":"bg","cvr":"11.4%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"White Luxe — Teeth Whitening","sales":"£1,368","units":"40","pct":"10%","adSpend":"£540","tacos":"39.5%","tacosCls":"ba","cvr":"5.8%","cvrCls":"ba","oosRate":"0%","oosCls":"bg"},{"name":"Newnique — Hair Growth","sales":"£1,240","units":"75","pct":"9%","adSpend":"£466","tacos":"37.6%","tacosCls":"ba","cvr":"7.1%","cvrCls":"ba","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte — Travel Bottles","sales":"£1,036","units":"51","pct":"8%","adSpend":"£379","tacos":"36.6%","tacosCls":"ba","cvr":"1.4%","cvrCls":"br","oosRate":"0%","oosCls":"bg"},{"name":"Lilibeth — Brow & Dermaplaning","sales":"£670","units":"71","pct":"5%","adSpend":"£86","tacos":"12.8%","tacosCls":"bg","cvr":"19.4%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"Girlactik — Eyeliner","sales":"£0","units":"0","pct":"0%","adSpend":"£0","tacos":"—","tacosCls":"bb","cvr":"—","cvrCls":"bb","oosRate":"0%","oosCls":"bg"}],"uk":[{"name":"Contours Rx — Eyelid Strips","sales":"£9,459","units":"278","pct":"69%","adSpend":"£649","tacos":"6.9%","tacosCls":"bg","cvr":"11.4%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"White Luxe — Teeth Whitening","sales":"£1,368","units":"40","pct":"10%","adSpend":"£540","tacos":"39.5%","tacosCls":"ba","cvr":"5.8%","cvrCls":"ba","oosRate":"0%","oosCls":"bg"},{"name":"Newnique — Hair Growth","sales":"£1,240","units":"75","pct":"9%","adSpend":"£466","tacos":"37.6%","tacosCls":"ba","cvr":"7.1%","cvrCls":"ba","oosRate":"0%","oosCls":"bg"},{"name":"Hydrte — Travel Bottles","sales":"£1,036","units":"51","pct":"8%","adSpend":"£379","tacos":"36.6%","tacosCls":"ba","cvr":"1.4%","cvrCls":"br","oosRate":"0%","oosCls":"bg"},{"name":"Lilibeth — Brow & Dermaplaning","sales":"£670","units":"71","pct":"5%","adSpend":"£86","tacos":"12.8%","tacosCls":"bg","cvr":"19.4%","cvrCls":"bg","oosRate":"0%","oosCls":"bg"},{"name":"Girlactik — Eyeliner","sales":"£0","units":"0","pct":"0%","adSpend":"£0","tacos":"—","tacosCls":"bb","cvr":"—","cvrCls":"bb","oosRate":"0%","oosCls":"bg"}],"irl":[{"name":"Contours Rx — Eyelid Strips","sales":"£177","adSpend":"£0","units":"4","pct":"82%","oosRate":"0%","oosCls":"bg"},{"name":"White Luxe — Teeth Whitening","sales":"£22","adSpend":"£0","units":"1","pct":"10%","oosRate":"0%","oosCls":"bg"},{"name":"Newnique — Hair Growth","sales":"£17","adSpend":"£0","units":"1","pct":"8%","oosRate":"0%","oosCls":"bg"}],"usa":[{"name":"Newnique — Hair Growth","sales":"£92","adSpend":"£170","tacos":"185.5%","tacosCls":"br","units":"12","pct":"100%","oosRate":"0%","oosCls":"bg"}]}}; })();
 /* PREV-MONTH-END */
 
 /* WAREHOUSE-START — numbers from the TDS Data Warehouse, data to 2026-12-29; see tools/warehouse/run.js */
